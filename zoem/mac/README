@@ -4,8 +4,8 @@ A working copy of what could become the next aephea release (plan/docstep2.txt)
               .css files)
   pud/        the old pud macros, 12-248
   aephea2/    the new macros (docstep1's changes to aephea/, see below)
-  pud2/       the new pud macros (docstep1's changes to pud/man.zmm; faq.zmm still the
-              old one, to be ported in docstep2 item 3)
+  pud2/       the new pud macros (docstep1's changes to pud/man.zmm; faq.zmm, docstep2
+              item 3)
   doc/        the documentation sources of 12-248 (../aephea-12-248/mac/doc); the new
               pages (aephea-base2.azm, pud-man2.azm, ...) are added in docstep2 item 5
 
@@ -67,3 +67,6 @@ plan/docstep1-notes.txt):
   - The import paths inside aephea2/pud2 point to aephea2/ (docstep2 item 1).
   - aephea2/ref.zmm: \reference writes <base>.<device>.zmr, the per-device file that
     pud2/man.zmm reads (docstep2 item 2; citations were lost otherwise).
+  - pud2/faq.zmm, HTML: the faq section header is <h3 class="faqsec">, centred by
+    aephea2/base.css, instead of <div align=center> (no align in HTML5; docstep2
+    item 3).

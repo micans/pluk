@@ -64,6 +64,9 @@
 
    .docheader        { text-align: right; }
 
+   /* The section headers of pud2/faq.zmm (were <div align=center>). */
+   h3.faqsec         { text-align: center; }
+
    .smallcaps { font-size: smaller; text-transform: uppercase }
 
    /* END aephea.base.css */

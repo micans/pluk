@@ -114,11 +114,13 @@
          }
          \: --------- the header of the section ----------- :/
          \: mq made anch non-capturing
-         \@{\P<div align=center>\N<h3>\I}
+         \: HTML5 has no align attribute: a class, centred by base.css (pud2,
+         \: docstep2 item 3).
+         \@{\P<h3 class="faqsec">\I}
             \_anch{\_curfaqref}{}
                \iref_quiet{toc-\_curfaqref}{\ctrput{faq::section}}\|
                \"faq::cap"
-         \@{\J\N</h3>\N</div>\P}
+         \@{\J\N</h3>\P}
          \: --------- this starts a list of faqs ---------- :/
          \'begin{itemize}{{flow}{compact}{interitem}{1}{w1}{2}{w2}{1}}
       }

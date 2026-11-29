@@ -80,6 +80,27 @@ Item 2
     dead link, #opt--show-settings, old and new alike: mcl.azm line 247 refers with
     \optref to --show-settings, which no \defopt defines. An mcl source matter.
 
-  - Not yet looked at: the HTML in a browser (the user): old/mcl.html against
-    new/mcl.html and new/mcl.modern.html, in particular the option lists (labels as a
-    hanging indent), the synopsis, the table of contents.
+  - The user looked at old/mcl.html, new/mcl.html and new/mcl.modern.html in a
+    browser: all good (2026-11-29).
+
+Item 3
+
+  - The faq macros worked in pud2 as they were: mclfaq's missing references in
+    item 2's first run were citations (\refer), not faq entries; with item 2's
+    ref.zmm fix the page builds without messages and its man page renders as the old
+    one. faq.zmm keeps its own auxiliary file <base>.fqf-<device> (per device
+    already), read by \"faq::preamble". runzoem.sh does not watch it (only .zmt and
+    .zmr), but the .fqf is written in full in every run and read at the next, so it
+    is right from the second run on, and runzoem.sh makes at least two runs on a
+    fresh build (the .zmr changes from empty). A document whose .fqf changes while
+    its .zmt and .zmr stay the same (e.g. a reworded faq question, built in place)
+    would need one more run: to watch the .fqf as well when that bites.
+
+  - The one change: the faq section header was <div align=center><h3>..</h3></div>;
+    HTML5 has no align (tidy: 10 warnings on mclfaq, 2 on clmprotocols2). Now
+    <h3 class="faqsec">, centred by aephea2/base.css (h3.faqsec). pluk.css does not
+    centre it: the modern stylesheet (item 4) decides.
+
+  - All 35 mcl pages again (make oldnew): no zoem messages, no groff warnings, man
+    pages identical, tidy clean, except the known: clmprotocols (intended reflow,
+    item 2), mcxquery and mcxrand (mcl source matters, item 2).
