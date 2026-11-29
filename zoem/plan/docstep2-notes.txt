@@ -104,3 +104,140 @@ Item 3
   - All 35 mcl pages again (make oldnew): no zoem messages, no groff warnings, man
     pages identical, tidy clean, except the known: clmprotocols (intended reflow,
     item 2), mcxquery and mcxrand (mcl source matters, item 2).
+
+Item 4 (names and placements agreed with the user, 2026-11-29)
+
+  - Page splitting without a wrapper: pud2's \begin{pud::man} saves, at the first
+    begin of a document (inside the once-per-document block), its keys
+    (_pud_man_keys, the values expanded), its html_title (_pud_man_title) and its
+    output file (_pud_man_first). \page{name}{title} is in pud2/man.zmm and begins
+    the environment again with _pud_man_keys plus the page's html_title. Documents
+    write \begin{pud::man}{..} .. \end{pud::man} as before; pluk's \plukbegin and
+    \plukend are gone. The link back to the first page shows _pud_man_doctitle if a
+    document sets it (pluk's \plukdoc does: the title without '- pluk'), else
+    html_title.
+    Fixed on the way: the old \page took the current html_title for the next page's
+    title, so a third page would have been titled 'p3 - p2 - document'. Now always
+    the document's own title (tested with three pages).
+
+  - \sref{id} moved to pud2/man.zmm, unchanged.
+
+  - Verbatim: aephea2's \verbatim and \verbatix (html, roff) drop a newline right
+    after the opening brace (\_verbatim_lead, defined outside \formatted for its
+    regex). pluk's \console is \verbatim{\1} in roff and HTML; its Markdown form stays
+    in pluk.zmm.
+    Found on the mcl pages: \inspect without the modifier dotall compiles with
+    REG_NEWLINE, so ^ matched at the start of every line, and a block without a
+    leading newline (mcl writes \verbatim{\ followed by a newline, whose backslash
+    already swallows it) lost its first empty line instead (mcl, tingea.log). Now
+    {mods}{posix,match-once,dotall}. The same latent bug was in pluk's Markdown
+    \console (newline followed by $: with REG_NEWLINE, $ is the end of any line, so
+    a console block with an empty line would have lost that line); fixed likewise.
+    pluk's \console in roff/HTML did not have it: its blocks always start with a
+    newline.
+    Effect on mcl: blocks opened as \verbatim{ plus a newline lose their blank first
+    line (clmdist 5, clmmate 1, mcxi 1 lines; counted against the sources): the
+    intended change.
+
+  - Rulers: pud::man key $rulers (default 0); with 1, the roff header defines ZL and
+    ZR after troff-defs (from pluk's \plukdoc). The pluk documents set {rulers}{1}.
+    In the man page source .nh now comes after these definitions; the rendered pages
+    are identical.
+
+  - $preprocess defaults to t in pud2 ('\" t on line 1 of every man page, so that
+    tables work without asking); harmless without tables. $css_append defaults to
+    empty in pud2 (the old pud put a Garamond body font and justified text there,
+    which would override the new stylesheet).
+
+  - The stylesheet: aephea2/base.css is now the modern stylesheet (pluk.css of
+    docstep1), plus three rules pluk did not need: div.indent (the spacing
+    environment), a.quiet (iref_quiet, lref_quiet: the faq numbers, now in the text
+    colour), h3.faqsec centred. pud2 embeds it when css_link is empty, so every pud2
+    page has the new look by default (the mcl pages now do). The pluk Makefile copies
+    it to out/pluk.css (the name the pages link to), so azm/pluk.css is no longer
+    used: to be removed (git rm).
+
+  - Check: the pluk HTML pages and the Markdown byte-identical to before item 4; the
+    man pages render identically (only .nh moved in the source); make, make smoke,
+    make check pass. test/fonttest.html, which embeds the stylesheet, now has the new
+    one. All 35 mcl pages: zoem and groff clean, man pages identical except the
+    intended (clmprotocols reflow; the 7 blank first lines above), tidy as before.
+    tools/oldnew.sh no longer writes the .modern.html preview: the new HTML has the
+    new look itself.
+
+Item 4b (the user noticed; discussed and agreed 2026-11-29)
+
+  - The regression: aephea's HTML lays a labelled item out as a man page does, the
+    text a fully indented block ($textindent ems), the label on the first line in
+    the margin ({flow}{compact}) or on a line of its own ({flow}{cascade}).
+    Docstep1 item 8 replaced the old divs with <ul>/<li> and chose a hanging indent
+    (label, then the text on the same line, continuation lines indented), to stop
+    wide labels from overlapping; it ignored $flow, $textindent and $align. mcl asks
+    for cascade in 45 of its 51 lists (\mcx_itemopts), and the faq is built on
+    itemize too, so both looked other than written.
+
+  - Now: <ul class="itemize flow-<flow> align-<align>" style="--indent:<textindent>em">;
+    labelled items as in the old layout (aephea2/base.css): the text indented by
+    --indent; compact: the label absolutely positioned in the margin (width --indent
+    less 0.3em, right-aligned for align right); cascade: the label a block of its
+    own, at the outer edge. Bullet items unchanged.
+
+  - Wide labels in compact lists. First agreed and built: a fallback as troff's
+    .TP, zoem estimating the label's width (from its source via \protect, macro
+    names, link ids and braces stripped by a regex, 0.5em per character) and the
+    item laid out as cascade when too wide. Dropped (the user agreed): it rests on
+    zoem internals that change with context. Inside \inspect a label is only partly
+    expanded (tag syntax \<code>{..}), so measuring the expanded label failed; the
+    source via \protect worked in a plain context, but inside formatted definitions
+    (the faq macros) \protect returns it escaped (backslashes doubled, braces
+    \{ \}) and \inspect's result is interpreted again (a key such as \_ref came out
+    as its value), so every faq number was measured too wide and the faq contents
+    went cascade (the user saw it). Further pitfalls met on the way: the class
+    passed into \_itemopen put the label's source inside the tag syntax
+    \<li class="..">, where a > (<num>) ended the tag; \`{s} in the faq labels.
+    Now, CSS only: the compact label floats in the margin with a minimum width of
+    the margin (less a gap); a label that fits is placed as in the old layout, a
+    wider one pushes the first line of the text along, the following lines stay at
+    the indent; nothing overlaps, nothing is measured. Each item clears the previous
+    float. troff's .TP behaviour (a wide label on a line of its own) needs a
+    measurement a browser does not make; an author can choose cascade for such a
+    list.
+
+  - $align per item: a list may change $align within itself (the faq contents switch
+    to right-aligned numbers at the first question), so the class align-<align> is
+    on each <li>, read when the item opens, not once on the <ul>.
+
+  - Inside \formatted, the space between classes must be \`{s}.
+
+  - Found by the user in mcl.html ('standard log information', a compact list with
+    textindent 5 inside an item of the cascade options list): the inner labels sat
+    5em left of the text they belong to; the old HTML had them at its left edge.
+    Two causes:
+      The CSS used descendant selectors (.flow-cascade li.labelled .itemlabel), so
+      the outer cascade list's rule (margin-left: -indent) also reached the labels of
+      the nested compact list, on top of the compact rule (left: -indent). Now child
+      selectors (ul.flow-compact > li.labelled > .itemlabel). test/styletest.azm has
+      such a nesting now.
+      zoem escapes > as &gt; (and & as &amp;) when the stylesheet is inserted in a
+      page (\zinsert in plain scope, html special level 1); inside <style> the
+      browser does not decode that, so every rule with > was dropped in pages that
+      embed the stylesheet (mcl; not pluk, which links it). Now inserted at special
+      level 0, which maps nothing (zoem's specialGet returns no mapping for level
+      0), and back to level 1 after it.
+    A first analysis blamed the unit (roff's m is one character cell in a terminal,
+    HTML's em about two): wrong, as the user pointed out, since the old HTML used
+    the same 5em and looked right. The em unit stays; the switch to ch is dropped.
+
+  - Checks: pluk make, smoke, check pass (the HTML of the pluk documents changes
+    only in the list classes; the bullet lists look as before). All 35 mcl pages:
+    back to the known state (zoem and groff clean, man pages as in item 4); the faq
+    contents: section entries left-aligned, question numbers right-aligned, in the
+    margin.
+
+  - tools/oldnew.sh reworked (the user: the tree had a copy of all sources per
+    document and version, 3648 files, 37 MB): one copy of the sources per version,
+    out/oldnew/<label>/{old,new}, all documents built there (their auxiliary files
+    are named after them), per document <name>.zoem-roff.log, .zoem-html.log,
+    .groff.log, .tidy.log, .txt; the summary table written by the script to
+    out/oldnew/<label>/report. <label>: the name of SRCDIR, or of its parent when
+    SRCDIR is called doc (mcl-22-282). Now 791 files, 5.3 MB.

@@ -79,6 +79,14 @@ Items
    self-contained). pluk.zmm keeps \plukdoc, \docsec, \file, \plan, the version
    stamp. pluk's outputs unchanged, or changed only as agreed.
 
+4b. (Added 2026-11-29, the user.) Labelled list items in HTML laid out as aephea always
+   did: the text a fully indented block ($textindent), the label in the margin on
+   the first line ({flow}{compact}) or on a line of its own ({flow}{cascade}).
+   Docstep1 item 8 had replaced this with a hanging indent that ignored $flow and
+   $textindent. A compact label too wide for the margin pushes the first line of the
+   text along (CSS; a zoem estimate of the label's width was tried and dropped as
+   fragile, see the notes).
+
 5. New documentation, minimally: aephea-base2.azm, pud-man2.azm (later pud-faq2.azm and
    others) as copies importing pud2, plus short sections on what is new: the side
    contents (fixed beside the text from a window width of 78rem; below that at the

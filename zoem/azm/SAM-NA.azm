@@ -1,7 +1,7 @@
 \import{pud2/man.zmm}
 \import{pluk.zmm}
 
-\plukbegin{
+\begin{pud::man}{
    {name}{pluk-sam-na}
    {html_title}{NA in SAM processing \- pluk}
    {author}{Stijn van Dongen}
@@ -13,6 +13,7 @@
    {source}{pluk \pluk_version}
    {css_link}{pluk.css}
    {tocnum}{0}
+   {rulers}{1}
 }
 
 \plukdoc{pluk-sam-na}{NA in SAM processing}
@@ -208,4 +209,4 @@ GCTTAACGGTACAATGAGCTAGTTTCTAAGGTT---TGCAATTCG
    filtering on \v{rbt_nedit} (for example \v{@e/le/2}) therefore drops such reads, which
    is usually what is wanted (pick reports the region length as the edit count instead).}
 
-\plukend
+\end{pud::man}

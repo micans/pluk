@@ -57,8 +57,11 @@ data: | $(OUT)
 $(OUT):
 	mkdir -p $@
 
-# The stylesheet the HTML pages link to (item 4), shipped beside them.
-$(CSS): azm/pluk.css | $(OUT)
+# The stylesheet the HTML pages link to (item 4), shipped beside them: aephea2's
+# (docstep2 item 4), under the name the pages link to.
+STYLE    = mac/aephea2/base.css
+
+$(CSS): $(STYLE) | $(OUT)
 	cp $< $@
 
 # zoem runs in out/, where it writes its auxiliary files (<name>.<device>.zmt, the table
@@ -102,7 +105,7 @@ $(OUT)/test/%.html: test/%.azm $(STAMP) $(MACROS) | $(OUT)
 	@mkdir -p $(OUT)/test
 	cd $(OUT)/test && $(RUNZOEM) html $(CURDIR)/$< $(notdir $@)
 
-$(OUT)/test/pluk.css: azm/pluk.css | $(OUT)
+$(OUT)/test/pluk.css: $(STYLE) | $(OUT)
 	@mkdir -p $(OUT)/test
 	cp $< $@
 
@@ -121,8 +124,9 @@ update: all
 	  $(PYTHON) tools/azmupdate.py $(PLUK) azm/$$d.azm $(OUT)/$$d.md || st=1; \
 	done; $(MAKE) --no-print-directory all; exit $$st
 
-# Old against new macros, out of tree, into out/oldnew/<NAME>/{old,new} (item 2 of
-# docstep2). SRC: the documents' directory; NAMES: their base names.
+# Old against new macros, out of tree, into out/oldnew/<label>/{old,new}, with a
+# summary in out/oldnew/<label>/report (item 2 of docstep2; tools/oldnew.sh). SRC:
+# the documents' directory; NAMES: their base names.
 oldnew:
 	@if [ -z "$(SRC)" ] || [ -z "$(NAMES)" ]; then \
 	  echo 'usage: make oldnew SRC=<dir> NAMES="<name> .."' >&2; exit 2; fi

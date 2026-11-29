@@ -5,7 +5,7 @@
 \import{pud2/man.zmm}
 \import{pluk.zmm}
 
-\plukbegin{
+\begin{pud::man}{
    {name}{pluk-styletest}
    {html_title}{Style test \- pluk}
    {author}{Stijn van Dongen}
@@ -17,6 +17,7 @@
    {source}{pluk \pluk_version}
    {css_link}{pluk.css}
    {tocnum}{0}
+   {rulers}{1}
 }
 
 \plukdoc{pluk-styletest}{Style test}
@@ -54,6 +55,25 @@ read2   NA   2   NA   NA
    A label wider than the margin; the text after it should not be overlapped.
 \end{itemize}
 
+\par{A cascade list (labels on a line of their own) with a compact list nested in an
+   item, as mcl's options list with its log fields (docstep2 item 4b): the inner
+   labels must start at the left edge of the outer item's text.}
+
+\begin{itemize}{{flow}{cascade}{interitem}{1}}
+\item{\v{-v} <mode>}
+   An option whose description holds a list of its own:
+\begin{itemize}{{flow}{compact}{align}{left}{textindent}{5}}
+\item{m-ie}
+   The first field, with a description long enough to wrap onto a second line in
+   a narrow window.
+\item{fmv}
+   The second field.
+\end{itemize}
+   \car{And text after the inner list.}
+\item{\v{-q}}
+   The next option.
+\end{itemize}
+
 \docsec{table}{A table}
 
 \par{The table of SAM-NA, written as HTML by hand:}
@@ -84,4 +104,4 @@ read2   NA   2   NA   NA
 
 \par{A paragraph after the table.}
 
-\plukend
+\end{pud::man}

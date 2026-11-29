@@ -70,3 +70,20 @@ plan/docstep1-notes.txt):
   - pud2/faq.zmm, HTML: the faq section header is <h3 class="faqsec">, centred by
     aephea2/base.css, instead of <div align=center> (no align in HTML5; docstep2
     item 3).
+  - From pluk's macros into aephea2/pud2 (docstep2 item 4):
+      pud2/man.zmm: \page{name}{title} (HTML split into pages; the environment saves
+      its keys at the first begin, so documents keep \begin{pud::man}); \sref{id}
+      ('section N', linked); key $rulers (roff: lines around verbatim blocks;
+      default 0); $preprocess defaults to t (tbl); $css_append defaults to empty.
+      aephea2/base.zmm: \verbatim and \verbatix drop a newline right after the
+      opening brace (html, roff).
+      aephea2/base.css: the modern stylesheet (system fonts, a column of 46rem, side
+      table of contents from a window width of 78rem, dark mode, print, tables), now
+      the default look of pud2 pages.
+  - aephea2/base.zmm, HTML lists (docstep2 item 4b): labelled items as in aephea's
+    old layout again ($flow compact or cascade, $textindent, $align, through classes
+    on the <ul> and --indent, $align per item); a compact label too wide for the
+    margin pushes the first line of the text along (CSS float; nothing measured).
+    The list rules use child selectors, so that nested lists keep their own layout.
+  - pud2/man.zmm: the embedded stylesheet is inserted at special level 0 (no
+    mapping), so that > in CSS selectors is not escaped to &gt; (docstep2 item 4b).

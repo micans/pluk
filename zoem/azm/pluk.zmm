@@ -1,10 +1,9 @@
 \: Macros common to the pluk documents (plan/docstep1.txt). Imported after pud2/man.zmm.
+\: Page splitting (\page), \sref, the rulers ({rulers}{1}) and the stylesheet moved to
+\: aephea2/pud2 (docstep2 item 4); what is left here is pluk's own.
 \:
-\:  \plukbegin{keys} \plukend  the document's pud::man environment (item 9)
 \:  \plukdoc{name}{title}     opening of a document: roff NAME and DESCRIPTION, HTML h1
 \:  \docsec{id}{caption}      a numbered section; \secnum{id} gives its number
-\:  \sref{id}                 'section N', linked to the section (item 9)
-\:  \page{name}{title}        HTML: continue on the page name.html (item 9)
 \:  \console{..}              a console example (decision 3; see below)
 \:  \file{name}               a data file beside the document (decision 4)
 \:  \plan{name}               a file in the repository's plan/ directory (decision 4)
@@ -29,80 +28,24 @@
 \: would do it per word, but only at the start of a word: in '(\%--sam' it marks a
 \: hyphenation point instead.
 
-\: .ZR: a ruler above and below each console block (docstep1 item 5), redefining the
-\: empty hook of base.zmm's verbatim. The line spans the room left of the current
-\: indent; it is drawn with U+2500 (box drawing light horizontal) on the utf8 device,
-\: with \- elsewhere (ascii, latin1; a plain - in \l draws nothing there). The rulers
-\: are lines of their own, so a command copied from the block is unaffected.
+\: html: the table of contents after the title (item 8); the stylesheet places it
+\: beside the text on wide screens. The pages set {tocnum}{0}: \docsec captions carry
+\: their number. _pud_man_doctitle: the document title for the link back to the first
+\: page on further pages (pud2's \page).
 
 \'def{plukdoc#2}{
    \'${roff}{
       \@{\N.nh\N}
-      \@{\N.ie "\\*[.T]"utf8" .ds ZL \\[u2500]\N.el .ds ZL \\-\N}
-      \@{\N.de ZR\N\\l'\\\\n(.lu-\\\\n(.iu\\\\*(ZL'\N..\N}
       \@{\N.SH NAME\N}\1 \@{\\-} \2
       \@{\N.SH DESCRIPTION\N}
    }
-   \: html: the table of contents after the title (item 8); pluk.css places it beside
-   \: the text on wide screens. The pages set {tocnum}{0}: \docsec captions carry
-   \: their number.
    \'${html}{
-      \'setx{_pluk_first}{\__fnout__}
-      \'setx{_pluk_title}{\2}
+      \'setx{_pud_man_doctitle}{\2}
       \@{\P<h1>}\2\@{</h1>\N}
       \"pud::man::maketoc"
    }
    \'${md}{
       \@{\P# }\2\@{\P}
-   }
-}
-
-\: __o__o__o__O  pages (item 9)
-
-\: \plukbegin{keys} .. \plukend: \begin{pud::man}{keys} .. \end{pud::man}, keeping
-\: the keys for \page.
-\:
-\: \page{name}{title}: in HTML, the rest of the document goes to the page name.html,
-\: titled 'title - <html_title>'. In roff and Markdown nothing: the man page and the
-\: .md stay one document. Links to sections find their page in the .zmr
-\: (pud::man::href).
-\:
-\: zoem keeps the environments per output file (each sink has its own dictionary
-\: stack, src/sink.c), so pud::man cannot span a \writeto: \page ends it in the current
-\: file (closing the page), \writeto's the next and begins it there again with the
-\: same keys and the page's title (opening the page). Hence \page must not be used
-\: inside another environment (a list), which would not continue on the new page.
-\: The new page has a link to the first (the document title) and the table of
-\: contents.
-
-\: Every pluk man page asks for tbl ('\" t): harmless without tables (item 10).
-
-\'def{plukbegin#1}{
-   \'set{_pluk_keys}{{preprocess}{t}\1}
-   \begin{pud::man}{\_pluk_keys}
-}
-
-\'def{plukend}{\end{pud::man}}
-
-\'def{page#2}{
-   \'${html}{
-      \'setx{_pluk_pagetitle}{\2 \- \get{pud::man}{$html_title}}
-      \end{pud::man}
-      \'writeto{\1.html}
-      \begin{pud::man}{\_pluk_keys {html_title}{\_pluk_pagetitle}}
-      \@{\N<p class="docup">}\lref{\_pluk_first}{\_pluk_title}\@{</p>\N}
-      \"pud::man::maketoc"
-   }
-}
-
-\: \sref{id}: 'section N', linked to the section wherever it is (page, anchor). An
-\: unknown id is reported by \ref; tools/runzoem.sh makes that an error (decision 5).
-
-\'def{sref#1}{
-   \'switch{\__device__}{
-      {html}{\<a class="intern" href="\"pud::man::href"{\1}">{section \ref{\1}{num}}}
-      {md}{\iref{\1}{section \ref{\1}{num}}}
-      {section \ref{\1}{num}}
    }
 }
 
@@ -124,15 +67,11 @@
 \:
 \: The block opens and closes on lines of their own, so that tools/ can find it (the
 \: update step, item 7). Its text is literal except for zoem's own escapes: \\ \{ \}.
-\: The newline after the opening brace is removed (the regex below is a literal
-\: newline: zoem's tilde escapes have none for it). A leading newline would otherwise be
-\: a blank first line, in roff (no-fill mode) and in HTML (white-space: pre).
+\: In roff and HTML it is aephea2's \verbatim, which removes the newline after the
+\: opening brace (docstep2 item 4; before, this macro did).
 
 \'if{\'cmp{eq}{\__device__}{md}}{}{
-\'def{console#1}{
-   \verbatim{\inspect{{mods}{posix,match-once}}{^
-}{}{\1}}
-}
+\'def{console#1}{\verbatim{\1}}
 }
 
 \: Markdown: a ```console fence (decision 3; what doccheck.py runs). Here the newline
@@ -140,11 +79,13 @@
 \: white space not managed (\w), zoem prints a newline from the text followed by the
 \: indent (\I, inside a list item), but not after a newline of its own (\N); so the
 \: kept newline indents the first line, and \W\N gives the closing fence its indent once.
-\: The regex is a literal newline followed by $.
+\: The regex is a literal newline followed by $; dotall, so that $ is the end of the
+\: text, not of every line (without it a block with an empty line lost that line
+\: instead; docstep2 item 4).
 
 \'${md}{
 \'def{console#1}{
-   \@{\P```console\w\+{3}}\inspect{{mods}{posix,match-once}}{
+   \@{\P```console\w\+{3}}\inspect{{mods}{posix,match-once,dotall}}{
 $}{}{\1}\@{\+{1}\W\N```\P}
 }
 }

@@ -4,7 +4,7 @@
 \import{pud2/man.zmm}
 \import{pluk.zmm}
 
-\plukbegin{
+\begin{pud::man}{
    {name}{pluk-tabletest}
    {html_title}{Table test \- pluk}
    {author}{Stijn van Dongen}
@@ -16,6 +16,7 @@
    {source}{pluk \pluk_version}
    {css_link}{pluk.css}
    {tocnum}{0}
+   {rulers}{1}
 }
 
 \plukdoc{pluk-tabletest}{Table test}
@@ -51,4 +52,4 @@
 
 \par{After the table.}
 
-\plukend
+\end{pud::man}

@@ -278,10 +278,16 @@
 
       \: html: a real list (pluk docstep1 item 8). An item is an <li>; an item with
       \: a label (\item{label}, \items, or a $type other than mark) has class
-      \: 'labelled' and its label in <span class="itemlabel">, placed by the CSS.
-      \: $margintop, $fontsize, $textindent, $itemmargin, $flow and $align are left
-      \: to the CSS in html; $interitem becomes a top margin of the item.
-      \${html}{\<ul class="\$class_all itemize \get{itemize}{$class_itemize}">}
+      \: 'labelled' and its label in <span class="itemlabel">, placed by the CSS
+      \: as the old layout did (docstep2 item 4b): the text a block indented by
+      \: $textindent ems (the CSS variable --indent), the label on the first line
+      \: in the margin ($flow compact; aligned by $align per item) or on a line of
+      \: its own ($flow cascade). A compact label too wide for the margin pushes
+      \: the first line of the text along (CSS; nothing is measured in zoem).
+      \: $margintop, $fontsize, $itemmargin are left to the CSS; $interitem
+      \: becomes a top margin of the item.
+      \${html}{\<ul class="\$class_all itemize flow-\$flow \get{itemize}{$class_itemize}" \:/
+                   style="--indent:\$textindent\,em">}
       \${roff}{ \if{\$margintop}{\@{\P}}{}  }
       \${md}{\@{\P}}
    }{
@@ -298,10 +304,12 @@
    \def{itemskip}{\_itemskip}
 
    \: html: open an item; \1 its classes.
+   \: The alignment per item: a document may change $align within a list (the faq
+   \: contents do, from the first question on; docstep2 item 4b).
    \def{_itemopen#1}{
       \if{\let{\$itemcount > 1 && \$interitem}}
-         {\<li class="\$class_all \1" style="margin-top:\$interitem\,em">}
-         {\<li class="\$class_all \1">}
+         {\<li class="\$class_all align-\$align \1" style="margin-top:\$interitem\,em">}
+         {\<li class="\$class_all align-\$align \1">}
    }
 
    \def{intermezzo#1}{
@@ -317,7 +325,7 @@
       \_itemend   \_itemskip
 
       \${html}{
-         \_itemopen{labelled \get{itemize}{$class_item}}
+         \_itemopen{labelled\`{s}\get{itemize}{$class_item}}
          \<span class="itemlabel">{\1}
       }
       \${roff}{
@@ -342,7 +350,7 @@
       \set{_items}{\1}
 
       \${html}{
-         \_itemopen{labelled \get{itemize}{$class_item}}
+         \_itemopen{labelled\`{s}\get{itemize}{$class_item}}
          \<span class="itemlabel">{\apply{_#1{\!1\|}}{\_items}}
       }
       \${roff}{
@@ -369,7 +377,7 @@
       \${html}{
          \if{\cmp{eq}{\$type}{mark}}
             {\_itemopen{\get{itemize}{$class_item}}}
-            {\_itemopen{labelled \get{itemize}{$class_item}}
+            {\_itemopen{labelled\`{s}\get{itemize}{$class_item}}
              \<span class="itemlabel">{\_putitemmark}}
       }
       \${roff}{
@@ -759,10 +767,10 @@
          }
 
 \: <pre>, not a div with white-space: pre (pluk docstep1 item 8). A newline right
-\: after <pre> would be dropped by the browser; pluk's \console removes it anyway.
+\: after the opening brace is removed (\_verbatim_lead, below).
 
          \def{verbatim#1}{
-            \@{\N<pre class="verbatim">\w}\1
+            \@{\N<pre class="verbatim">\w}\_verbatim_lead{\1}
             \@{\W</pre>\N}
          }
          \def{verbatix#1}{\verbatim{\1}}
@@ -785,19 +793,20 @@
 
          \def{verbatix#1}{
             \@{\P.nf \\f[CR]\N\w\+{3}}
-            \1
+            \_verbatim_lead{\1}
             \@{\+{1}\W\N.fi \\fR\P}
          }
 
          \def{verbatim#1}{
             \@{\P.di ZV\N.in 0\N.nf \\f[CR]\N\w\+{3}}
-            \1
+            \_verbatim_lead{\1}
             \@{\+{1}\W\N.fi \\fR\N.in\N.di\N.ne \\n(dnu+2v\N}
             \@{\N.nf \\f[CR]\N.ZR\N.ZV\N.ZR\N.fi \\fR\P}
          }
 
          \: .ZR before and after the block: a hook, empty by default (troff-defs),
-         \: redefined by documents that want rulers around code (pluk docstep1 item 5).
+         \: redefined by pud2/man.zmm for {rulers}{1} (lines around code; pluk
+         \: docstep1 item 5, docstep2 item 4).
          \: .ne counts two lines for them.
 
          \: Jan van der Steen is to blame for this :)
@@ -842,4 +851,18 @@
       }
    }
 }
+
+\: The verbatim environments (html, roff) drop a newline right after the opening
+\: brace, so that \verbatim{ can be followed by the first line on a line of its own
+\: (otherwise a blank first line, in roff no-fill mode and in <pre>). A document using
+\: the old idiom \verbatim{\: has no such newline and is unaffected. The regex is ^
+\: and a literal newline; outside \formatted, which would strip that newline. From
+\: pluk's \console (docstep1 item 3; aephea2 since docstep2 item 4). Markdown keeps
+\: it: there it gives the first line its indent inside a list item.
+\: dotall: without it zoem's \inspect sets REG_NEWLINE, and ^ matches at the start
+\: of every line, so that a block without a leading newline (\verbatim{\ followed by
+\: a newline, as mcl writes) lost its first empty line instead (docstep2 item 4).
+
+\def{_verbatim_lead#1}{\inspect{{mods}{posix,match-once,dotall}}{^
+}{}{\1}}
 

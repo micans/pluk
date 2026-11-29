@@ -46,15 +46,10 @@
    {$section}      {1}
    {$css_link}     {}          \: a stylesheet to link; empty: embed base.css + $css_append
    {$tocnum}       {1}         \: html table of contents: show section numbers
-   {$preprocess}   {}          \: roff: e.g. t for tbl, written as '\" t on line 1
-   {$css_append}   {
-      body { font-family: "Garamond", "Gill Sans", "Verdana", sans-serif; }
-      body
-      {  text-align: justify;
-         margin-left: 8%;
-         margin-right: 8%;
-      }
-   }
+   {$preprocess}   {t}         \: roff: written as '\" t on line 1 (t: tbl, for tables)
+   {$rulers}       {0}         \: roff: 1: a line above and below verbatim blocks
+   {$css_append}   {}          \: css added to the embedded base.css (pud2: empty; the
+                               \: old pud set a body font and justified text here)
 
    }{
 
@@ -68,14 +63,25 @@
                   \: The #3 entries are of the form e.g. \key{-opt}{arg}{explanation}.
                   \: The #2 entries are of the form e.g. \key{--opt}{explanation}.
 
-                  \: Once per document: pluk's \page (docstep1 item 9) ends and
-                  \: begins the environment again on each new page, and the
-                  \: definitions and the loading of the .zmr below must not be
-                  \: repeated (zoem warns about redefinitions; refload about labels
-                  \: already defined).
+                  \: Once per document: \page (below) ends and begins the
+                  \: environment again on each new page, and the definitions and
+                  \: the loading of the .zmr below must not be repeated (zoem warns
+                  \: about redefinitions; refload about labels already defined).
 
 \'if{\'defined{key}{_pud_man_once}}{}{
    \'set{_pud_man_once}{1}
+
+   \: The document's keys, its title and first page, for \page: it begins the
+   \: environment again on a new page with these (pluk docstep2 item 4).
+   \'setx{_pud_man_keys}{
+      {year}{\$year}{month}{\$month}{day}{\$day}{name}{\$name}
+      {html_title}{\$html_title}{html_keywords}{\$html_keywords}{author}{\$author}
+      {tag}{\$tag}{source}{\$source}{synstyle}{\$synstyle}{defstyle}{\$defstyle}
+      {section}{\$section}{css_link}{\$css_link}{tocnum}{\$tocnum}
+      {preprocess}{\$preprocess}{rulers}{\$rulers}{css_append}{\$css_append}
+   }
+   \'setx{_pud_man_title}{\$html_title}
+   \'setx{_pud_man_first}{\__fnout__}
 
    \'switch{\get{pud::man}{$synstyle}}{
 
@@ -173,6 +179,14 @@
 \"generic::troff-defs"
 \@{\N.if n .ll -2m\n} \: crude hack to conquer groff-ism.
 \@{\N.am SH\N.ie n .in 4m\N.el .in 8m\N..\N}
+\: $rulers: .ZR, the hook aephea2's verbatim calls before and after a block (empty
+\: in troff-defs), draws a line over the room right of the current indent: U+2500 on
+\: the utf8 device, \- elsewhere (a plain - draws nothing there). From pluk's
+\: pluk.zmm (docstep1 item 5; pud2 since docstep2 item 4).
+\'if{\get{pud::man}{$rulers}}{
+   \@{\N.ie "\\*[.T]"utf8" .ds ZL \\[u2500]\N.el .ds ZL \\-\N}
+   \@{\N.de ZR\N\\l'\\\\n(.lu-\\\\n(.iu\\\\*(ZL'\N..\N}
+}{}
 }
 \:===========================================================================
 \'${html}{
@@ -208,9 +222,12 @@
       \<*meta name="viewport" content="width=device-width, initial-scale=1">
       \<*meta name="keywords" content="\get{pud::man}{$html_keywords}">
       \'if{\'cmp{eq}{\get{pud::man}{$css_link}}{}}{
+         \: Special level 0: no mapping. <style> content is not HTML-decoded, so
+         \: the escapes of level 1 (> as &gt;, & as &amp;) would break CSS
+         \: selectors such as ul > li (docstep2 item 4b).
          \<style type="text/css">{
-            \zinsert{aephea2/base.css}
-            \get{pud::man}{$css_append}
+            \@{\+{0}}\zinsert{aephea2/base.css}
+            \get{pud::man}{$css_append}\@{\+{1}}
          }
       }{
          \<*link rel="stylesheet" href="\get{pud::man}{$css_link}">
@@ -234,6 +251,46 @@
 \: id. The page is recorded by \sec in the .zmr (pluk docstep1 item 9).
 
 \'def{"pud::man::href"#1}{\'if{\'cmp{eq}{\ref{\1}{page}}{\__fnout__}}{}{\ref{\1}{page}}#\1}
+
+\: __o__o__o__O  pages (pluk docstep1 item 9; pud2 since docstep2 item 4)
+
+\: \page{name}{title}: in HTML, the rest of the document goes to the page name.html,
+\: titled 'title - <html_title of the document>'. In roff and Markdown nothing: the
+\: man page and the .md stay one document. Links to sections find their page in
+\: the .zmr (pud::man::href).
+\:
+\: zoem keeps the environments per output file (each sink has its own dictionary
+\: stack, src/sink.c), so pud::man cannot span a \writeto: \page ends it in the
+\: current file (closing the page), \writeto's the next and begins it there again
+\: with the document's keys (saved at the first \begin{pud::man}) and the page's
+\: title (opening the page). Hence \page must not be used inside another
+\: environment, such as a list. The new page has a link to the first page, with
+\: the document title (_pud_man_doctitle if a document sets it, else html_title),
+\: and the table of contents.
+
+\'def{page#2}{
+   \'${html}{
+      \'setx{_pud_man_pagetitle}{\2 \- \_pud_man_title}
+      \end{pud::man}
+      \'writeto{\1.html}
+      \begin{pud::man}{\_pud_man_keys {html_title}{\_pud_man_pagetitle}}
+      \'setx{_pud_man_uptitle}{\'if{\'defined{key}{_pud_man_doctitle}}{\_pud_man_doctitle}{\_pud_man_title}}
+      \@{\N<p class="docup">}\lref{\_pud_man_first}{\_pud_man_uptitle}\@{</p>\N}
+      \"pud::man::maketoc"
+   }
+}
+
+\: \sref{id}: 'section N', linked to the section wherever it is (page, anchor);
+\: \secref{id} gives its caption. An unknown id is reported by \ref ('[REF] ..');
+\: tools/runzoem.sh makes that an error (pluk docstep1 decision 5).
+
+\'def{sref#1}{
+   \'switch{\__device__}{
+      {html}{\<a class="intern" href="\"pud::man::href"{\1}">{section \ref{\1}{num}}}
+      {md}{\iref{\1}{section \ref{\1}{num}}}
+      {section \ref{\1}{num}}
+   }
+}
 
 \: __o__o__o__O
 
