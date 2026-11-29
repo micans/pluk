@@ -26,6 +26,7 @@ Item 1
     r--r--r--, changed after 2026-11-24, not by Claude; mac/aephea/simpledocument.zmm
     too), which looks like a deliberate protection by the user. Left as they are until
     the user decides; they hold docstep1's version, also in aephea2/ and in git.
+    The user then restored them (2026-11-29): mac/aephea and mac/pud are 12-248.
 
   - mac/doc/: the documentation sources of 12-248 copied (aephea-base.azm,
     aephea-ref.azm, buzzz.azm, pud.azm, pud-faq.azm, pud-man.azm, webindex.azm,
@@ -38,6 +39,47 @@ Item 1
     the baseline, auxiliary files included. The old pristine pud would give very
     different HTML, so this also shows that pud2 is the one loaded.
 
-  - The Makefile needed no change: ZOEMSEARCHPATH has mac/ first, and MACROS
+  - The Makefile needed no change (item 1): ZOEMSEARCHPATH has mac/ first, and MACROS
     (mac/*/*.zmm, dependencies only) now also lists the old macros, which merely
     causes a rebuild when they change.
+
+Item 2
+
+  - tools/oldnew.sh SRCDIR NAME.. (make oldnew SRC=.. NAMES=".."): copies the sources
+    (*.azm, *.zmm, stamp.*) into out/oldnew/<NAME>/old and .../new, changes in the new
+    copies only the imports of pud/ and aephea/ to pud2/ and aephea2/ (for mcl: the one
+    line \'input{pud/man.zmm} in mcx.zmm), builds man page and HTML with each (the old
+    pud with two plain zoem runs per device, its .zmt/.zmr shared by the devices; the
+    new with runzoem.sh), and reports groff -t -ww, tidy, and a diff of the rendered
+    man pages as plain text (groff -P-cbou: font changes do not count). The mcl tree is
+    not touched. For a look at the new style before item 4 makes it the default, it also
+    writes NAME.modern.html: the new page with its embedded <style> replaced by a link
+    to a copy of azm/pluk.css (a preview only, made by a regex on the output).
+
+  - All 35 mcl pages (doc/*.azm except index.in.azm): groff warnings old 0-75 per page
+    (\fC), new 0 on every page. The rendered man page is identical on 32 pages; the
+    others:
+      clmprotocols: line breaks only; the old page broke --abc-neg-/log10 at a hyphen
+      in code, which \- in code now prevents (docstep1 item 3). Intended.
+      mcxctty: a citation [1] became [] (and the paragraph reflowed): aephea's
+      \reference (ref.zmm) wrote <base>.zmr, which the old pud read, while pud2 reads
+      the per-device <base>.<device>.zmr (docstep1 item 3). Fixed in aephea2/ref.zmm:
+      \reference writes <base>.<device>.zmr. Now identical.
+      mclfaq: the faq macros (item 3), 16 zoem messages, 584 lines differ.
+
+  - tidy on the new HTML: 0 on most pages (old: up to 2). Left:
+      clmprotocols2, mclfaq: <div align=center> from the faq macros (item 3).
+      mcxquery: a duplicate anchor opt-values-hist, old and new alike: the source
+      defines -values-hist twice (\defopt, lines 152-153). An mcl source matter.
+      mcxrand: 'implicit <p>', old and new alike: a verbatim block inside \par in the
+      source.
+    The old pages' duplicate anchors from \items option lists (mcl: opt-v, opt-P;
+    mcxarray: opt-j) are gone in the new markup.
+
+  - htmllinks.py on mcl.html: besides links to sibling pages (not built here), one
+    dead link, #opt--show-settings, old and new alike: mcl.azm line 247 refers with
+    \optref to --show-settings, which no \defopt defines. An mcl source matter.
+
+  - Not yet looked at: the HTML in a browser (the user): old/mcl.html against
+    new/mcl.html and new/mcl.modern.html, in particular the option lists (labels as a
+    hanging indent), the synopsis, the table of contents.

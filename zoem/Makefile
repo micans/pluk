@@ -7,6 +7,10 @@
 #                (tools/azmupdate.py), then remake the outputs
 #   make smoke   test/*.azm as man pages through groff (no warnings allowed) and as
 #                HTML through tidy (no errors or warnings allowed)
+#   make oldnew  documents of another distribution built with the old macros (pud,
+#                aephea) and the new (pud2, aephea2), out of tree, and compared
+#                (tools/oldnew.sh; docstep2 item 2); e.g.
+#                make oldnew SRC=../mcl/mcl-22-282/doc NAMES="mcl mcxio"
 #   make clean   remove out/
 
 ZOEM     = zoem
@@ -31,7 +35,7 @@ MACROS   = $(wildcard mac/*/*.zmm) azm/pluk.zmm
 STAMP    = $(OUT)/stamp.version
 CSS      = $(OUT)/pluk.css
 
-.PHONY: all check smoke update clean data FORCE
+.PHONY: all check smoke update oldnew clean data FORCE
 
 # A failed zoem run (e.g. a reference to an unknown id, item 9) leaves its output
 # file; make must not take that for up to date.
@@ -116,6 +120,13 @@ update: all
 	@st=0; for d in $(DOCS); do \
 	  $(PYTHON) tools/azmupdate.py $(PLUK) azm/$$d.azm $(OUT)/$$d.md || st=1; \
 	done; $(MAKE) --no-print-directory all; exit $$st
+
+# Old against new macros, out of tree, into out/oldnew/<NAME>/{old,new} (item 2 of
+# docstep2). SRC: the documents' directory; NAMES: their base names.
+oldnew:
+	@if [ -z "$(SRC)" ] || [ -z "$(NAMES)" ]; then \
+	  echo 'usage: make oldnew SRC=<dir> NAMES="<name> .."' >&2; exit 2; fi
+	sh tools/oldnew.sh $(SRC) $(NAMES)
 
 clean:
 	rm -rf $(OUT)

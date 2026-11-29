@@ -26,16 +26,13 @@
    a.quiet:active    { color: black; }
    a.quiet:visited   { color: black; }
 
-   /* Paragraphs: the margins that were inline styles (pluk docstep1 item 8). */
-   p.par, p.cpar     { margin-bottom: 0; }
-   p.car, p.ccar     { margin-top: 0; margin-bottom: 0; }
-
-   pre.verbatim
+   div.verbatim
       {  font-family: monospace;
          margin-top: 1em;
          margin-bottom: 1em;
          font-size: 10pt;
          margin-left: 2em;
+         white-space: pre;
       }
 
    div.indent
@@ -44,25 +41,34 @@
       }
 
    .right   { text-align: right; }
-   .center  { text-align: center; }
    .left    { text-align: left; }
    .nowrap  { white-space: nowrap; }
 
-   /* Lists (pluk docstep1 item 8): <ul class="itemize">, an item <li>; an item with
-    * a label has class labelled and the label in span.itemlabel, as a hanging
-    * indent: the label starts the first line, continuation lines are indented. */
-   ul.itemize        { margin-top: 1em; padding-left: 3em; }
-   li.labelled, li.intermezzo
-                     { list-style: none; }
-   li.labelled       { margin-left: -3em; padding-left: 3em; text-indent: -3em; }
-   li.labelled > *   { text-indent: 0; }
-   li.intermezzo     { margin-left: -3em; }
-   .itemlabel        { margin-right: 0.6em; white-space: nowrap; }
+   .item_leader 
+      {  position: relative;
+         margin-left: 8%;
+      }
+   
+   .item_compact     {  position: absolute; vertical-align: baseline; }
+   .item_cascade     {  position: relative; }
 
-   /* The table of contents (pud::man::maketoc, html). */
-   nav.toc ul        { list-style: none; }
+   .item_leftalign   {  text-align: left; }
 
-   .docheader        { text-align: right; }
+   .item_rightalign
+      {  width: 2em;
+         text-align: right;
+      }
+   .item_compact .item_rightalign
+      {  position: absolute;
+         width: 52em;
+         right: -2em;
+         text-align: right;
+      }
+
+   .item_text
+      {  position: relative;
+         margin-left: 3em;
+      }  
 
    .smallcaps { font-size: smaller; text-transform: uppercase }
 

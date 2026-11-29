@@ -26,10 +26,6 @@ Exceptions in aephea2/ (docstep2 decision 5, ringfenced until the user says so):
     fix of docstep1 item 2 (and nothing else), kept for item 6; it still imports
     aephea/ref.zmm and aephea/ctr.zmm.
 
-Not yet restored to 12-248 (read-only files, left for the user to decide):
-mac/aephea/base.zmm and mac/aephea/base.css still hold docstep1's version, the same as
-aephea2/ apart from aephea2's import paths.
-
 
 Changes of aephea2/pud2 against aephea 12-248 (docstep1; the rationales are in
 plan/docstep1-notes.txt):
@@ -69,3 +65,5 @@ plan/docstep1-notes.txt):
     pud2/man.zmm key $preprocess, written as '\" <letters> on the first line of a man
     page; md escapes | in prose.
   - The import paths inside aephea2/pud2 point to aephea2/ (docstep2 item 1).
+  - aephea2/ref.zmm: \reference writes <base>.<device>.zmr, the per-device file that
+    pud2/man.zmm reads (docstep2 item 2; citations were lost otherwise).

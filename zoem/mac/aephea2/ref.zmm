@@ -52,10 +52,13 @@
 }
 }
 
+\: The references go to <base>.<device>.zmr, the file pud2/man.zmm reads (the
+\: auxiliary files are per device since pluk docstep1 item 3; docstep2 item 2).
+
 \'formatted{
 \'def{reference#1}{
    \ctrinc{pud::reference}
-   \'write{\__fnbase__.zmr}{copy}{
+   \'write{\__fnbase__.\__device__.zmr}{copy}{
       \!refload{\1}{
          {level}{1}
          {type}{Ref}
