@@ -1,4 +1,4 @@
-\import{pud/man.zmm}
+\import{pud2/man.zmm}
 \begin{pud::man}{
    {name}{fonttest}
    {html_title}{fonttest}

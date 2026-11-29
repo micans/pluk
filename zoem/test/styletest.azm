@@ -2,7 +2,7 @@
 \: document, and a hand-written HTML table (the table macros are item 10). Made as
 \: out/test/styletest.html beside out/test/pluk.css; in roff the table is left out.
 
-\import{pud/man.zmm}
+\import{pud2/man.zmm}
 \import{pluk.zmm}
 
 \plukbegin{

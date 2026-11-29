@@ -1,0 +1,43 @@
+Docstep 2 notes: rationales and findings
+
+Item 1
+
+  - Safety first (the user: "be careful not to throw away the current work"): the work
+    was committed (2f9d68f); before the move a copy of mac/ and of out/ went to a
+    scratch directory, and the outputs were rebuilt fresh as the baseline.
+
+  - aephea2/ and pud2/ are copies of docstep1's mac/aephea and mac/pud (diff -r
+    identical before any change); then only the import paths inside them were changed
+    (aephea2/base.zmm imports aephea2/ref.zmm and aephea2/ctr.zmm; aephea2/ref.zmm
+    aephea2/ctr.zmm; pud2/man.zmm imports aephea2/base.zmm and inserts
+    aephea2/base.css). Names inside (load guards such as pud::load::refload, the
+    environments, keys) are unchanged: a document loads one version, never both.
+
+  - Of the files docstep1 had copied, only base.zmm, base.css, base2.zmm (aephea) and
+    man.zmm (pud) differed from 12-248 (cmp against aephea-12-248/mac). The
+    simpledocument files and base2.css were byte-identical to 12-248, so they were
+    removed from aephea2/ (they remain in aephea/): simpledocument is ported in item 6
+    under a new name (decision 5). base2.zmm carries the \fC fix of docstep1 item 2 and
+    nothing else; it is parked in aephea2/ unmodified, imports included (ringfenced),
+    so that the fix is not lost.
+
+  - mac/aephea/base2.zmm and mac/pud/man.zmm were restored to 12-248.
+    mac/aephea/base.zmm and mac/aephea/base.css could not be: they are read-only (mode
+    r--r--r--, changed after 2026-11-24, not by Claude; mac/aephea/simpledocument.zmm
+    too), which looks like a deliberate protection by the user. Left as they are until
+    the user decides; they hold docstep1's version, also in aephea2/ and in git.
+
+  - mac/doc/: the documentation sources of 12-248 copied (aephea-base.azm,
+    aephea-ref.azm, buzzz.azm, pud.azm, pud-faq.azm, pud-man.azm, webindex.azm,
+    aephea.shared and the stamp files), not the generated .7/.html/.ps/.txt. Not
+    built yet. They import ../pud/man.zmm (relative to mac/doc), the old macros;
+    webindex.azm uses simpledocument (item 6).
+
+  - The pluk documents (azm/SAM-NA.azm) and all test pages import pud2/man.zmm. Guard:
+    make, make smoke and make check rebuilt everything fresh; out/ is byte-identical to
+    the baseline, auxiliary files included. The old pristine pud would give very
+    different HTML, so this also shows that pud2 is the one loaded.
+
+  - The Makefile needed no change: ZOEMSEARCHPATH has mac/ first, and MACROS
+    (mac/*/*.zmm, dependencies only) now also lists the old macros, which merely
+    causes a rebuild when they change.

@@ -1,7 +1,7 @@
 #!/bin/sh
 # runzoem.sh DEVICE INPUT.azm OUTPUT
 #
-# Run zoem in the current directory until its auxiliary files are stable. pud/man.zmm
+# Run zoem in the current directory until its auxiliary files are stable. pud2/man.zmm
 # writes <base>.<device>.zmt (table of contents) and .zmr (references) during a run and
 # reads them at the start of the next, so a change in sections or references needs a
 # second run (plan/docstep1-notes.txt, item 3). Missing auxiliary files are created

@@ -113,10 +113,10 @@
 {strong#1}  {\@{\\fB}\1\@{\\fP}}
 {sc#1}      {\1}
 {em#1}      {\@{\\fI}\1\@{\\fP}}
-{v#1}       {\@{\\f[CR]}\1\@{\\fP}}
+{v#1}       {\@{\\fC}\1\@{\\fP}}
 {vq#1}      {'\v{\1}'}
-{m#1}       {\@{\\f[CR]}\1\@{\\fP}}
-{tt#1}      {\@{\\f[CR]}\1\@{\\fP}}
+{m#1}       {\@{\\fC}\1\@{\\fP}}
+{tt#1}      {\@{\\fC}\1\@{\\fP}}
 
 {ftinc#2}   {\@{\\s+\1}\2\@{\\s-\1}}
 {ftdec#2}   {\@{\\s-\1}\2\@{\\s+\1}}
@@ -426,30 +426,30 @@
          \: the non-non-breaking variant of verbatim
 
          \def{verbatix#1}{
-            \@{\P.nf \\f[CR]\N\w}
+            \@{\P.nf \\fC\N\w}
             \1
             \@{\W\N.fi \\fR\P}
          }
 
          \def{verbatim#1}{
-            \@{\P.di ZV\N.in 0\N.nf \\f[CR]\N\w}
+            \@{\P.di ZV\N.in 0\N.nf \\fC\N\w}
             \1
             \@{\W\N.fi \\fR\N.in\N.di\N.ne \\n(dnu\N}
-            \@{\N.nf \\f[CR]\N.ZV\N.fi \\fR\P}
+            \@{\N.nf \\fC\N.ZV\N.fi \\fR\P}
          }
 
          \: Jan van der Steen is to blame for this :)
 
          \: .di ZV      new diversion named ZV.
          \: .in 0       set indent to 0.
-         \: .nf \f[CR]  no fill (no adjustment), fixed width font?
+         \: .nf \fC     no fill (no adjustment), fixed width font?
 
          \: .fi \fR     fill on, Roman font.
          \: .in         previous indent.
          \: .di         end of diversion (ZV).
 
          \: .ne \n(dnu  need 'dn' vspace (vsize of most recent diversion).
-         \: .nf \f[CR]  set no fill mode, fixed width font.
+         \: .nf \fC     set no fill mode, fixed width font.
          \: .ZV         do diversion.
          \: .fi \fR     fill mode on, Roman font.
 

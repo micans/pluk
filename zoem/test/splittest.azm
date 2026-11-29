@@ -3,7 +3,7 @@
 \: page. In roff and Markdown one document. Made as out/test/splittest.html and
 \: out/test/splittest-2.html.
 
-\import{pud/man.zmm}
+\import{pud2/man.zmm}
 \import{pluk.zmm}
 
 \plukbegin{

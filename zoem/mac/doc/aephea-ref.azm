@@ -1,0 +1,103 @@
+\import{../pud/man.zmm}
+\import{aephea.shared}
+
+\begin{pud::man}{
+
+   {name}{aephea-ref}
+   {html_title}{The Aephea ref definitions}
+   {author}{Stijn van Dongen}
+   {section}{7}
+   {defstyle}{long}
+   {synstyle}{long}
+
+   \man_share
+}
+
+\${html}{\"pud::man::maketoc"}
+
+\sec{name}{NAME}
+\NAME{aephea-ref}{A description of the Aephea definitions for referencing} 
+
+\sec{description}{DESCRIPTION}
+
+\par{
+   The following definitions are used by the Aephea \v{simpledocument}
+   class as well as the Portable Unix Documentation
+   (\pud) manual and \faq classes
+   (see \sibref7{pud-man} and \sibref7{pud-faq}).
+   }
+
+\sec{macro}{MACROS}
+
+\begin{itemize}{
+   {flow}{cascade}
+   {interitem}{1}
+}
+
+\items{
+   {\defmac{refload#2}}
+   {\defmac{refloadx#2}}
+}
+\car{
+   Both macros take as first argument
+   a label that uniquely defines the reference.
+   The second argument is a vararg containing key-value pairs.}
+
+\par{
+   These macros are usually not needed in Aephea classes; they are
+   lower level facilities.
+   }
+
+\item{\defmac{ref#2}}
+\car{
+   The first argument is a label. The second argument should be a key
+   associated with that label. The result is the value associated
+   with the label/key pair.}
+
+\par{
+   These macros are usually not needed in Aephea classes; they are
+   lower level facilities used by high level Aephea definitions (e.g. \mc{iref#2},
+   and \mc{secref#1}).
+   }
+
+\items{
+   {\defmac{refcaption#1}}
+   {\defmac{refnumber#1}}
+   {\defmac{reflevel#1}}
+}
+\car{
+   The argument is a label. The result is respectively the caption, number,
+   or level associated with that label.}
+
+\items{
+   {\defmac{reference}{reference#1}}
+   {\defmac{refer}{refer#1}}
+}
+\car{
+   The first associates a number with the label that is in the first argument,
+   and prints it inbeween square brackets. The label is anchored to this
+   location.  The second outputs the associated number inbetween brackets, and
+   makes it carry a link to the anchor. For example, I am about
+   to create a link\~\refer{pub1} and another link\~\refer{pub2}
+   to the items appearing below.}
+
+\par{
+   \reference{pub1} The first reference.}
+
+\par{
+   \reference{pub2} The second reference.}
+
+\par{
+   If you prefer another bibliography style, find the macros
+   and adapt them according to your needs \- they are very simple.}
+
+\par{
+   \mc{reference#2} currently writes data to the file \mc{__fnbase__.zmr},
+   to be read back in using a \mc{load{\\__fnbase__.zmr}} statement.
+   This is automatically done when using any of the Aephea classes.
+   }
+
+\end{itemize}
+
+\end{pud::man}
+

@@ -1,7 +1,7 @@
 \: Test page for tables (plan/docstep1.txt item 10): alignment, rowsep none, the
 \: roff list form, | in a cell, cells wrapped in the source.
 
-\import{pud/man.zmm}
+\import{pud2/man.zmm}
 \import{pluk.zmm}
 
 \plukbegin{

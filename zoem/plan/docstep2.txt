@@ -1,80 +1,91 @@
-Docstep 2: consolidation of the macro work into aephea2 and pud2
+Docstep 2: a working copy of the next aephea release, with aephea2 and pud2
 
-DRAFT for review by the user (2026-11-24); nothing started.
+Agreed with the user 2026-11-29 (replaces the draft of 2026-11-24); nothing started.
 
 Docstep 1 changed pluk's copy of the aephea macros (mac/aephea, mac/pud) and wrote new
-macros in azm/pluk.zmm, for one document. This step takes stock and turns that into a
-neat encapsulation: new macro directories aephea2/ and pud2/, so that other documents
-(the mcl manual pages, zoem's manual page) get the new look and functionality with a
-minimal change to their sources, ideally the import line only. The end goal is a new
-release of aephea; for now it stays local to pluk/zoem/ and is not released. The work
-may need back and forth with the user; items may change as it goes.
+macros in azm/pluk.zmm, for one document. This step turns pluk/zoem/mac/ into a working
+copy of what could become the next aephea release: the old macros and documentation
+(12-248) beside new ones, aephea2/ and pud2/ with their documentation, mapped cleanly
+onto each other by name. Old documents move over by changing their import line.
+
+The aim is a usable structure quickly, without nailing everything down; it is tried on
+the mcl manual pages. After this step the pluk manual follows (docstep3.txt); the aephea
+release itself (Makefile.am, polished documentation, versions, distribution) is finalised
+later, together with publishing (docstep4.txt).
 
 
-Decisions (the user, 2026-11-24)
+Layout (pluk/zoem/mac/)
 
-  1. Names: aephea2/ and pud2/, beside the old aephea/ and pud/, with the file names
-     kept (aephea2/base.zmm, aephea2/ref.zmm, aephea2/ctr.zmm, pud2/man.zmm,
-     pud2/faq.zmm). An old document moves over by changing the prefix:
-     \import{pud/man.zmm} becomes \import{pud2/man.zmm}.
+  aephea/     the old macros, pristine aephea 12-248
+  pud/        the old pud macros, pristine 12-248
+  aephea2/    the new macros: docstep 1's changes to aephea/, plus generic macros moved
+              from azm/pluk.zmm (item 4)
+  pud2/       the new pud macros: docstep 1's changes to pud/man.zmm; faq.zmm (item 3)
+  doc/        the old documentation (aephea-base.azm, pud-man.azm, pud-faq.azm, pud.azm,
+              aephea-ref.azm, buzzz.azm, aephea.shared) beside the new: aephea-base2.azm,
+              pud-man2.azm, pud-faq2.azm, ... (item 5). webindex.azm waits for item 6.
+  README      what mac/ is, the mapping old <-> new, the changes of aephea2/pud2.
 
-  2. The new look is the default: a document moved to pud2 gets the styling of
-     docstep 1 (HTML5, the modern stylesheet, real lists, side contents) without
-     asking for it. Keeping the old look is not a goal unless the user asks.
-
-  3. simpledocument.zmm (and base2.zmm, which only it uses) is ringfenced: not part of
-     this step, and not to be touched or ported until the user explicitly confirms
-     that it is a good time. zoem's zum.azm and ecosphere.azm use it, so they are out
-     of scope too; zoem's manual page zoem.azm is in scope.
-
-  4. Local and unreleased: the macros live in pluk/zoem/mac/; the mcl and zoem source
-     trees (pluk/mcl/, zoem/zoem-21-341/) are not modified: they are built out of tree
-     (copies, or ZOEMSEARCHPATH pointing at mac/).
+The Makefile's search path keeps mac/ first, so \import{pud2/man.zmm} and
+\import{pud/man.zmm} both resolve here, not to the installed aephea.
 
 
-To discuss before or during the items
+Decisions (the user)
 
-  - Which generic parts move from azm/pluk.zmm into aephea2/pud2, and their names:
-    \plukbegin/\plukend and \page (page splitting), \sref, the console variant of
-    verbatim (leading newline removed), the rulers (.ZR) as an option, the Markdown
-    lint. What stays in pluk.zmm: \plukdoc, \docsec, \file, \plan, the version stamp.
-  - The default stylesheet: pluk.css generalised as aephea2's (a name, e.g.
-    aephea2/aephea.css); embedded in the page by default (single-page manuals in a
-    tarball stay self-contained), linked with css_link (split sites).
-  - Tools: runzoem.sh and htmllinks.py are generic (ship with aephea2?); azmlint.py
-    goes with the Markdown device; doccheck.py and azmupdate.py stay with pluk.
-  - What the old features meet in the new markup: right-aligned item labels (mcl's
-    option lists), \items, \intermezzo, pud/faq.zmm's faqsec (mcl uses it 12 times),
-    the synopsis and option macros (\synoptopt, \defopt anchors, \optref).
+  1. Names: aephea2/ and pud2/ beside aephea/ and pud/, file names kept inside
+     (aephea2/base.zmm, pud2/man.zmm, pud2/faq.zmm); documentation pages with a 2:
+     aephea-base2, pud-man2, pud-faq2, and so on. Only paths change: environment,
+     macro and key names stay (pud::man, itemize, faqsec, \sec), so that a document
+     moves over by changing its import line and nothing else.
+
+  2. The new look is the default in aephea2/pud2.
+
+  3. mac/aephea and mac/pud go back to pristine 12-248; docstep 1's changes move to
+     the *2 directories. The old macros then serve as the local baseline for
+     comparing old and new output (mcl), independent of the installed aephea.
+
+  4. Local and unreleased: the mcl and zoem source trees (pluk/mcl/, zoem-21-341/) are
+     not modified; their documents are built out of tree (copies, or ZOEMSEARCHPATH).
+
+  5. simpledocument.zmm is ported last in this step (item 6), under a new name to be
+     chosen then (simpledocument2.zmm exists already; aephea2/simpledocument.zmm next to
+     it would confuse). It starts only on the user's explicit word.
 
 
 Items
 
-1. The split: mac/aephea2/ and mac/pud2/ from the current mac/aephea and mac/pud,
-   imports inside them updated (pud2/man.zmm imports aephea2/base.zmm, ...); the
-   pluk documents and test pages import pud2/man.zmm. The old names then resolve to
-   the installed aephea (12-248), which serves as the baseline in item 4. Outputs of
-   make, make check and make smoke unchanged (compared byte for byte).
+1. Restructure: mac/aephea2 and mac/pud2 from the current mac/aephea and mac/pud
+   (imports inside updated: pud2/man.zmm imports aephea2/base.zmm, ...); mac/aephea and
+   mac/pud restored from aephea-12-248/mac/ (the .zmm and .css files, as in docstep 1
+   item 1); mac/doc with the old documentation sources copied from
+   aephea-12-248/mac/doc. The pluk documents and test pages import pud2/man.zmm. Outputs
+   of make, make check and make smoke byte-identical to before (a guard on the move).
+   mac/README rewritten for the new layout.
 
-2. The generic macros moved from azm/pluk.zmm into aephea2/pud2, under names agreed
-   with the user; pluk.zmm keeps the pluk-specific ones. Outputs unchanged.
+2. Try it on mcl.azm: built out of tree with the old macros and with the new (a copy of
+   mcx.zmm with \'input{pud/man.zmm} changed to pud2), man pages compared (expected
+   differences only: \f[CR], \- in code, ...), groff -t -ww and tidy clean, the HTML
+   looked at by the user. Only what blocks is fixed here; other mcl pages as time
+   allows. Old features meeting the new markup for the first time: right-aligned
+   item labels (option lists), \items, \intermezzo, \synoptopt and \defopt anchors.
 
-3. The default style: the modern stylesheet as aephea2's default, embedded unless
-   css_link is given; pluk.css becomes the stylesheet plus pluk's own rules, or goes.
+3. The faq macros: pud2/faq.zmm from pud/faq.zmm with what it needs for the new markup;
+   tried on mcl's faq pages (faqsec, 12 uses).
 
-4. A regression harness for the mcl manual pages (mcl-22-282/doc): each page built
-   with the old aephea (installed) and with aephea2 (a copy of mcx.zmm with the one
-   import line changed); man pages diffed (expected differences only: \f[CR], \- in
-   code, ...), groff -ww -t clean, tidy clean, htmllinks clean. A make target in
-   pluk/zoem.
+4. Generic macros from azm/pluk.zmm into aephea2/pud2, under names agreed with the
+   user: page splitting (\plukbegin/\plukend, \page), \sref, the console variant of
+   verbatim (leading newline removed), the rulers as an option, pluk.css as aephea2's
+   default stylesheet (embedded unless css_link is given; single-page manuals stay
+   self-contained). pluk.zmm keeps \plukdoc, \docsec, \file, \plan, the version
+   stamp. pluk's outputs unchanged, or changed only as agreed.
 
-5. Fixes for what the mcl pages bring up, one by one with the user: item labels,
-   option lists and anchors, faqsec, \items, whatever else appears. Looked at in a
-   browser and with man by the user.
+5. New documentation, minimally: aephea-base2.azm, pud-man2.azm (later pud-faq2.azm and
+   others) as copies importing pud2, plus short sections on what is new: the side
+   contents (fixed beside the text from a window width of 78rem; below that at the
+   top; browser zoom and a larger default font raise the threshold), the stylesheet
+   (embedded or css_link), tocnum, preprocess, tables, the Markdown device, page
+   splitting; a migration section (change the import prefix). Built with aephea2
+   itself, by make smoke (groff, tidy, links). Polishing waits for the release.
 
-6. zoem's manual page zoem.azm, the same way (not zum.azm or ecosphere.azm:
-   decision 3).
-
-7. A record of aephea2 for its release: what changed against aephea 12-248, what an
-   old document needs to move over, the new keys and macros. Updating aephea's own
-   documentation (aephea-base.azm, pud-man.azm) and the release itself are later.
+6. simpledocument under a new name (decision 5), on the user's word; then
+   webindex.azm and zoem's zum.azm and ecosphere.azm can be tried.

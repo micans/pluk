@@ -1,4 +1,4 @@
-\: Macros common to the pluk documents (plan/docstep1.txt). Imported after pud/man.zmm.
+\: Macros common to the pluk documents (plan/docstep1.txt). Imported after pud2/man.zmm.
 \:
 \:  \plukbegin{keys} \plukend  the document's pud::man environment (item 9)
 \:  \plukdoc{name}{title}     opening of a document: roff NAME and DESCRIPTION, HTML h1
