@@ -1,0 +1,41 @@
+/* START aephea2/simpledocument.css
+ *
+ * The layout of aephea2/simpledocument.zmm, on top of aephea2/base.css (pluk/zoem
+ * docstep2 item 6): section headings with their number, the table of contents in
+ * the flow, and the small environments (center, prule, box, flushright). Uses the
+ * colour variables of base.css.
+ */
+
+/* Section headings: h2 for sec1 down to h6; the number links back to the contents
+ * and is shown quietly before the title. (No backslashes in this file: zoem
+ * expands it when it is inserted.) */
+h5, h6 { font-weight: 600; line-height: 1.25; margin: 1.4rem 0 0.5rem; }
+h5 { font-size: 1rem; }
+h6 { font-size: 0.95rem; }
+.sec .sec_num { margin-right: 0.4em; }
+.sec .sec_num a:link, .sec .sec_num a:visited { color: var(--muted); }
+
+/* The table of contents, in the flow (#asd_toc; not base.css's side panel). */
+nav.asd_toc { margin: 1em 0 1.5em; line-height: 1.45; }
+nav.asd_toc .toc_entry { margin: 0.15em 0; }
+nav.asd_toc .toc_num {
+   display: inline-block;
+   min-width: 2.5em;
+   color: var(--muted);
+   font-variant-numeric: tabular-nums;
+}
+nav.asd_toc .toc_lev1 { margin-top: 0.4em; font-weight: 600; }
+nav.asd_toc .toc_lev2 { margin-left: 2.5em; }
+nav.asd_toc .toc_lev3 { margin-left: 5em; }
+nav.asd_toc .toc_lev4 { margin-left: 7.5em; }
+nav.asd_toc .toc_lev5,
+nav.asd_toc .toc_lev6 { margin-left: 10em; }
+
+/* Small environments. */
+hr { border: none; border-top: 1px solid var(--rule); margin: 1.5em 0; }
+hr.prule { margin-top: 1em; }
+div.center { text-align: center; }
+div.box { border: 1px solid var(--rule); border-radius: 6px; padding: 1em; }
+div.flushright { text-align: right; }
+
+/* END aephea2/simpledocument.css */

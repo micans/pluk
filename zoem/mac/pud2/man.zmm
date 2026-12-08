@@ -408,8 +408,11 @@
    }
    \'switch{\__device__}{
       {html}{
-         \: the id on the heading itself (pluk docstep1 item 8)
-         \@{\C\P<h2 id="\&{\_ref}">}\3\@{</h2>}
+         \: the id on the heading itself (pluk docstep1 item 8). Tag syntax, not
+         \: \@{<h2 id="\&{\_ref}">}: device scope is evaluated when the output is
+         \: written, which inside a larger block is after later sections have
+         \: changed \_ref (pluk docstep2 item 6).
+         \@{\C\P}\<h2 id="\_ref">{\3}
       }
       {roff}{
          \@{\N.SH\S}\3
@@ -417,7 +420,7 @@
       {md}{
          \: explicit anchor at the end of the heading line (pluk docstep1 decision 5);
          \: the line starts with '## caption', as pluk's doccheck.py needs.
-         \@{\C\P## }\3\@{ <a id="\&{\_ref}"></a>}
+         \@{\C\P## }\3\@{ }\<a id="\_ref">{}
       }
    }
 }

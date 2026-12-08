@@ -1,0 +1,306 @@
+\: aephea2/simpledocument.zmm: the simple document class of aephea2, for documents that
+\: are not manual pages (a title block of the document's own, a table of contents,
+\: numbered sections). Successor of 12-248's aephea/simpledocument.zmm and
+\: aephea/simpledocument2.zmm, made from the latter in pluk/zoem docstep2 item 6.
+\:
+\: A document moves over by changing its import line only:
+\:    \import{aephea/simpledocument.zmm}    -> \import{aephea2/simpledocument.zmm}
+\:    \import{aephea/simpledocument2.zmm}   -> \import{aephea2/simpledocument.zmm}
+\: The environment is simpledocument; simpledocument2 is accepted as well.
+\:
+\: Changes against simpledocument2.zmm:
+\:  - built on aephea2/base.zmm (base2.zmm is no more: aephea2/base.zmm went further
+\:    on what base2 did for HTML; its recipe environment was added there);
+\:  - HTML5 (doctype, charset utf-8, viewport); ids instead of <a name>;
+\:  - sections are real headings, <h2> for \sec1 down to <h6>, the id on the
+\:    heading; the number links back to the table of contents as before;
+\:  - the auxiliary files per device, <base>.html.zmt and .zmr (as pud2), so that
+\:    tools/runzoem.sh reruns zoem until they are stable;
+\:  - the default stylesheet is aephea2/base.css with aephea2/simpledocument.css,
+\:    embedded at special level 0 (no escaping inside <style>); css_file_in still
+\:    replaces it, css_append and css_import still add to it;
+\:  - keys are read as \$key, not \get{simpledocument2}{..}, so that the
+\:    environment works under both names.
+
+\'set{asd_requires_zoem}{2010-008}
+\'if{\'cmp{gq}{\__version__}{\asd_requires_zoem}}{}{
+   \'write{stderr}{txt}{Requires zoem version >= \asd_requires_zoem\|}\'exit
+}
+
+\if{\defined{data}{load::aephea2::simpledocument}}{
+   \done
+}{
+   \def{%{load::aephea2::simpledocument}}{1}
+}
+
+\import{aephea2/base.zmm}
+
+\switch{\__device__}{
+   {html}{}{
+\write{stderr}{txt}{No support for device "\__device__" (in \__fnin__)\|}\exit
+   }
+}
+
+\: The auxiliary files, per device (pud2's convention).
+\setx{_asd_aux}{\__fnbase__.\__device__}
+
+\:    _section_#4 is the main piece of work in here, together with the
+\:    toc-related macros. It is not a user-level macro: use sec1#2, sec1#3,
+\:    sec2#2, .. sec6#3.
+\:
+\:    first    argument is toc yes/no ('*' for no)
+\:    second   is level,
+\:    third    is anchor,
+\:    fourth   is caption.
+
+\formatted{
+
+   \def{_section_#3}{\_section_{}{\1}{\2}{\3}}
+
+   \def{_section_#4}{
+
+      \setx{_toc_}{\1}
+      \setx{_lev_}{\2}
+      \setx{_ank_}{\3}
+      \setx{_cap_}{\4}
+
+      \ctrinc{aephea::\_lev_}
+      \setx{_num_}{\ctrput{aephea::1}}
+
+                           \: reset section numbers if necessary.
+      \switch{\eqt{cp}{\_lev_}{\_asd_curlevel_}}{
+         {-1}
+            {  \ctrset{_i_}{\f{+}{\_lev_}{1}}
+               \while{\eqt{lq}{\ctrput{_i_}}{\_asd_curlevel_}}{
+                  \ctrset{aephea::\ctrput{_i_}}{0}
+                  \ctrinc{_i_}
+               }
+            }
+         {0}
+            {
+            }
+         {1}
+            {  \ctrset{aephea::\_lev_}{1}
+               \if{\eqt{ne}{\f{+}{\_asd_curlevel_}{1}}{\_lev_}}{
+                  \write
+                     {stderr}
+                     {txt}
+                     {\`{<}Section gap: from \_asd_curlevel_ to \_lev_\|\`{>}}
+                  \exit
+               }{}
+            }
+      }
+
+                           \: the section number, e.g. 2.5.4
+      \ctrset{_i_}{2}
+      \while{\eqt{lq}{\ctrput{_i_}}{\_lev_}}{
+         \setx{_num_}{\_num_.\ctrput{aephea::\ctrput{_i_}}}
+         \ctrinc{_i_}
+      }
+
+                           \: the anchor if not given.
+      \if{\cmp{eq}{\_ank_}{}}{
+         \setx{_ank_}{section_\tr{{from}{.}{to}{_}}{\_num_}}
+      }{
+      }
+
+                           \: the toc entry unless forbidden.
+      \setx{_tocnum_}{
+         \if{\eqt{eq}{\_lev_}{1}}{
+            \_anch{toc\ctrput{aephea::1}}{\_num_}
+         }{
+            \_num_
+         }
+      }
+      \if{\cmp{eq}{\_toc_}{*}}{}{
+         \write{\_asd_aux.zmt}{copy}{
+            \!tocentry
+               {\_ank_}
+               {\_lev_}
+               {Section}
+               {\_tocnum_}
+               {\_cap_}
+               \`{n}
+         }
+      }
+      \write{\_asd_aux.zmr}{copy}{
+         \!refload{\_ank_}{
+            {level}{\_lev_}
+            {type}{Section}
+            {num}{\_num_}
+            {cap}{\_cap_}
+         }
+         \`{n}
+      }
+
+                           \: <h2> for level 1, .. <h6> for levels 5 and 6.
+                           \: Tag syntax, not \@{<h2 id="\&{\_ank_}">}: device
+                           \: scope is evaluated when the output is written, which
+                           \: for a document wrapped in one block (zum) is at its
+                           \: end, when \_ank_ holds the last section's anchor.
+      \setx{_sechead_}{
+         \<span class="sec_num">{\iref{toc\ctrput{aephea::1}}{\_num_}}
+         \`{s}
+         \<span class="sec_title">{\_cap_}
+      }
+      \@{\C\P}
+      \switch{\_lev_}{
+         {1}{\<h2 id="\_ank_" class="sec sec_lev1">{\_sechead_}}
+         {2}{\<h3 id="\_ank_" class="sec sec_lev2">{\_sechead_}}
+         {3}{\<h4 id="\_ank_" class="sec sec_lev3">{\_sechead_}}
+         {4}{\<h5 id="\_ank_" class="sec sec_lev4">{\_sechead_}}
+         {5}{\<h6 id="\_ank_" class="sec sec_lev5">{\_sechead_}}
+         {\<h6 id="\_ank_" class="sec sec_lev\_lev_">{\_sechead_}}
+      }
+      \@{\N}
+
+      \setx{_asd_curlevel_}{\_lev_}
+   }
+}
+
+\set{{modes}{wv}}{}{
+   {sec1#2}    {\sec1{}{\1}{\2}}
+   {sec1#3}    {\_section_{\1}{1}{\2}{\3}}
+
+   {sec2#2}    {\sec2{}{\1}{\2}}
+   {sec2#3}    {\_section_{\1}{2}{\2}{\3}}
+
+   {sec3#2}    {\sec3{}{\1}{\2}}
+   {sec3#3}    {\_section_{\1}{3}{\2}{\3}}
+
+   {sec4#2}    {\sec4{}{\1}{\2}}
+   {sec4#3}    {\_section_{\1}{4}{\2}{\3}}
+
+   {sec5#2}    {\sec5{}{\1}{\2}}
+   {sec5#3}    {\_section_{\1}{5}{\2}{\3}}
+
+   {sec6#2}    {\sec6{}{\1}{\2}}
+   {sec6#3}    {\_section_{\1}{6}{\2}{\3}}
+}
+
+
+\def{hrule}{\<*hr>}
+\def{prule}{\<*hr class="prule">}
+\env{center}{\<div class="center">}{\</div>}
+\def{center#1}{\<div class="center">{\1}}
+
+
+\: The stylesheet. css_file_in replaces the default (aephea2/base.css and
+\: aephea2/simpledocument.css); css_append is added. Special level 0: nothing in
+\: the CSS is escaped (> in selectors). css_file_out other than the output file:
+\: the CSS goes there and is linked, as before.
+
+\def{_asd_css}{
+   \@{\+{0}}
+   \if{\length{\$css_file_in}}{
+      \zinsert{\$css_file_in}
+   }{
+      \zinsert{aephea2/base.css}
+      \zinsert{aephea2/simpledocument.css}
+   }
+   \$css_append
+   \@{\+{1}}
+}
+
+\def{_asd_cssimport#1}{\<*link rel="stylesheet" href="\1">\@{\N}}
+
+
+\: The environment, under its name and the old one (\_asd_env{name}). Keys are
+\: read as \$key, which works under either name.
+
+\def{_asd_env#1}{
+\env{\1}{
+      {css_file_in}{}
+      {css_file_out}{\__fnout__}
+      {css_append}{}
+      {css_import}{}
+      {keywords}{}
+      {doctype}{\<!DOCTYPE html>}
+      {title}{}
+      {subtitle}{}
+      {year}{1000}
+      {body}{body}
+      {toc_anchor}{TOC}
+      {toc_date}{Aug 3, 1444}
+      {charset}{utf-8}
+      {html_title}{html-title}
+      {head_append}{}
+      {author}{author}
+      {toc_and_date}{1}
+      {lc_data}{}
+      {rc_data}{}
+   }{
+   \ctrset{aephea::sec1}{0}
+   \ctrset{aephea::sec2}{0}
+   \load{\_asd_aux.zmr}
+   \setx{_asd_toclist}{\zinsert{\_asd_aux.zmt}}
+
+   \$doctype
+   \@{\N<html lang="en">\N}
+   \<!-- Copyright (c) \$year \$author -->
+   \<head>{
+      \<*meta charset="\$charset">
+      \<*meta name="viewport" content="width=device-width, initial-scale=1">
+      \<*meta name="keywords" content="\$keywords">
+      \if{\cmp{eq}{\$css_file_out}{\__fnout__}}{
+         \<style>{\_asd_css}
+      }{
+         \write{\$css_file_out}{device}{\_asd_css}
+         \<*link rel="stylesheet" href="\$css_file_out">
+      }
+      \apply{_asd_cssimport#1}{\$css_import}
+      \<title>{\$html_title}
+      \$head_append
+   }
+   \@{\N<}\$body\@{>\N}
+   }{
+   \@{\N</body>\N</html>\N}
+   }
+}
+
+\_asd_env{simpledocument}
+\_asd_env{simpledocument2}
+
+\env{quote}{\<blockquote>}{\</blockquote>}
+\env{cite}{\<cite>}{\</cite>}
+
+\def{secref#1}{\iref{\1}{\ref{\1}{cap}}}
+
+\constant{
+   {'e}  {&eacute;}
+   {`e}  {&egrave;}
+   {(c)} {&copy;}
+   {+-}  {&plusmn;}
+}
+
+
+\: The table of contents, in the flow where the document puts it (not pud2's side
+\: panel: it is placed under a section of the document's own).
+
+\set{_asd_curlevel_}{1}
+\def{"asd::maketoc"}{
+   \<nav id="asd_toc" class="asd_toc">{
+      \_anch{thetoc}{}
+      \_asd_toclist
+   }
+}
+
+\def{"asd::add-toc-end"#1}{
+   \<a id="asd_body_end">{}
+   \write{\_asd_aux.zmt}{copy}{\!tocentry{asd_body_end}{1}{Section}{\iref{asd_body_end}{\1}}{\~}}
+}
+
+\def{"asd::add-toc-start"#1}{
+   \write{\_asd_aux.zmt}{copy}{\!tocentry{asd_body_start}{1}{Section}{\iref{asd_body_start}{\1}}{\~}}
+   \<a id="asd_body_start">{}
+}
+
+
+\:    tocentry arguments: anchor level type number caption
+
+\def{tocentry#5}{
+   \<div class="toc_entry toc_lev\2">{
+      \<span class="toc_num">{\4}
+      \<span class="toc_title">{\_anch{toc_\1}{}\iref{\1}{\5}}
+   }
+}

@@ -38,16 +38,26 @@ top="$here/out/oldnew/$label"
 for v in old new; do
   d="$top/$v"
   mkdir -p "$d"
-  for f in "$src"/*.azm "$src"/*.zmm "$src"/stamp.*; do
+  for f in "$src"/*.azm "$src"/*.zmm "$src"/*.shared "$src"/stamp.*; do
     [ -f "$f" ] || continue
+    # Imports relative to aephea's own tree (webindex.azm: ../aephea/) go through
+    # the search path, for old and new alike.
     if [ "$v" = new ]; then
-      sed -e 's#\(import\|input\){pud/#\1{pud2/#g' \
-          -e 's#\(import\|input\){aephea/#\1{aephea2/#g' "$f" > "$d/$(basename "$f")"
+      sed -e 's#\(import\|input\){\.\./\(aephea\|pud\)/#\1{\2/#g' \
+          -e 's#\(import\|input\){pud/#\1{pud2/#g' \
+          -e 's#\(import\|input\){aephea/#\1{aephea2/#g' \
+          -e 's#{aephea2/simpledocument2\.zmm}#{aephea2/simpledocument.zmm}#g' \
+          "$f" > "$d/$(basename "$f")"
     else
-      cp "$f" "$d/"
+      sed -e 's#\(import\|input\){\.\./\(aephea\|pud\)/#\1{\2/#g' "$f" > "$d/$(basename "$f")"
     fi
   done
 done
+
+# DEVICES: roff and html (manual pages), or html alone (simpledocument's documents,
+# which have no man page); for html alone the text comparison is made on the
+# visible text of the HTML pages (tools/htmltext.py, one word per line).
+devices=${DEVICES:-roff html}
 
 build() {   # version name: build name in $top/version
   v=$1; name=$2
@@ -55,21 +65,24 @@ build() {   # version name: build name in $top/version
     cd "$top/$v" || exit 1
     sec=$(sed -n 's/.*{section}{\([0-9]\)}.*/\1/p' "$name.azm" | head -n 1)
     : "${sec:=1}"
-    if [ "$v" = old ]; then
-      # the old pud/man.zmm: one .zmt/.zmr for both devices; two runs per device
-      for dev in roff html; do
-        [ $dev = roff ] && out="$name.$sec" || out="$name.html"
+    for dev in $devices; do
+      [ $dev = roff ] && out="$name.$sec" || out="$name.html"
+      if [ "$v" = old ]; then
+        # the old macros: one .zmt/.zmr for both devices; two runs per device
         touch "$name.zmt" "$name.zmr"
         "$zoem" -d $dev -i "$name.azm" -o "$out" > /dev/null 2>&1
         "$zoem" -d $dev -i "$name.azm" -o "$out" > "$name.zoem-$dev.log" 2>&1
-      done
-    else
-      sh "$here/tools/runzoem.sh" roff "$name.azm" "$name.$sec" > "$name.zoem-roff.log" 2>&1
-      sh "$here/tools/runzoem.sh" html "$name.azm" "$name.html" > "$name.zoem-html.log" 2>&1
-    fi
-    groff -t -ww -z -Tutf8 -man "$name.$sec" > "$name.groff.log" 2>&1
+      else
+        sh "$here/tools/runzoem.sh" $dev "$name.azm" "$out" > "$name.zoem-$dev.log" 2>&1
+      fi
+    done
     tidy -q -e "$name.html" > "$name.tidy.log" 2>&1
-    groff -t -man -Tutf8 -P-cbou "$name.$sec" 2>/dev/null > "$name.txt"
+    if [ "$devices" = html ]; then
+      python3 -I "$here/tools/htmltext.py" "$name.html" > "$name.txt"
+    else
+      groff -t -ww -z -Tutf8 -man "$name.$sec" > "$name.groff.log" 2>&1
+      groff -t -man -Tutf8 -P-cbou "$name.$sec" 2>/dev/null > "$name.txt"
+    fi
   )
 }
 
@@ -77,9 +90,10 @@ count() {   # pattern file: number of matching lines (0 if the file is missing)
   if [ -f "$2" ]; then grep -c "$1" "$2"; else echo 0; fi
 }
 
+if [ "$devices" = html ]; then what='html words differ'; else what='text lines differ'; fi
 {
   printf '%-16s %15s %15s %15s   %s\n' document 'zoem old/new' 'groff old/new' \
-    'tidy old/new' 'text lines differ'
+    'tidy old/new' "$what"
   for name in "$@"; do
     build old "$name"
     build new "$name"

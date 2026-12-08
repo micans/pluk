@@ -3,9 +3,11 @@ A working copy of what could become the next aephea release (plan/docstep2.txt)
   aephea/     the old macros, aephea 12-248 (../aephea-12-248/mac/aephea, the .zmm and
               .css files)
   pud/        the old pud macros, 12-248
-  aephea2/    the new macros (docstep1's changes to aephea/, see below)
+  aephea2/    the new macros (docstep1's changes to aephea/, see below), and
+              simpledocument.zmm with simpledocument.css (docstep2 item 6)
   pud2/       the new pud macros (docstep1's changes to pud/man.zmm; faq.zmm, docstep2
               item 3)
+  contrib/    reaper2.css, 12-248 (aephea's webindex.azm inserts it)
   doc/        the documentation sources of 12-248 (../aephea-12-248/mac/doc) and the
               new pages: aephea2-base.azm, pud2-man.azm, with aephea2.shared
               (docstep2 item 5; built by make smoke into ../out/doc/)
@@ -22,17 +24,16 @@ The Makefile one level up puts this directory first in ZOEMSEARCHPATH, which zoe
 before the installed aephea (checked in docstep1 item 1), so both \import{pud/man.zmm}
 and \import{pud2/man.zmm} resolve here. The pluk documents use pud2.
 
-Exceptions in aephea2/ (docstep2 decision 5, ringfenced until the user says so):
-  - simpledocument.zmm, simpledocument2.zmm and their .css are not in aephea2/; they
-    are ported in docstep2 item 6 under a new name.
-  - aephea2/base2.zmm is parked there unmodified: it is aephea/base2.zmm with the \fC
-    fix of docstep1 item 2 (and nothing else), kept for item 6; it still imports
-    aephea/ref.zmm and aephea/ctr.zmm.
+The simpledocument family (docstep2 item 6): 12-248's aephea/simpledocument.zmm and
+aephea/simpledocument2.zmm both map to aephea2/simpledocument.zmm, whose environment
+is simpledocument and accepts simpledocument2 as well; a document moves over by
+changing its import line only. 12-248's aephea/base2.zmm (simpledocument's base) is
+merged into aephea2/base.zmm; there is no aephea2/base2.zmm.
 
 
 Changes of aephea2/pud2 against aephea 12-248 (docstep1; the rationales are in
 plan/docstep1-notes.txt):
-  - aephea2/base.zmm (and the parked base2.zmm): the roff font C (\fC) becomes CR
+  - aephea2/base.zmm: the roff font C (\fC) becomes CR
     (\f[CR]) in \v \m \tt and the verbatim environments; groff 1.23 warns 'cannot
     select font C' for the terminal devices (docstep1 item 2).
   - aephea2/base.zmm, roff: a third special level for code, where - becomes \- (no line
@@ -96,3 +97,13 @@ plan/docstep1-notes.txt):
     off; in 12-248 every intermezzo left the rest of the list too far left.
   - pud2/man.zmm: the embedded stylesheet is inserted at special level 0 (no
     mapping), so that > in CSS selectors is not escaped to &gt; (docstep2 item 4b).
+  - aephea2/simpledocument.zmm and simpledocument.css (docstep2 item 6): see above;
+    HTML5, sections as h2..h6 with their ids, the contents as nav.asd_toc,
+    auxiliary files per device, aephea2/base.css as the default style.
+  - aephea2/base.zmm: recipe (from base2.zmm), a verbatim block with class recipe.
+  - aephea2/base.zmm, HTML lists: $class_item on the label (as in 12-248),
+    $class_itemtext on the item.
+  - Device scope is evaluated when the output is written: values that change
+    (heading ids, list and table keys) are no longer put there with \&{..}, but
+    through tag syntax or plain scope; inside a larger block (zum) every heading
+    had the id of the last section (docstep2 item 6).

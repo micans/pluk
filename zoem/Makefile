@@ -146,11 +146,14 @@ update: all
 
 # Old against new macros, out of tree, into out/oldnew/<label>/{old,new}, with a
 # summary in out/oldnew/<label>/report (item 2 of docstep2; tools/oldnew.sh). SRC:
-# the documents' directory; NAMES: their base names.
+# the documents' directory; NAMES: their base names; DEVICES: "roff html" (the
+# default, manual pages) or html (documents without a man page, simpledocument's).
+DEVICES  = roff html
+
 oldnew:
 	@if [ -z "$(SRC)" ] || [ -z "$(NAMES)" ]; then \
-	  echo 'usage: make oldnew SRC=<dir> NAMES="<name> .."' >&2; exit 2; fi
-	sh tools/oldnew.sh $(SRC) $(NAMES)
+	  echo 'usage: make oldnew SRC=<dir> NAMES="<name> .." [DEVICES=html]' >&2; exit 2; fi
+	DEVICES="$(DEVICES)" sh tools/oldnew.sh $(SRC) $(NAMES)
 
 clean:
 	rm -rf $(OUT)

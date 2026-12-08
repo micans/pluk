@@ -107,3 +107,21 @@ Items
    aephea2/base2.zmm, parked in item 1 (12-248's base2.zmm with the \fC fix), gets a
    new name with the family, or merges into aephea2/base.zmm if the variant is no
    longer needed (decision 1: no file-level 2 in the new release).
+   Decided with the user (2026-12-08; the go-ahead for this item):
+   - The name is aephea2/simpledocument.zmm after all: under decision 1 the
+     generation is on the directory and the file name stays, and the intent of the
+     class has not changed (not tied to the web: an off-line or e-reader rendering
+     would fit it too). It succeeds both 12-248 revisions, simpledocument.zmm (used
+     by zoem's ecosphere.azm) and simpledocument2.zmm (zum.azm, webindex.azm), and
+     starts from the later one.
+   - Its environment is simpledocument, with simpledocument2 accepted as an alias,
+     so that every old document moves over by changing its import line only.
+   - base2.zmm merges into aephea2/base.zmm, which has gone further on what base2
+     did for HTML; of base2's extras only recipe is used (webindex.azm), and it is
+     added. aephea2/base2.zmm goes.
+   - A stylesheet of its own for simpledocument's layout (title block, contents) on
+     top of aephea2/base.css; the modern look by default.
+   - Tested with tools/oldnew.sh (an HTML-only mode) on zum.azm, ecosphere.azm and
+     webindex.azm, and looked at by the user.
+   - The Zen Garden question (restyling by stylesheet alone) is recorded in
+     plan/zengarden-notes.txt, out of scope for now.

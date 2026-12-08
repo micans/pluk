@@ -1,0 +1,69 @@
+Zen Garden notes: restyling aephea2 documents by stylesheet alone
+
+Recorded 2026-12-08 at the user's request, during docstep2 item 6; out of scope for now.
+A seed for a later step, not a plan.
+
+
+The question (the user)
+
+  The CSS Zen Garden (Dave Shea, 2003) showed one fixed HTML document restyled into
+  very different designs by many designers, each supplying only a stylesheet. Can
+  simpledocument (aephea2/simpledocument.zmm), and the aephea2/pud2 output in
+  general, be nudged towards a setup where changing the stylesheet alone gives a lot
+  of styling power? How far along that path is it?
+
+
+What made the Zen Garden work
+
+  - A stable markup contract: content and markup fixed; every stylesheet relies on
+    the same structure.
+  - Semantic structure: each region and component a distinct element.
+  - Rich hooks: ids on unique regions (header, introduction, each section), classes
+    on repeated components; even a few empty decorative elements, purely as hooks.
+  - No presentation in the markup: no inline styles, no layout tables.
+  Since then, CSS grid and flexbox have removed most of the need for decorative
+  extras; the contract and the hooks still matter.
+
+
+Where aephea2 stands (end of docstep2 item 5)
+
+  Done:
+  - Paragraphs (par, car, cpar, ccar), lists (itemize, labelled, flow-*, align-*),
+    verbatim (pre.verbatim), tables (rowsep-*, right, center) carry classes rather
+    than inline styles.
+  - The page has <header class="docheader">, <main>, <nav class="toc">; headings
+    carry their ids.
+  - Colours are CSS variables; dark mode and print only redefine them.
+  - The whole look is one stylesheet (aephea2/base.css), embedded or linked
+    (css_link), so it can be swapped.
+
+  Missing:
+  - Sections are not wrapped: a section is a heading followed by loose content, not
+    a <section id=..> element holding both. Wrapping would open up much of what Zen
+    Garden designs do: columns, cards, per-section styling. Likely the single most
+    useful change.
+  - No documented markup contract: the class names are spread over several macros
+    and have never been listed as an interface. It would belong in the aephea2
+    documentation (aephea2-base, pud2-man, the simpledocument page).
+  - Remaining inline styles: per list item --indent, --itemmargin and an interitem
+    margin-top; a list's margin-top (margintop). As CSS variables the first are
+    partly restylable (a stylesheet may ignore them); the margins are not.
+  - Few document-level hooks: no class for the kind of document (manual page,
+    simple document, faq), none for the parts of a title block (author, date,
+    version); simpledocument's own markup has ad hoc divs.
+  - Small blemishes: empty class attributes (class=" ") where aephea's class keys
+    are empty.
+
+
+Effort and approach
+
+  Moderate on the macro side: the markup comes from a handful of central macros
+  (itemize, the paragraph macros, verbatim, \sec, the page opening, simpledocument's
+  environment), so the changes are local. The larger effort is the stylesheets.
+  A discipline that keeps the markup honest: maintain two or three deliberately
+  contrasting stylesheets alongside the default (say a dense reference style, a
+  book-like serif style, a dark terminal style); markup that only works with one of
+  them shows where the contract is weak.
+
+  Not a goal: changing content order or hiding content by stylesheet beyond what the
+  documents' structure allows.

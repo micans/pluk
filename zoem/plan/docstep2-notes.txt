@@ -327,3 +327,84 @@ Item 5
       Now the <ul> gets margin-top: $margintop em, as in the old aephea, and the
       stylesheet adds no margin above or below a list. The pluk lists use the
       default (1em above; below them the next paragraph's own margin).
+
+Item 6 (the user's go-ahead, 2026-12-08)
+
+  - The family in 12-248: simpledocument.zmm (older; zoem's ecosphere.azm) and
+    simpledocument2.zmm (later: a newer zoem required, its own environment
+    simpledocument2, a few fixes; zoem's zum.azm, 4200 lines, and aephea's
+    webindex.azm). Both build on base2.zmm, base.zmm's own next step for HTML
+    (paragraph classes asd_*, a configurable HTML unit hut, interitem as a style,
+    an itemize indent key, class_items, recipe, target=_parent on external links).
+    Of base2's extras only recipe is used (webindex.azm, once).
+
+  - Decisions (docstep2.txt item 6): aephea2/simpledocument.zmm, from
+    simpledocument2.zmm; environment simpledocument with simpledocument2 accepted
+    as well (\_asd_env{name} defines it under both names; keys read as \$key, not
+    \get{simpledocument2}{..}); base2.zmm merged: aephea2/base.zmm went further on
+    what it did for HTML, recipe added there (html <pre class="verbatim recipe">,
+    roff and md plain verbatim); aephea2/base2.zmm goes. The user asked to record
+    the Zen Garden question: plan/zengarden-notes.txt.
+
+  - aephea2/simpledocument.zmm against simpledocument2.zmm: HTML5 (doctype, charset
+    utf-8 by default, the three sources are ASCII; viewport); sections as real
+    headings, h2 for sec1 down to h6, the id on the heading, the number (linking
+    back to the contents as before) before the title; the section title no longer
+    links to itself; the auxiliary files per device (<base>.html.zmt/.zmr, so that
+    runzoem.sh works); the table of contents a <nav id="asd_toc" class="asd_toc">
+    in the flow, entries div.toc_entry.toc_lev<N> with span.toc_num (no trailing
+    dot) and span.toc_title; the stylesheet aephea2/base.css with the new
+    aephea2/simpledocument.css (sections, contents, hr, center, box, flushright),
+    embedded at special level 0; css_file_in, css_append, css_import, css_file_out
+    as before; hrule, prule, center: classes instead of attributes.
+    The documents' own css_append is honoured: zum and webindex set a Garamond body
+    font there (and zum justified text and 8% margins), which they keep; whether to
+    drop that is for the documents.
+
+  - mac/contrib/reaper2.css added, pristine 12-248 (webindex.azm inserts it).
+
+  - zoem expands a stylesheet inserted with \zinsert inside a macro: a backslash in
+    a CSS comment (\sec1) was taken as a macro call. The CSS files have none.
+
+  - A bug found on zum, also latent in pud2 and aephea2: device scope (\@{..} with
+    \&{\key}) is evaluated when the output is written, which for text inside a
+    larger block (zum wraps its whole body in one \<div ..>{..}) is after the block
+    is expanded, so every heading got the id of the last section (glossary, 37
+    times). Fixed with zoem's tag syntax (\<h2 id="\_ank_">{..}, whose attributes
+    are expanded at once), or values in plain scope, in: simpledocument's sections
+    and <body>; pud2's \sec (html and md); aephea2's md \_anch; the spacing
+    environment in roff; the table class. The pluk outputs are byte-identical
+    after the change. Left as they are: \&{} on per-document constants (the '\" t
+    line, the Markdown header comment).
+
+  - tools/oldnew.sh: DEVICES=html (make oldnew .. DEVICES=html) for documents
+    without a man page; their text comparison is on the visible text of the HTML,
+    one word per line (tools/htmltext.py). *.shared copied too; imports relative to
+    aephea's own tree (../aephea/, ../pud/) go through the search path; in the new
+    copies aephea2/simpledocument2.zmm becomes aephea2/simpledocument.zmm.
+
+  - Results (old/new): zum: zoem 20/20 (refused \system date calls, the same in
+    both; not run with --unsafe), tidy 0/11, all <acronym> from zoem.shared (the
+    document's, HTML5 dropped it); the visible text the same apart from order (the
+    section number before its title) and the bullet characters, which the new list
+    draws by CSS. ecosphere: tidy 1/1 (a bare & in a URL of the source); text the
+    same (the 5 'different' words are the title, which the old page's head let
+    through). webindex: zoem 12/12 (\system, as zum), tidy 0/4 (<acronym> from
+    aephea.shared); text the same apart from its recipe block, which shows the
+    page's own source, i.e. the copy with the imports changed by oldnew.sh. In-page
+    links: the same 4 broken in old and new zum (format_1, let_3, switch_1, tr_4:
+    links to anchors the source never makes); zum's own anchors are <a name> from
+    its \zprim macro, which browsers follow. All 35 mcl pages in the known state.
+
+  - Not done: a documentation page for the class (aephea2-simpledocument), and a
+    smoke test page for it (make smoke builds man pages; the class is HTML only).
+
+  - The user's look (note.txt, 2026-12-08): zum looks excellent; in webindex the
+    whole Features list was italic. Its itemize sets {$class_item}{wordlist}
+    (reaper2.css: italic, 121%); 12-248 put $class_item on the label only, but
+    aephea2 (since docstep1 item 8) put it on the <li>, so the descriptions took it
+    too. Now $class_item is on the label's <span> again, $class_itemtext on the <li>
+    (the text has no element of its own, so it reaches the label too; no document
+    uses it). A bullet item has no label element: $class_item does not apply.
+    The pluk documents are unchanged; test and doc pages differ only in the spacing
+    inside class attributes.

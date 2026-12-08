@@ -58,7 +58,7 @@
 
 \${md}{\set{{modes}{vw}}{}{
 
-   {_anch#2}      {\@{<a id="\&{\1}"></a>}\2}
+   {_anch#2}      {\<a id="\1">{}\2}
    {iref#2}       {\@{[}\2\@{](#\+{3}}\1\@{\+{1})}}
    {lref#2}       {\@{[}\2\@{](\+{3}}\1\@{\+{1})}}
    {aref#2}       {\@{[}\2\@{](\+{3}}\1\@{\+{1})}}
@@ -85,9 +85,12 @@
             \if{\$right}{margin-right:\$right\,em;}{}
          ">
       }
+      \: the values in plain scope, not \&{\$left}: device scope is evaluated when
+      \: the output is written, possibly after the environment is closed
+      \: (docstep2 item 6).
       \${roff}{
-         \if{\$left}{\@{\N.in +\&{\$left}m\N}}{}
-         \if{\$right}{\@{\N.ll -\&{\$right}m\N}}{}
+         \if{\$left}{\@{\N.in +}\$left\@{m\N}}{}
+         \if{\$right}{\@{\N.ll -}\$right\@{m\N}}{}
       }
    }{
       \${html}{\</div>}
@@ -313,11 +316,18 @@
    \: --indent and --itemmargin.
    \def{_itemopen#1}{
       \if{\let{\$itemcount > 1 && \$interitem}}
-         {\<li class="\$class_all flow-\$flow align-\$align \1" \:/
+         {\<li class="\$class_all flow-\$flow align-\$align \1 \get{itemize}{$class_itemtext}" \:/
                style="--indent:\$textindent\,em; --itemmargin:\$itemmargin\,em; margin-top:\$interitem\,em">}
-         {\<li class="\$class_all flow-\$flow align-\$align \1" \:/
+         {\<li class="\$class_all flow-\$flow align-\$align \1 \get{itemize}{$class_itemtext}" \:/
                style="--indent:\$textindent\,em; --itemmargin:\$itemmargin\,em">}
    }
+
+   \: The class keys as in 12-248: $class_item on the label (the <span>), and
+   \: $class_itemtext on the item (the <li>: its text has no element of its own, so
+   \: a class_itemtext style reaches the label too). A bullet item has no label
+   \: element (the bullet is the list marker), so $class_item does not apply to it.
+   \: Docstep2 item 6: class_item had been put on the <li>, and webindex.azm's
+   \: 'wordlist' (italic, larger) took the whole item instead of the label.
 
    \def{intermezzo#1}{
 
@@ -335,8 +345,8 @@
       \_itemend   \_itemskip
 
       \${html}{
-         \_itemopen{labelled\`{s}\get{itemize}{$class_item}}
-         \<span class="itemlabel">{\1}
+         \_itemopen{labelled}
+         \<span class="itemlabel \get{itemize}{$class_item}">{\1}
       }
       \${roff}{
          \if{\cmp{eq}{\get{itemize}{$align}}{left}}
@@ -360,8 +370,8 @@
       \set{_items}{\1}
 
       \${html}{
-         \_itemopen{labelled\`{s}\get{itemize}{$class_item}}
-         \<span class="itemlabel">{\apply{_#1{\!1\|}}{\_items}}
+         \_itemopen{labelled}
+         \<span class="itemlabel \get{itemize}{$class_item}">{\apply{_#1{\!1\|}}{\_items}}
       }
       \${roff}{
          \: compact/not compact is accounted for by \_itemdef.
@@ -386,9 +396,9 @@
 
       \${html}{
          \if{\cmp{eq}{\$type}{mark}}
-            {\_itemopen{\get{itemize}{$class_item}}}
-            {\_itemopen{labelled\`{s}\get{itemize}{$class_item}}
-             \<span class="itemlabel">{\_putitemmark}}
+            {\_itemopen{}}
+            {\_itemopen{labelled}
+             \<span class="itemlabel \get{itemize}{$class_item}">{\_putitemmark}}
       }
       \${roff}{
          \if{\cmp{eq}{\get{itemize}{$align}}{left}}
@@ -485,7 +495,7 @@
       }
       \setx{_tbl_head}{0}
       \setx{_tbl_rows}{0}
-      \${html}{\@{\P<table class="rowsep-\&{\$rowsep}">}}
+      \${html}{\@{\P<table class="rowsep-}\$rowsep\@{">}}
       \${roff}{
          \if{\cmp{eq}{\$roff}{list}}
             {\@{\P.ad l\N}}
@@ -784,6 +794,15 @@
             \@{\W</pre>\N}
          }
          \def{verbatix#1}{\verbatim{\1}}
+
+\: recipe: a verbatim block with a class of its own (from 12-248's base2.zmm, where
+\: it was a <div class="recipe">; aephea's webindex.azm shows its own source in it,
+\: styled by contrib/reaper2.css). docstep2 item 6.
+
+         \def{recipe#1}{
+            \@{\N<pre class="verbatim recipe">\w}\_verbatim_lead{\1}
+            \@{\W</pre>\N}
+         }
       }
 
       {roff}{
@@ -806,6 +825,8 @@
             \_verbatim_lead{\1}
             \@{\+{1}\W\N.fi \\fR\P}
          }
+
+         \def{recipe#1}{\verbatim{\1}}       \: see html
 
          \def{verbatim#1}{
             \@{\P.di ZV\N.in 0\N.nf \\f[CR]\N\w\+{3}}
@@ -858,6 +879,7 @@
             \@{\P```\w\+{3}}\1\@{\+{1}\W\N```\P}
          }
          \def{verbatix#1}{\verbatim{\1}}
+         \def{recipe#1}{\verbatim{\1}}       \: see html
       }
    }
 }
