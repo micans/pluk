@@ -6,28 +6,12 @@
 
 *This software is a Rust reimplementation of [pick](http://github.com/micans/pick),
 a Perl program by [Stijn van Dongen](http://github.com/micans). All code was written by Claude (Anthropic) in
-dialogue with Stijn.  The work was staged into steps, each a small set of items.  Every step was discussed and its
+dialogue with Stijn.  The work was staged into steps, each a set of related items.  Every step was discussed and its
 decisions written down, then implemented item by item, tested against pick and committed by
 Stijn over a period of about four days. The `plan/` directory retains that history.  Corner cases in pick
-were settled and sometimes fixed, syntax was made cleaner in a few places, features were added.
+were settled and sometimes fixed, syntax was made cleaner in a few places, tests and features were added.
 Some rarely-used pick options were renamed in pluk to improve interface consistency.
 Nearly all pick command lines are also valid pluk invocations.*
-
-
-`pluk` distinguishes strings, integer and floats, infers types from operators and filters, and issues appropriate conversions
-and warnings as necessary. Errors propagate to `NA` and are summarised in diagnostic messages.
-
-`pluk` streams a table, i.e. a file with a header line and tab-separated columns, and lets you manipulate rows using column
-names. It processes the table line by line and **munches through large data fast using almost no memory**.  It supports
-
--  filters and assertions over input data and output data
--  joining annotation tables onto the input data, considered part of the input data
--  editing/changing existing columns
--  computing new columns
--  reading compressed data transparently
--  tables without headers, including ragged data
--  SAM/BAM input with compute operators to extract alignment information
--  spliting a table into files
 
 Everything is specified on the command line. Pluk aims for expressive and concise invocations
 that naturally read from left to right, using a stack-based syntax for new columns.
@@ -35,25 +19,25 @@ This syntax is perhaps idiosyncratic but simple and effective, or possibly simpl
 
 -  Short options set often-used modalities, e.g. `-A` (select all), `-k` (headerless input).
 -  Short options combine, e.g. `-Ak/^#` (as above, skip lines starting with `#`).
--  A column is selected simply by naming it.
+-  A column is selected simply by naming it, e.g. `pluk fruit kg`.
 -  A filter is indicated by `@`, e.g. `@weight/gt/1.0`, filtering rows by column `weight`.
 -  A new column looks like this: `gram::kg^1000,mul`, or `fahrenheit::^9^5,div:celcius,mul^32,add`.
+-  Row filtering, column selection and new computes all combine.
 
-Further examples below use the data [`doc/harvest.txt`](doc/harvest.txt) (the
-examples run from the top of the repository, with pluk found in PATH):
+`pluk` streams a table, i.e. a file with a header line and tab-separated columns. In the absence of a header line
+column indexes are used as identifier.
+It distinguishes strings, integer and floats, infers types from operators and filters, and issues appropriate conversions
+and warnings as necessary.  Errors propagate to `NA` and are summarised in diagnostic messages.
+It processes the input line by line and **munches through large data fast using almost no memory**.  In addition to
+the above `pluk` supports
 
-```text
-picker  fruit   tree  kg    bruised  ripeness
-Annie   apple   A12   14.5  2        0.92
-Bert    pear    P03   9.0   0        0.75
-Chen    apple   A07   22.1  5        0.88
-Dora    plum    U11   6.4   11       0.99
-Eamon   cherry  C02   3.2   0        0.61
-Fenna   apple   A12   18.0  1        0.95
-Gus     pear    P08   12.7  3        0.80
-Hilde   plum    U02   7.9   0        0.70
-```
-
+-  filters and assertions over input data and output data
+-  joining annotation tables onto the input data, considered part of the input data
+-  in-place editing of columns
+-  tables without headers, including ragged data
+-  SAM/BAM input with compute operators to extract alignment information
+-  spliting a table into files
+-  a large set of data operations and and further conveniences
 
 ## Install
 
@@ -75,9 +59,27 @@ On Linux I've used the scary `curl`-pipe-to-`sh` command line that seems the ins
 advice front, right and center everywhere. It does lead to a lingering feeling of queasiness.
 
 
+## Example data
+
+This table is in file [`doc/harvest.txt`](doc/harvest.txt). The
+examples run from the top of the repository, with pluk found in PATH:
+
+```text
+picker  fruit   tree  kg    bruised  ripeness
+Annie   apple   A12   14.5  2        0.92
+Bert    pear    P03   9.0   0        0.75
+Chen    apple   A07   22.1  5        0.88
+Dora    plum    U11   6.4   11       0.99
+Eamon   cherry  C02   3.2   0        0.61
+Fenna   apple   A12   18.0  1        0.95
+Gus     pear    P08   12.7  3        0.80
+Hilde   plum    U02   7.9   0        0.70
+```
+
+
 ## A quick tour
 
-**Pick columns by name**, in the order you want them.
+**Pick columns by name**, in the order specified.
 
 ```console
 $ pluk picker kg < doc/harvest.txt
