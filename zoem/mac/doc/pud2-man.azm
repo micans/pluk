@@ -1,0 +1,416 @@
+\: pud2-man: the documentation of pud2/man.zmm, made from pud-man.azm (12-248) in
+\: pluk/zoem docstep2 item 5. Imports through the search path (not ../pud2/man.zmm),
+\: so that it can be built out of tree.
+\import{pud2/man.zmm}
+\import{aephea2.shared}
+
+\begin{pud::man}{
+
+   {name}{pud2-man}
+   {html_title}{The PUD2 manual page mini-language}
+   {author}{Stijn van Dongen}
+   {section}{7}
+   {defstyle}{long}
+   {synstyle}{long}
+
+   \man_share
+}
+
+\${html}{\"pud::man::maketoc"}
+
+\sec{name}{NAME}
+\NAME{pud2-man}{A description of the Portable Unix Documentation Language (second generation) for writing manual pages}
+
+\sec{description}{DESCRIPTION}
+
+\par{
+   This document describes the Portable Unix Documentation (PUD) manual
+   page mini-language. PUD-man is built on top of the macro interpreter
+   zoem. A PUD document is generally well-structured, relatively free of
+   formatting statements, compact to write and easily extendable. It can
+   be converted to both troff and html, for viewing in terminals and
+   browsers. High quality Postscript and plain text formats can be derived
+   from the troff output.}
+
+\par{
+   Write your own manual pages by copying the example page
+   \lref{buzzz.azm}{buzzz.azm}
+   and modifying it to your needs. If you are documenting \it{foo},
+   the usual approach is to create \it{foo.azm}, and from that
+   create \it{foo.1} and \it{foo.html} as follows:}
+
+\verbatim{\
+   zoem -i foo -d html
+   zoem -i foo -d html
+   zoem -i foo -d roff -o foo.1
+   zoem -i foo -d roff -o foo.1}
+ 
+ \car{
+   This generates files foo.html and foo.1.
+   Each device is run twice to be certain that references
+   are found and linked. PostScript and text versions
+   can be made from \v{foo.1} as follows:}
+
+\verbatim{\
+   groff -man foo.1 > foo.ps
+   groff -t -e -mandoc -Tascii foo.1 | col -bx > foo.txt}
+
+\par{
+   Unlike its predecessor, \v{foo.1} uses a few groff extensions: the font
+   \v{CR} for code, written as \v{\\f[CR]}, and the line \v{'\\" t} at its top,
+   which makes \v{man} run tbl (for tables, see \sibref{aephea2-base}). groff and
+   mandoc understand both. The pluk build runs zoem until the auxiliary files
+   are stable (\v{tools/runzoem.sh}); twice per device, as above, is usually
+   enough.}
+
+\par{
+   You are advised to start by inspecting a template manual
+   page such as \lref{buzzz.azm}{buzzz.azm}. The current manual
+   page documents the facilities and macros made available
+   by the PUD manual language by importing the file \v{man.zmm}.
+   The structure of a manual page thus typically looks like this:
+   }
+
+
+\verbatim{\protect{\import{pud2/man.zmm}
+
+   \begin{pud::man}{
+
+      {name}{pud2-man}
+      {html_title}{The PUD2 manual page mini-language}
+      {author}{Stijn van Dongen}
+      {section}{7}
+      {year}{2009}
+      {month}{Jan}
+      {day}{15}
+      {tag}{1.002}
+      {stamp}{09-015}
+      {defstyle}{long}
+      {synstyle}{long}
+
+   }
+
+   \${html}{\"pud::man::maketoc"}
+
+   \sec{name}{NAME}
+   \NAME{pud2-man}{A description of the Portable Unix Documentation Language for writing manual pages}
+
+   \sec{description}{DESCRIPTION}
+   \par{ .....  .....}
+
+   \sec{some}{SECTION}
+   \par{ .....  .....}
+    
+   \end{pud::man}}}
+
+
+\car{
+   The PUD2 manual page macro package automatically imports a set of generic
+   macros from the \v{aephea2-base} and \v{aephea2-ref} packages.  The
+   \sibref7{aephea2-base} and \sibref7{aephea-ref} manual pages document those
+   macros, which are also essential for writing manual pages. The most
+   important are
+   }
+
+
+\begin{itemize}{
+   {flow}{compact}
+   {interitem}{1}
+   {mark}{\*{itembullet}}
+   {type}{roman}
+   {textindent}{3}
+   {marginitem}{2}
+   {rp}{)}
+   {align}{right}
+}
+\item
+\car{
+   The \it{itemize} environment
+   (used as \mc{begin{itemize}[{options}] ... \\end{itemize}})
+   and its associated macros
+   \mc{item#1}, \mc{items#1}, \mc{item}
+   \mc{itemskip}, \mc{intermezzo}, and others.}
+
+\item
+\car{
+   The font style/appearance macros \mc{bf#1}, \mc{it#1}, \mc{tt#1},
+   \mc{v#1}, the font size macros \mc{ftinc#2} and \mc{ftdec#2}.
+   }
+
+\item
+\car{
+   The paragraph mark \mc{par#1} (required for each paragraph).
+   }
+
+\item
+\car{
+   The verbatim macros \mc{verbatim#1} and \mc{verbatix#1}.
+   }
+
+\item
+\car{
+   The link macros \mc{httpref#1}, \mc{sibref#2}, \mc{iref#2},
+   \mc{lref#2}, \mc{aref#2}.
+   }
+
+\item
+\car{
+   In \sibref7{aephea-ref} the pair of \mc{reference#2} and \mc{refer#1}.
+   }
+
+\end{itemize}
+
+\par{
+   For the authorative listing consult the \sibref{aephea2-base}{aephea2-base}
+   manual page.  The listing above includes a silly demonstration of some
+   itemize features such as alignment and automatic numbering.  Read the
+   \sibref{../doc/zum}{Zoem User Manual} for a better understanding of
+   zoem macro packages and the design of zoem.
+   }
+
+\""{
+\sec{doc}{DOCUMENT STRUCTURE}
+\par{It is best to start from an example, such as the manual page for
+   the \lref{buzzz.azm}{fictitious buzzz utility}.
+   It can also be helpful to simply look in the file \v{man.zmm},
+   which contains the definition for the PUD manual language.
+   That said, the basic structure of a manual page is this:
+   }
+}
+
+\sec{macros}{MACROS}
+
+\begin{itemize}{
+   {flow}{cascade}
+   {interitem}{1}
+}
+
+\par{
+   The \mc{$man} key in the \v{pud::man} environment can be used to set the
+   centered heading found in all UNIX roff manual pages. If not set, a heading
+   is derived from the \mc{$section} macro.  Below is the listing of default
+   headers. It can probably be improved.
+   }
+
+\verbatim{\:/
+      1     USER COMMANDS
+      2     SYSTEM CALLS
+      3     LIBRARY CALLS
+      4     SPECIAL FILES
+      5     FILE FORMATS
+      6     GAMES
+      7     MACRO PACKAGES
+      8     SYSTEM ADMINISTRATION
+      9     KERNEL ROUTINES}
+
+\par{
+   The last textual item in a manual page must be the macro \mc{end{pud::man}}.
+   See the example page \lref{buzzz.azm}{buzzz.azm}.
+   }
+
+\items{
+   {\defmac{sec#2}}
+   {\defmac{secref#1}}
+}
+\car{
+   Start a section, refer to a section.  The first argument of \mc{sec#2} is
+   the anchor for that section, the second argument is the title.  The macro
+   \mc{secref#1} takes an anchor and outputs the title of the associated
+   section.
+   }
+
+\par{
+   The NAME section should be written like the example below, taken
+   from the zoem interpreter manual.
+   }
+
+\verbatim{\protect{
+\sec{name}{NAME}
+\NAME{zoem}{interpreter for the Zoem macro/programming language.}}}
+
+\car{
+   Usage of the NAME macro ensures that the troff output
+   complies with the format expected by \bf{apropos}.
+   }
+
+\items{
+   {\defmac{defopt#2}}
+   {\defmac{defopt#3}}
+   {\defmac{defkvp#3}}
+}
+\car{
+   Write entry in the options section.  typical usage is within an \mc{item#1}
+   macro.  For all macros the first argument is the option being described,
+   and the last argument is a short string describing the option.  This string
+   is printed in case the macro \mc{"man::defstyle"} is set to \v{long}.  The
+   macro \mc{defopt#3} is used for options taking arguments; the second
+   argument is the name describing the argument.
+   The macro \mc{defkvp#3} is used for long options of the form
+   \v{--mode=str}, which you would enter as
+   \mc{defkvp{mode}{str}{set foo mode}}. Long options of the form
+   \v{--verbose} are simply entered using \mc{defopt#2}.}
+
+\item{\defmac{optref#2}}
+\car{
+   Refer to an option. The first argument is the option, the second argument
+   is the text associated with the link. This text will indeed be linking
+   in html, but nothing special will happen in troff - the text is printed
+   as is.}
+
+\items{
+   {\defmac{synoptopt#2}}
+   {\defmac{synoptopt#3}}
+   {\defmac{synreqopt#2}}
+   {\defmac{synreqopt#3}}
+}
+   Write entries in the synopsis section. This assumes that somewhere
+   an option was created using one of the \v{defopt} family members
+   described below.
+
+\par{
+   For all 'syn' options the first argument is simply the option itself.  From
+   this argument the anchor is reconstructed that was created by one of the
+   \v{defopt} macros.  The last argument is always a short string describing
+   the option. It depends on the style chosen, i.e. whether
+   \mc{"man::synstyle"} is \v{long} or \v{short}, whether this string shows up
+   or not.  The macros in this group that take two arguments describe unary
+   options that take no argument. The macros taking three arguments describe
+   options that do take an argument.}
+
+\par{
+   Here is an example from the zoem manual page:}
+
+\verbatim{\
+\\synoptopt{--trace}{trace mode, default}
+\\synoptopt{--trace-all-long}{long trace mode}
+\\synoptopt{--trace-all-short}{short trace mode}
+\\synoptopt{--trace-regex}{trace regexes}
+\\synoptopt{--show-tracebits}{show trace bits}
+\\synoptopt{-trace}{k}{trace mode, explicit}
+\\synoptopt{--stats}{show symbol table stats after run}}
+
+\items{
+   {\defmac{"man::synstyle"}}
+   {\defmac{"man::defstyle"}}
+}
+\car{
+   Before importing the manual macros, set these to your prefered
+   style. Each of these should be set either to \v{short} or \v{long}.}
+
+\items{
+   {\defmac{genopt#1}}
+   {\defmac{genopt#2}}
+   {\defmac{genarg#1}}
+   {\defmac{useopt#1}}
+   {\defmac{useopt#2}}
+   {\defmac{usearg#1}}
+   {\defmac{genkvp#2}}
+   {\defmac{usekvp#2}}
+}
+\car{
+   These are for creating a consistent style when refering to options.  One is
+   free to disregard these altogether. They are meant as convenience, but some
+   may find the extra typing annoying.}
+
+\par{
+   The idea is that the 'gen' macros are used when generic mention is
+   made of an option and possibly its argument.
+   The 'use' macros are used when explicit usage is mentioned.
+   An example is the following:}
+   
+\begin{spacing}{
+   {left}{2}
+   {right}{3}
+}
+\par{
+   Modes can be chosen using \genopt{-mode}{str} where \genarg{str} is any of
+   \usearg{small}, \usearg{medium}, or \usearg{large}. Use
+   \useopt{-mode}{small} if your hardware is outdated.}
+
+\par{
+   Use \genkvp{--mileage}{str} to set the mileage, e.g. \usekvp{--mileage}{high}
+   or \usekvp{--mileage}{astronomical}.}
+
+\end{spacing}
+
+\end{itemize}
+
+\sec{new}{NEW IN PUD2}
+
+\par{
+   PUD2 is the second generation of the manual page macros, built on aephea2
+   (\sibref{aephea2-base}). A manual page moves over by changing its import line,
+   \v{\\import\{pud/man.zmm\}} becoming \v{\\import\{pud2/man.zmm\}}; the
+   environment \v{pud::man}, its keys and the macros keep their names. A page then
+   gets the new look without asking for it. What changes:}
+
+\begin{itemize}{
+   {flow}{cascade}
+   {interitem}{1}
+}
+
+\item{\bf{The web page}}
+\car{
+   The \html page is HTML5 with a header line, the document in \v{<main>}, and the
+   table of contents (\v{\\"pud::man::maketoc"}) in \v{<nav>}. The stylesheet,
+   \v{aephea2/base.css}, is embedded in the page, so that a page stays
+   self-contained, unless the key \v{css_link} names a stylesheet to link
+   instead. The old default of \v{css_append} (a Garamond body font and justified
+   text) is gone; \v{css_append} is empty by default.}
+
+\item{\bf{The table of contents}}
+\car{
+   In a window at least 78rem wide (about 1250 pixels at the default font size)
+   the table of contents is fixed beside the text, to the left of the column, and
+   stays in view while scrolling; in a narrower window it is at the top, under
+   the title. The threshold is measured in rem, so browser zoom and a larger
+   default font size raise it: at 125% zoom the window must be about 1560 pixels
+   wide. In print the contents are in the flow. The key \v{tocnum} (default 1)
+   shows the section numbers in the contents; set it to 0 when the captions
+   carry their numbers already.}
+
+\item{\bf{New keys}}
+\car{
+   \v{css_link} (see above); \v{tocnum} (see above); \v{preprocess} (default
+   \v{t}: the first line of the man page is \v{'\\" t}, so that \v{man} runs tbl,
+   for tables); \v{rulers} (default 0; 1 draws a line above and below each
+   verbatim block in the man page); \v{source} (field 4 of \v{.TH}; empty gives
+   the old \v{name tag}).}
+
+\item{\bf{Pages}}
+\car{
+   \v{\\page\{name\}\{title\}} continues the \html document on the page
+   \v{name.html}; the man page and Markdown stay one document. Links to
+   sections, in the table of contents and from \v{\\secref} and \v{\\sref}, find
+   the page a section is on. \v{\\page} must not be used inside another
+   environment, such as a list.}
+
+\item{\bf{Section references}}
+\car{
+   \v{\\sref\{id\}} gives \it{section N}, linked to the section; \v{\\secref\{id\}}
+   gives its caption. A reference to an unknown id is reported by zoem.}
+
+\item{\bf{Auxiliary files}}
+\car{
+   The table of contents and the references are kept per device, in
+   \v{<base>.<device>.zmt} and \v{<base>.<device>.zmr}, so that the devices can be
+   run in any order or at the same time.}
+
+\item{\bf{Markdown}}
+\car{
+   The device \v{md} gives a Markdown document (\v{zoem -d md -tl 2}): the title
+   as a level 1 heading, sections as level 2 headings with an explicit anchor,
+   the version in a comment on the first line.}
+
+\end{itemize}
+
+
+\sec{seealso}{SEE ALSO}
+
+\par{
+   \sibref{aephea2-base} documents the generic macros, with what is new in
+   aephea2. The \sibref{pud} manual page gives an overview of PUD; the first
+   generation is documented in \sibref{pud-man} and \sibref{aephea-base}.}
+
+\end{pud::man}
+

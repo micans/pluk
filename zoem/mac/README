@@ -6,11 +6,14 @@ A working copy of what could become the next aephea release (plan/docstep2.txt)
   aephea2/    the new macros (docstep1's changes to aephea/, see below)
   pud2/       the new pud macros (docstep1's changes to pud/man.zmm; faq.zmm, docstep2
               item 3)
-  doc/        the documentation sources of 12-248 (../aephea-12-248/mac/doc); the new
-              pages (aephea-base2.azm, pud-man2.azm, ...) are added in docstep2 item 5
+  doc/        the documentation sources of 12-248 (../aephea-12-248/mac/doc) and the
+              new pages: aephea2-base.azm, pud2-man.azm, with aephea2.shared
+              (docstep2 item 5; built by make smoke into ../out/doc/)
 
 Old and new map onto each other by path only: aephea <-> aephea2, pud <-> pud2,
-pud-man.azm <-> pud-man2.azm. The names inside (environments pud::man, itemize, faqsec;
+pud-man.azm <-> pud2-man.azm. The 2 marks the generation and sits on the package part
+of a name (a page is named after its directory and file); a file-level variant gets
+no numeric suffix in the new release. The names inside (environments pud::man, itemize, faqsec;
 macros; keys) are the same, so a document moves over by changing its import line,
 \import{pud/man.zmm} to \import{pud2/man.zmm}, and nothing else. A document loads one
 version, never both.
@@ -82,8 +85,14 @@ plan/docstep1-notes.txt):
       the default look of pud2 pages.
   - aephea2/base.zmm, HTML lists (docstep2 item 4b): labelled items as in aephea's
     old layout again ($flow compact or cascade, $textindent, $align, through classes
-    on the <ul> and --indent, $align per item); a compact label too wide for the
-    margin pushes the first line of the text along (CSS float; nothing measured).
-    The list rules use child selectors, so that nested lists keep their own layout.
+    and variables on each <li>, all read per item, since a list may change them);
+    a compact left-aligned label too wide for the margin pushes the first line of
+    the text along (CSS float; nothing measured), a right-aligned one ends at
+    $itemmargin from the list's edge as in troff, also for cascade labels on their
+    own line. Labelled items are spaced by $interitem alone; the space above a list
+    is $margintop, none below. The list rules use child selectors, so that nested lists
+    keep their own layout.
+  - aephea2/base.zmm, roff: \intermezzo puts back the indent the next \item takes
+    off; in 12-248 every intermezzo left the rest of the list too far left.
   - pud2/man.zmm: the embedded stylesheet is inserted at special level 0 (no
     mapping), so that > in CSS selectors is not escaped to &gt; (docstep2 item 4b).

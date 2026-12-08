@@ -22,8 +22,8 @@ Layout (pluk/zoem/mac/)
               from azm/pluk.zmm (item 4)
   pud2/       the new pud macros: docstep 1's changes to pud/man.zmm; faq.zmm (item 3)
   doc/        the old documentation (aephea-base.azm, pud-man.azm, pud-faq.azm, pud.azm,
-              aephea-ref.azm, buzzz.azm, aephea.shared) beside the new: aephea-base2.azm,
-              pud-man2.azm, pud-faq2.azm, ... (item 5). webindex.azm waits for item 6.
+              aephea-ref.azm, buzzz.azm, aephea.shared) beside the new: aephea2-base.azm,
+              pud2-man.azm, pud2-faq.azm, ... (item 5). webindex.azm waits for item 6.
   README      what mac/ is, the mapping old <-> new, the changes of aephea2/pud2.
 
 The Makefile's search path keeps mac/ first, so \import{pud2/man.zmm} and
@@ -33,10 +33,17 @@ The Makefile's search path keeps mac/ first, so \import{pud2/man.zmm} and
 Decisions (the user)
 
   1. Names: aephea2/ and pud2/ beside aephea/ and pud/, file names kept inside
-     (aephea2/base.zmm, pud2/man.zmm, pud2/faq.zmm); documentation pages with a 2:
-     aephea-base2, pud-man2, pud-faq2, and so on. Only paths change: environment,
+     (aephea2/base.zmm, pud2/man.zmm, pud2/faq.zmm). Only paths change: environment,
      macro and key names stay (pud::man, itemize, faqsec, \sec), so that a document
      moves over by changing its import line and nothing else.
+     The 2 marks the generation and sits on the package part of a name: a
+     documentation page is named after its directory and file, aephea2-base.azm for
+     aephea2/base.zmm, pud2-man.azm for pud2/man.zmm, pud2-faq.azm (man pages
+     aephea2-base(7), pud2-man(7)); the user, 2026-12-08, instead of aephea-base2 and
+     pud-man2, which read as pages about 12-248's aephea/base2.zmm. A file-level
+     variant never gets a numeric suffix in the new release (12-248 has base2.zmm,
+     base2.css, simpledocument2.zmm, simpledocument2.css: the simpledocument family,
+     item 6).
 
   2. The new look is the default in aephea2/pud2.
 
@@ -87,7 +94,7 @@ Items
    text along (CSS; a zoem estimate of the label's width was tried and dropped as
    fragile, see the notes).
 
-5. New documentation, minimally: aephea-base2.azm, pud-man2.azm (later pud-faq2.azm and
+5. New documentation, minimally: aephea2-base.azm, pud2-man.azm (later pud2-faq.azm and
    others) as copies importing pud2, plus short sections on what is new: the side
    contents (fixed beside the text from a window width of 78rem; below that at the
    top; browser zoom and a larger default font raise the threshold), the stylesheet
@@ -96,4 +103,7 @@ Items
    itself, by make smoke (groff, tidy, links). Polishing waits for the release.
 
 6. simpledocument under a new name (decision 5), on the user's word; then
-   webindex.azm and zoem's zum.azm and ecosphere.azm can be tried.
+   webindex.azm and zoem's zum.azm and ecosphere.azm can be tried. Also decided here:
+   aephea2/base2.zmm, parked in item 1 (12-248's base2.zmm with the \fC fix), gets a
+   new name with the family, or merges into aephea2/base.zmm if the variant is no
+   longer needed (decision 1: no file-level 2 in the new release).

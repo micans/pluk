@@ -241,3 +241,89 @@ Item 4b (the user noticed; discussed and agreed 2026-11-29)
     .groff.log, .tidy.log, .txt; the summary table written by the script to
     out/oldnew/<label>/report. <label>: the name of SRCDIR, or of its parent when
     SRCDIR is called doc (mcl-22-282). Now 791 files, 5.3 MB.
+
+Item 5
+
+  - Naming (decision 1, the user, 2026-12-08): the 2 marks the generation and sits on
+    the package part of a name; a page is named after its directory and file:
+    aephea2-base.azm (aephea2/base.zmm), pud2-man.azm (pud2/man.zmm). The planned
+    aephea-base2 and pud-man2 would read as pages about 12-248's aephea/base2.zmm,
+    a file-level variant of the simpledocument family. aephea2/base2.zmm, parked in
+    item 1, is decided in item 6 (a new name, or merged).
+
+  - mac/doc/aephea2-base.azm and mac/doc/pud2-man.azm: copies of aephea-base.azm and
+    pud-man.azm with the import changed, the names, the NAME lines and the
+    cross-references to the new pages, plus a section each on what is new
+    (\sec{new}): aephea2-base on HTML5, lists, verbatim, code in troff, tables
+    (with an example), Markdown, references; pud2-man on moving over, the web
+    page, the table of contents (the 78rem threshold and the effect of zoom and
+    font size, which the user asked to have documented), the new keys, pages,
+    section references, the auxiliary files, Markdown, and SEE ALSO. pud2-man's
+    paragraph 'no groff specific extensions' rewritten: \f[CR] and '\" t are
+    groff extensions (mandoc knows them too). The template in pud2-man imports
+    pud2/man.zmm. Polishing waits for the release.
+
+  - The new pages import pud2/man.zmm through the search path, not ../pud2/man.zmm
+    as the old pages do (relative to mac/doc), so that they build out of tree:
+    make smoke builds them in out/doc/ with mac/doc added to ZOEMSEARCHPATH, the
+    stamp files copied there (inserted from the working directory). Nothing is
+    written into mac/doc.
+
+  - mac/doc/aephea2.shared: aephea.shared with <abbr> for \pud instead of
+    <acronym>, which HTML5 dropped (tidy). The old pages keep aephea.shared.
+
+  - Checks: make smoke covers the two pages with groff -t -ww and tidy (clean), not
+    with the link check: they link to sibling pages of the old documentation
+    (pud, pud-man, aephea-base, aephea-ref), to buzzz.azm and to zoem's manual,
+    which are not built here. The links between the two new pages resolve. pluk's
+    make, smoke and check pass.
+
+  - The user's review of aephea2-base (note.txt, 2026-12-08), on its demonstration
+    list, which changes the itemize keys between its items:
+      Flow switched to cascade mid-list stayed compact in HTML: the flow class was
+      on the <ul>, read once; the old aephea read $flow per item. Now on each <li>,
+      with align, and --indent ($textindent) and --itemmargin ($itemmargin) as
+      variables on the <li>: all read when the item opens.
+      'Implying that stacking is now possible' read 'Implying is now possible. That
+      Stacking': \items (stacked labels, cascade only) laid out by the compact rule
+      (the three labels one float beside the text). Fixed with the above.
+      interitem set to 0 had no visible effect in HTML: the margin-top per item was
+      right, but each item's last paragraph (\car, p.car) kept the browser's 1em
+      bottom margin (the old base.css set it to 0) and labelled items had a 0.35em
+      bottom margin. Now p.car and p.ccar have none, and labelled items get their
+      spacing from interitem alone; bullet items keep 0.35em (the pluk lists).
+      In the man page left and right looked swapped: correct by aephea's definition
+      (12-248 too) and consistent: a left-aligned label starts at the list's edge, a
+      right-aligned one ends at itemmargin from it (.ZJ), the text at textindent.
+      The demonstration's itemmargin 2 with labels of 3 and 4 characters made the
+      right-aligned ones stick out to the left, beyond the left-aligned ones. The
+      HTML had ignored itemmargin (right-aligned labels ended just before the text).
+      Agreed (option a): HTML honours itemmargin too (the label absolutely
+      positioned with right: 100% + indent - itemmargin; a wide one sticks out to
+      the left, as in troff), and the demonstration uses textindent 5, itemmargin 4.
+
+  - Found on the way, an old aephea bug: after \intermezzo the next \item ends 'the
+    previous item' with .in -w3, which the intermezzo never opened, so the indent
+    went w3 too low for the rest of the list (in 12-248 the demonstration's items
+    after the intermezzo sat 4 characters too far left, and the list ended at
+    indent 0 by chance; with textindent 5 groff warned 'indent cannot be
+    negative'). \intermezzo now puts w3 back after its text in roff, as \items does.
+
+  - Checks after these changes: pluk make, smoke, check pass; the aephea2-base
+    demonstration in the man page and its HTML classes follow every switch; all 35
+    mcl pages in the known state.
+
+  - The user's second look (2026-12-08):
+      '(back to right-align)' took effect one item late in HTML: that item is
+      cascade, and the CSS aligned compact labels only. troff aligns cascade labels
+      too (.ZJ, then a break), and so did the old HTML (item_rightalign in a fixed
+      box). Agreed: alignment for cascade labels as well; a right-aligned cascade
+      label ends at --itemmargin from the list's edge on its own line (a flex box of
+      that width, content at its end, so that a wider label sticks out to the left).
+      Affects only lists that combine cascade with right alignment (mcl's cascade
+      lists are left-aligned).
+      Space around the innermost list (margintop 0 in the source): docstep1 item 8
+      had left $margintop to the CSS, which put 0.85em above and below every list.
+      Now the <ul> gets margin-top: $margintop em, as in the old aephea, and the
+      stylesheet adds no margin above or below a list. The pluk lists use the
+      default (1em above; below them the next paragraph's own margin).

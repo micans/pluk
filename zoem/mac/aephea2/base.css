@@ -105,39 +105,58 @@ pre {
 
 /* Paragraphs (base.zmm: par, car, cpar, ccar). A carry-on paragraph continues the
  * text after a block, e.g. inside a list item after a console block. */
-p.car, p.ccar { margin-top: 0; }
+p.car, p.ccar { margin-top: 0; margin-bottom: 0; }
 
-/* Lists: ul.itemize with class flow-compact or flow-cascade and --indent
- * (itemize's textindent, in em), items <li> with class align-left or align-right
- * (per item: $align may change within a list). Bullet items: an
- * ordinary list. An item with a label (class labelled, the label in
- * span.itemlabel) is laid out as aephea always did (docstep2 item 4b): its text a
- * block indented by --indent, the label in the margin on the first line (flow
- * compact) or on a line of its own above the text (flow cascade). */
-ul.itemize       { margin: 0.85em 0; padding-left: 1.5em; }
-ul.itemize li    { margin-bottom: 0.35em; }
+/* Lists: ul.itemize; items <li> with classes flow-compact or flow-cascade and
+ * align-left or align-right, and the variables --indent (itemize's textindent)
+ * and --itemmargin (itemmargin), in em; all per item, since a list may change them
+ * between its items (docstep2 item 4b). Bullet items: an ordinary list, with a
+ * little space below each. An item with a label (class labelled, the label in
+ * span.itemlabel) is laid out as aephea always did: its text a block indented by
+ * --indent, the label in the margin on the first line (flow compact) or on a line
+ * of its own above the text (flow cascade); the space between such items is
+ * itemize's interitem alone (a top margin set per item). The space above a list is
+ * itemize's margintop (set on the <ul>); none below, as in the old aephea. */
+ul.itemize       { margin: 0; padding-left: 1.5em; }
+ul.itemize > li:not(.labelled) { margin-bottom: 0.35em; }
 li::marker       { color: var(--muted); }
 li.labelled, li.intermezzo { list-style: none; }
-li.labelled      { margin-left: calc(var(--indent, 2em) - 1.5em); }
+li.labelled {
+   position: relative;
+   margin-left: calc(var(--indent, 2em) - 1.5em);
+}
 .itemlabel       { white-space: nowrap; }
 /* Child selectors (>), not descendant ones: a list nested in an item of another
  * list must not get the outer list's rules (a compact list inside a cascade item
  * got both and its labels moved out of the text; docstep2 item 4b).
- * Compact: the label floats in the margin with at least the margin's width (less a
- * gap); a label that fits leaves the text where it is, a wider one pushes the
- * first line of the text along, the following lines stay at the indent. Nothing
- * overlaps and nothing is measured. Each item starts below the previous label. */
-ul.flow-compact > li.labelled { clear: left; }
-ul.flow-compact > li.labelled > .itemlabel {
+ * Compact, left-aligned: the label floats in the margin, starting at the list's
+ * edge, with at least the margin's width (less a gap); a label that fits leaves the
+ * text where it is, a wider one pushes the first line of the text along, the
+ * following lines stay at the indent. Each item starts below the previous label.
+ * Compact, right-aligned: the label ends at --itemmargin from the list's edge, as
+ * in troff (.ZJ), and a wider one sticks out to the left of that edge. */
+ul.itemize > li.labelled.flow-compact { clear: left; }
+ul.itemize > li.labelled.flow-compact.align-left > .itemlabel {
    float: left;
    margin-left: calc(-1 * var(--indent, 2em));
    min-width: calc(var(--indent, 2em) - 0.3em);
    padding-right: 0.3em;
 }
-ul.flow-compact > li.labelled.align-right > .itemlabel { text-align: right; }
-ul.flow-cascade > li.labelled > .itemlabel {
+ul.itemize > li.labelled.flow-compact.align-right > .itemlabel {
+   position: absolute;
+   right: calc(100% + var(--indent, 2em) - var(--itemmargin, 1em));
+}
+ul.itemize > li.labelled.flow-cascade > .itemlabel {
    display: block;
    margin-left: calc(-1 * var(--indent, 2em));
+}
+/* Cascade, right-aligned: the label on its own line ends at --itemmargin from the
+ * list's edge, as in troff (.ZJ) and the old HTML; flex-end alignment lets a wider
+ * label stick out to the left. */
+ul.itemize > li.labelled.flow-cascade.align-right > .itemlabel {
+   display: flex;
+   justify-content: flex-end;
+   width: var(--itemmargin, 1em);
 }
 li.intermezzo    { margin-left: -1.5em; }
 

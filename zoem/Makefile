@@ -84,18 +84,38 @@ $(OUT)/%.md: azm/%.azm $(STAMP) $(MACROS)
 SMOKE    = $(patsubst test/%.azm,$(OUT)/test/%.7,$(wildcard test/*.azm))
 SMOKEHTML = $(SMOKE:.7=.html)
 
+# The documentation of aephea2/pud2 (docstep2 item 5): mac/doc/<page>.azm, built out
+# of tree in out/doc/, with mac/doc on the search path (aephea2.shared) and its stamp
+# files copied there (aephea2.shared inserts them from the working directory).
+DOC2     = aephea2-base pud2-man
+DOC2MAN  = $(DOC2:%=$(OUT)/doc/%.7)
+DOC2HTML = $(DOC2:%=$(OUT)/doc/%.html)
+DOCPATH  = $(ZOEMSEARCHPATH):$(CURDIR)/mac/doc
+
 # The HTML checks take every page in out/test/, including the further pages of a
 # split document (item 9); the data files are copied there for the links to them.
-smoke: $(SMOKE) $(SMOKEHTML) $(OUT)/test/pluk.css
-	@for f in $(SMOKE); do \
+# The pages of out/doc/ get groff and tidy, not the link check: they link to sibling
+# pages of the old documentation, which are not built here.
+smoke: $(SMOKE) $(SMOKEHTML) $(OUT)/test/pluk.css $(DOC2MAN) $(DOC2HTML)
+	@for f in $(SMOKE) $(DOC2MAN); do \
 	  w=$$(groff -t -ww -z -Tutf8 -man $$f 2>&1); \
 	  if [ -n "$$w" ]; then echo "$$w"; exit 1; fi; \
-	done; echo "smoke: groff clean ($(words $(SMOKE)) page(s))"
-	@n=0; for f in $(OUT)/test/*.html; do \
+	done; echo "smoke: groff clean ($(words $(SMOKE) $(DOC2MAN)) page(s))"
+	@n=0; for f in $(OUT)/test/*.html $(DOC2HTML); do \
 	  tidy -q -e $$f || exit 1; n=$$((n + 1)); \
 	done; echo "smoke: tidy clean ($$n page(s))"
 	@find $(DATA) -maxdepth 1 -type f ! -name '*.md' -exec cp -p {} $(OUT)/test/ \;
 	@$(PYTHON) tools/htmllinks.py $(OUT)/test/*.html && echo "smoke: links resolve"
+
+$(OUT)/doc/stamp.year: mac/doc/stamp.year | $(OUT)
+	@mkdir -p $(OUT)/doc
+	cp mac/doc/stamp.* $(OUT)/doc/
+
+$(OUT)/doc/%.7: mac/doc/%.azm mac/doc/aephea2.shared $(MACROS) $(OUT)/doc/stamp.year
+	cd $(OUT)/doc && ZOEMSEARCHPATH=$(DOCPATH) $(RUNZOEM) roff $(CURDIR)/$< $(notdir $@)
+
+$(OUT)/doc/%.html: mac/doc/%.azm mac/doc/aephea2.shared $(MACROS) $(OUT)/doc/stamp.year
+	cd $(OUT)/doc && ZOEMSEARCHPATH=$(DOCPATH) $(RUNZOEM) html $(CURDIR)/$< $(notdir $@)
 
 $(OUT)/test/%.7: test/%.azm $(STAMP) $(MACROS) | $(OUT)
 	@mkdir -p $(OUT)/test

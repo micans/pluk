@@ -280,14 +280,17 @@
       \: a label (\item{label}, \items, or a $type other than mark) has class
       \: 'labelled' and its label in <span class="itemlabel">, placed by the CSS
       \: as the old layout did (docstep2 item 4b): the text a block indented by
-      \: $textindent ems (the CSS variable --indent), the label on the first line
-      \: in the margin ($flow compact; aligned by $align per item) or on a line of
-      \: its own ($flow cascade). A compact label too wide for the margin pushes
-      \: the first line of the text along (CSS; nothing is measured in zoem).
-      \: $margintop, $fontsize, $itemmargin are left to the CSS; $interitem
-      \: becomes a top margin of the item.
-      \${html}{\<ul class="\$class_all itemize flow-\$flow \get{itemize}{$class_itemize}" \:/
-                   style="--indent:\$textindent\,em">}
+      \: $textindent ems, the label on the first line in the margin ($flow
+      \: compact) or on a line of its own ($flow cascade). In the margin a
+      \: left-aligned label starts at the list's edge (one too wide pushes the
+      \: first line of the text along), a right-aligned one ends at $itemmargin ems
+      \: from that edge and may stick out to the left, as in troff. All of these
+      \: are read per item (_itemopen), since a list may change them between its
+      \: items (aephea-base's demonstration list does). $margintop is the space
+      \: above the list, as in the old aephea (the stylesheet adds none above or
+      \: below; docstep2 item 4b); $fontsize is left to the CSS.
+      \${html}{\<ul class="\$class_all itemize \get{itemize}{$class_itemize}" \:/
+                   style="margin-top:\$margintop\,em">}
       \${roff}{ \if{\$margintop}{\@{\P}}{}  }
       \${md}{\@{\P}}
    }{
@@ -303,13 +306,17 @@
    }
    \def{itemskip}{\_itemskip}
 
-   \: html: open an item; \1 its classes.
-   \: The alignment per item: a document may change $align within a list (the faq
-   \: contents do, from the first question on; docstep2 item 4b).
+   \: html: open an item; \1 its classes. $flow, $align, $textindent, $itemmargin
+   \: and $interitem per item: a document may change them within a list (the faq
+   \: contents switch $align at the first question; aephea-base's demonstration
+   \: list switches $flow and $interitem; docstep2 item 4b). The CSS reads
+   \: --indent and --itemmargin.
    \def{_itemopen#1}{
       \if{\let{\$itemcount > 1 && \$interitem}}
-         {\<li class="\$class_all align-\$align \1" style="margin-top:\$interitem\,em">}
-         {\<li class="\$class_all align-\$align \1">}
+         {\<li class="\$class_all flow-\$flow align-\$align \1" \:/
+               style="--indent:\$textindent\,em; --itemmargin:\$itemmargin\,em; margin-top:\$interitem\,em">}
+         {\<li class="\$class_all flow-\$flow align-\$align \1" \:/
+               style="--indent:\$textindent\,em; --itemmargin:\$itemmargin\,em">}
    }
 
    \def{intermezzo#1}{
@@ -317,7 +324,10 @@
       \_itemend \_itemskip
 
       \${html}{\_itemopen{intermezzo}\1}
-      \${roff}{\1}
+      \: roff: the next \item ends the previous item with .in -w3, which the
+      \: intermezzo did not open: put it back after the text (as \items does). In
+      \: 12-248 every intermezzo left the indent w3 too low (docstep2 item 4b).
+      \${roff}{\1\@{\N'in\s+}\$w3\@{m\N}}
    }
 
    \def{item#1}{
