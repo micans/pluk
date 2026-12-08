@@ -1,0 +1,63 @@
+Zoem as a source format for different output devices: an evaluation
+
+Recorded 2026-12-08 at the user's request, after docstep1 and docstep2. The user asked
+how zoem stacks up in its goal to be a source format for different output devices,
+with its plain/device scope distinction. Written from the experience of those two
+steps (the pluk pilot in roff, HTML and Markdown; aephea2/pud2; the mcl manual pages;
+zoem's zum.azm), not from reading alone.
+
+
+What holds up very well
+
+  - The two scopes. Separating what the author writes (plain scope, mapped per
+    device) from what the device receives (device scope, untouched) is the right cut.
+    Proof: a whole new device, Markdown, was added decades after zoem was designed,
+    with no change to zoem and none to the documents; tables went into three outputs
+    the same way.
+
+  - Special levels. Context-dependent escaping is usually done badly: '-' becoming \-
+    only in roff code, the Markdown escapes switched off inside code. In zoem it was a
+    few table entries. Mapping the newline per level, so that \item swallows its line
+    break, was almost a trick, and it worked cleanly.
+
+  - Whitespace as output layout. The directives \N \P \I \w give the macro author
+    control over the shape of the output text, which most macro systems leave to
+    chance. Markdown's indented list continuations depended on exactly that.
+
+  - Author-defined meaning. \file, \plan, \console, \sref are trivial in zoem; in
+    pandoc each needs a Lua filter. That is zoem's real niche. Its closest relatives
+    are the Racket-based systems (Scribble, Pollen), not the converters.
+
+
+Where the friction was
+
+  Almost all of it came from when things are evaluated, not from the scope idea:
+
+  - Device scope (\&{..} inside \@{..}) is evaluated when the output is written: in a
+    document wrapped in one block (zum) every heading got the id of the last section
+    (docstep2 item 6).
+  - \whilst writes its output at once, ahead of the text being built around it
+    (docstep1 item 10).
+  - \formatted strips whitespace inside definitions, also inside regexes and error
+    messages (docstep1 item 10).
+  - \protect and \inspect return context-dependent internal forms (partly expanded
+    tag syntax; escaped text inside formatted definitions), which sank the estimate
+    of a label's width (docstep2 item 4b).
+  - Environments belong to one output file (each sink its own dictionary stack), which
+    complicated page splitting with \writeto (docstep1 item 9).
+
+  Each was learnable, but none was visible in the source: these are the places where
+  newcomers will stumble.
+
+  Two smaller points:
+  - Every device is a branch in every macro, so adding Markdown meant touching many
+    macros, not one rendering table.
+  - The community is small, and the author is the bus factor.
+
+
+Verdict
+
+  The design goal is met, and the core abstraction has aged better than most. What
+  would make it easier to adopt is documenting, or simplifying, the evaluation-time
+  rules. Possibly also an eager variant of \&{..}, and a reliable way to get the
+  visible text of an expansion.
