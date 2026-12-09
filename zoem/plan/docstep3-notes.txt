@@ -238,3 +238,19 @@ Item 4 (parts, wrappers, the all-in-one; started 2026-12-09)
 
   - Checks: make, make check (groff clean, tidy clean, links, 5 examples), make
     smoke (unchanged: 11 man pages, 13 HTML pages, xref, operator entries).
+
+Known for item 5 (written at the end of the session of 2026-12-09, not yet discussed)
+
+  - Heading levels by page: in pluk(1) the manual's ## become \sec, ### \sec2,
+    #### \sec3; in pluk-pick, pluk-options and pluk-ops the ## section is the page
+    itself, so ### become \sec and #### \sec2 (in pluk-ops: \op{NAME}, whose
+    signature line in the Markdown is generated, not converted). pluk-sam: sections
+    10 and 11 as \sec with their ### as \sec2, before the NA text (already there).
+  - Numbers to go: '## 1. Introduction', '### 14.1 Not taken over'; and the 151
+    'section N' references become \secref or \xr (a reference to section 10, 14, 15
+    or 16 as a whole: \xr of that page; to a section within: \secref).
+  - Ids unique across pages: the two 'Joins' (section 7 in pluk(1), section 15 in
+    pluk-options); the stub's opt-joins anticipates the second.
+  - The manual's opening paragraph (italic, before section 1) has no place yet.
+  - The stubs in azm/parts/ are replaced; the cross references of the stubs were
+    only for testing.
