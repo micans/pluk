@@ -1,8 +1,139 @@
-Docstep 3: the pluk manual with aephea2
+Docstep 3: the pluk manual in zoem, with aephea2/pud2
 
-PLACEHOLDER (2026-11-24): to be written after docstep 2.
+Decisions agreed with the user (2026-12-09); the items still to be confirmed before the
+start; nothing started.
 
-Using the new aephea functionality (aephea2/pud2, docstep 2) on the pluk manual: the
-large manual (doc/ and README.md of pluk) written in zoem, split into pages along
-natural lines with man pages of the same split (docstep1.txt, the intended home of the
-manual), with the doc checks of make test as they are.
+Docstep 1 showed on doc/SAM-NA.md that a pluk document can be written in zoem with roff,
+HTML and Markdown outputs and the doc checks as they are; docstep 2 made the macros a
+release working copy (aephea2/pud2). This step does the same for the manual,
+doc/PLUK-MANUAL.md, and decides how the result becomes pluk's documentation.
+
+
+The manual today (2026-12-09)
+
+  doc/PLUK-MANUAL.md: 4419 lines; 16 sections (##), 97 subsections (###), 231 headings
+  at the fourth level (####), 219 of them operator entries of section 16; 239 list
+  items; 29 table lines; 162 console examples; 151 references 'section N', plain text;
+  17 links (data files, SAM-NA.md, README.md). README.md (236 lines, 14 examples) is the
+  introduction; doc/SAM-NA.md is done (docstep 1).
+
+  pluk's make test checks it in three ways (pluk/test/Makefile, plan/MANUAL.design.txt):
+    doccheck.py  the console examples run and compared; relative links exist; 'section
+                 N' names a section of the document;
+    opscheck.py  the operator reference (section 16) against pluk --list-ops-tsv: an
+                 entry is a heading #### `NAME`, a line <!-- op NAME -->, a generated
+                 signature line `OPERANDS` → `RESULT` — DESCRIPTION (--update rewrites
+                 these), then the description; every operator described, none extra;
+    optcheck.py  the option reference (section 15) and pluk --help name the same
+                 options (--strict).
+
+
+Aims
+
+  - The manual's source in zoem; its outputs: man pages, HTML pages (the site of
+    docstep 4), and one Markdown document in which pluk's checks run.
+  - The text unchanged by the conversion, apart from what this step decides to change:
+    the references (decision 3) and the section numbers (decision 2). The round trip
+    compares the generated Markdown with the present manual on everything else, word
+    for word.
+  - The three checks keep working; their update modes (doccheck --update, opscheck
+    --update) write back into the zoem source, as make update does for examples.
+
+
+Decisions (the user, 2026-12-09)
+
+  1. Perl-style documentation, as perl's man pages (perlop, perlfunc, perlrun, perlref,
+     ...): several self-contained man pages, each with a clear scope; no section numbers;
+     references by name. This is pud's own convention: a pud man page has unnumbered
+     headings (\sec writes the caption as it is; pud's counter only numbers the HTML
+     table of contents). The numbers of the present manual, and \docsec's numbered
+     captions in docstep 1, came from the Markdown manual; continuing numbers across
+     man pages would have been a book convention with no precedent in man pages (the
+     user's concern). simpledocument numbers its sections but is not involved.
+
+  2. The man pages (the manual's sections today in brackets):
+       pluk(1)          the user guide (1-9 Introduction .. Input and output,
+                        12 Recipes, 13 Messages and reports)
+       pluk-sam(7)      SAM and BAM, bio operators, NA in SAM processing (10, 11 and
+                        doc/SAM-NA.md)
+       pluk-pick(7)     differences from pick (14)
+       pluk-options(7)  the option reference (15), the counterpart of perlrun
+       pluk-ops(7)      the operator reference (16), the counterpart of perlfunc/perlop
+     Headings without numbers. (The user first proposed SAM-NA in pluk(1); with all SAM
+     material together the split by scope is consistent, and the user, rereading the NA
+     documentation, chose pluk-sam(7).) Upper case for the standard top-level headings
+     (NAME, DESCRIPTION) as man convention has it, mixed case for the manual's own: to
+     be settled in the conversion.
+
+  3. References by name. \secref{id} gives the section's caption:
+       roff      within the page: "Joins" (quoted); in another page: "Joins" in pluk(1)
+       HTML      a link with the same words (to the anchor; in another page, to
+                 page.html#id)
+       Markdown  a link with the same words (an internal link: the Markdown is one
+                 document, decision 5)
+     A reference to a whole page, pluk-ops(7): plain in roff, linked in HTML and
+     Markdown. The 151 references 'section N' of today become references by name; a
+     reference to an unknown id is a zoem error, so doccheck's 'section N' check is no
+     longer needed for the manual (to the carry-over list for pluk: docstep1.txt).
+
+  4. HTML: one web page per man page, as perldoc does; the long pages (pluk(1),
+     pluk-ops(7)) are where the side table of contents earns its keep. Splitting
+     further with \page stays possible, not planned. One all-in-one page as well
+     (docstep 4).
+
+  5. Markdown: one generated document, doc/PLUK-MANUAL.md, as now: the five man pages in
+     sequence, each starting with its name as a top-level heading. The primary reading
+     forms are HTML (GitHub Pages, looking ahead) and man pages in the terminal; the
+     Markdown serves pluk's checks and readers of the repository.
+
+  6. Sources: the content in part files (azm/parts/*.azm, without document wrappers);
+     one wrapper document per man page (pluk.azm, pluk-sam.azm, pluk-pick.azm,
+     pluk-options.azm, pluk-ops.azm), which also make the HTML pages; one wrapper for
+     the Markdown (manual.azm), which includes all parts in order. One copy of every
+     word.
+
+  7. Source of truth and place: after the conversion the .azm files are the source
+     and the Markdown is generated. Built and checked in pluk/zoem/ in this step; the
+     move into pluk (pluk/doc/*.azm, the generated doc/*.md committed so that pluk's
+     make test needs no zoem) is the first item of docstep 4, with the carry-over of
+     docstep1.txt.
+
+  8. README.md stays hand-written Markdown (docstep 1), linking to the site.
+
+  9. The conversion: a one-off script, tools/md2azm.py, turns the Markdown into .azm
+     parts (headings, paragraphs, lists, code, console blocks, tables, links, operator
+     entries, references), then edited by hand where needed; checked by the round
+     trip. 4400 lines are too many to convert by hand reliably.
+
+
+Items (to be confirmed with the user before the start)
+
+1. pud2: subsection levels. Two levels below \sec: roff .SS for the second, a bold
+   run-in heading for the third (man has no third level); HTML h3, h4; Markdown ###,
+   ####; each with an explicit id, nested in the table of contents, its level in the
+   .zmr. Tested on a test page; documented in pud2-man.azm.
+
+2. pud2: references by name across documents (decision 3). \sec records the page's name
+   (and section, 1 or 7) in the .zmr beside the output file; a key to load the
+   reference tables of the other documents; \secref renders by output and by whether the
+   target is in the same page; a reference to a whole page (aephea's \sibref with the
+   man section and a Markdown form). The table of all sections comes from the Markdown
+   run of manual.azm, which sees every part; the man page and HTML runs load it.
+
+3. pud2: the operator entry (a macro giving in Markdown exactly the form opscheck.py
+   reads: heading, <!-- op NAME --> marker, signature line) and HTML comments passed
+   through to Markdown (<!-- notest -->).
+
+4. The structure of decision 6 (parts, wrappers, manual.azm), the Makefile for it (the
+   order: manual.azm first, then the man page wrappers), on a small set of parts first.
+
+5. tools/md2azm.py and the conversion of PLUK-MANUAL.md and SAM-NA.md into the parts;
+   the 151 references by name; the round trip against the present manual.
+
+6. The checks on the generated Markdown (make check in zoem/): doccheck, opscheck,
+   optcheck; the update modes writing into the .azm (azmupdate.py extended to the
+   operator signature lines of opscheck --update).
+
+7. The man pages through groff (and mandoc, by the user); the HTML pages with the
+   stylesheet and data files beside them; review by the user of all outputs; what
+   remains for docstep 4 (the move into pluk, publishing, the aephea release).

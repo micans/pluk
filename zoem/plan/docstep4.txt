@@ -1,7 +1,7 @@
 Docstep 4: publishing
 
 PLACEHOLDER (2026-11-24): moved here from docstep1.txt item 11; after docstep 3, and
-after a separate discussion.
+after a separate discussion. Notes added 2026-12-09 (below).
 
 Publishing: the HTML on GitHub Pages (a generated gh-pages branch, or /docs, or an
 Actions deploy, which needs zoem in CI) and/or on another domain (a custom domain on
@@ -12,3 +12,44 @@ search across the whole manual; what stays in the repository (README.md, data fi
 
 From docstep1.txt, 'Open, for later': plan files are linked absolutely (GitHub, main);
 docs of a release would link a tag.
+
+From docstep3 (decision 7): the move of the manual's sources into pluk is this step's
+first item (pluk/doc/*.azm, the generated doc/*.md committed so that pluk's make test
+needs no zoem), with the carry-over list of docstep1.txt.
+
+
+To discuss, not decided (the user, 2026-12-09): doccheck.py reading the .azm source
+
+  Instead of checking the generated Markdown, doccheck.py (and opscheck.py) could read
+  the zoem source directly. Nothing fundamental against it; a trade-off between checking
+  the source and checking the output.
+
+  For:
+  - No generation step before checking: the examples are checked where they are
+    written.
+  - A simpler update mode: --update writes straight into the .azm; azmupdate.py's
+    detour through the Markdown goes.
+  - pluk's make test needs no zoem, even without committed Markdown (CI).
+  - The format is easy to read: \console{..} blocks open and close on lines of their
+    own (docstep1 decision 3), their text literal but for zoem's \\ \{ \};
+    azmupdate.py already finds and rewrites them.
+
+  Costs and changes:
+  - The generated Markdown is no longer tested: today a bug in the Markdown output
+    makes an example fail (docstep2's dotall bug, a console block losing an empty line,
+    would have). Remedy: a small check that the console blocks of the generated
+    outputs equal the source's, without running pluk.
+  - Two input formats: README.md stays hand-written Markdown, so doccheck keeps its
+    Markdown reader; a second front end for .azm, or a small extractor turning the
+    .azm blocks into a temporary Markdown file for the unchanged doccheck (close to
+    azmupdate.py run backwards).
+  - Markers need zoem forms: <!-- notest --> becomes e.g. a {notest} variant of
+    \console.
+  - doccheck's other checks change: relative links from \file and \lref; section
+    references are covered by zoem's own errors once references are by name (docstep3
+    decision 3).
+  - opscheck.py would follow: reading the operator entry macro of the .azm and writing
+    the signature lines back there.
+
+  Docstep3's design is the same either way (parts, \console, the operator entry
+  macro), so the question can wait for this step.
