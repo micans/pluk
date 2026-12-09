@@ -153,6 +153,21 @@ Items (to be confirmed with the user before the start)
 
 4. The structure of decision 6 (parts, wrappers, manual.azm), the Makefile for it (the
    order: manual.azm first, then the man page wrappers), on a small set of parts first.
+   Settled with the user (2026-12-09):
+   - One part per man page: azm/parts/pluk.azm, pluk-sam.azm, pluk-pick.azm,
+     pluk-options.azm, pluk-ops.azm (as perl's pods); the wrapper of a page has NAME,
+     \input{parts/<page>.azm} and SEE ALSO.
+   - The all-in-one is azm/pluk-manual.azm (instead of manual.azm): out/pluk-manual.md,
+     .html, .7; the Markdown becomes doc/PLUK-MANUAL.md when it moves into pluk
+     (docstep4); its roff output only feeds the reference table, not shipped.
+   - The small set: SAM-NA (azm/SAM-NA.azm, docstep1) moved by hand into
+     parts/pluk-sam.azm as real content, perl-style (\sec/\secref instead of
+     \docsec/\sref, no \page); the other parts stubs (a heading, a sentence, a few
+     references and one operator), replaced in item 5. azm/SAM-NA.azm retired.
+   - make update (azmupdate.py) handles one .azm per Markdown; for the parts it is
+     extended in item 6; until then it stops with a message.
+   DONE (notes). For item 5: SAM-NA is converted already (parts/pluk-sam.azm), so
+   md2azm.py converts PLUK-MANUAL.md only; the stubs say which sections go where.
 
 5. tools/md2azm.py and the conversion of PLUK-MANUAL.md and SAM-NA.md into the parts;
    the 151 references by name; the round trip against the present manual.

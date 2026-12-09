@@ -1,0 +1,14 @@
+\: The text of the man page pluk-ops(7), the operator reference (docstep3 decision 2):
+\: section 16 of the manual. Input by the wrapper pluk-ops.azm and by the all-in-one
+\: pluk-manual.azm. A stub until docstep3 item 5.
+
+\sec{ops-description}{DESCRIPTION}
+
+\par{Stub (docstep3 item 4): section 16 of the manual. Options are in
+   \xr{pluk-options}, for example \secref{opt-joins}.}
+
+\sec{ops-stack}{stack}
+
+\op{dup}
+
+\par{Pushes a second copy of the top value.}

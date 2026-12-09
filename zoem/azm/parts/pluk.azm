@@ -1,0 +1,22 @@
+\: The text of the man page pluk(1), the user guide (docstep3 decision 2): sections 1-9,
+\: 12 and 13 of the manual. Input by the wrapper pluk.azm and by the all-in-one
+\: pluk-manual.azm. A stub until docstep3 item 5.
+
+\sec{intro}{Introduction}
+
+\par{Stub (docstep3 item 4): sections 1-9, 12 and 13 of the manual. SAM input is in
+   \xr{pluk-sam}, where \secref{na-where} lists the NA reasons; every option is in
+   \xr{pluk-options}, every operator in \xr{pluk-ops}, and what changed from pick in
+   \xr{pluk-pick}.}
+
+\sec{quickstart}{Quick start}
+
+\par{Stub. Within the page: \secref{intro}.}
+
+\console{
+$ pluk fruit kg < harvest.txt
+fruit  kg
+apple  14.5
+pear   9.0
+...
+}

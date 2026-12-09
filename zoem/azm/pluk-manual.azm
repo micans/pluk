@@ -1,0 +1,43 @@
+\: The all-in-one pluk manual (docstep3 decisions 4-6): the five man pages in sequence,
+\: each started by \manpage (pud2) and its part. Made first, in all three devices:
+\: its reference tables pluk-manual.<device>.zmr are loaded by the man page wrappers
+\: ({xrefs}{pluk-manual}). Outputs: out/pluk-manual.md (doc/PLUK-MANUAL.md in pluk,
+\: docstep4), out/pluk-manual.html (the all-in-one web page), out/pluk-manual.7
+\: (only for its reference table; not shipped).
+
+\import{pud2/man.zmm}
+\import{pluk.zmm}
+
+\begin{pud::man}{
+   {name}{pluk-manual}
+   {html_title}{The pluk manual}
+   {author}{Stijn van Dongen}
+   {section}{7}
+   {year}{}
+   {month}{}
+   {day}{}
+   {tag}{\pluk_version}
+   {source}{pluk \pluk_version}
+   {css_link}{pluk.css}
+   {tocnum}{0}
+   {rulers}{1}
+}
+
+\plukmanual{The pluk manual}
+
+\manpage{pluk}{1}{select, filter and compute table columns by name}
+\input{parts/pluk.azm}
+
+\manpage{pluk-sam}{7}{pluk on SAM and BAM: fields, bio operators, NA}
+\input{parts/pluk-sam.azm}
+
+\manpage{pluk-pick}{7}{differences between pluk and pick}
+\input{parts/pluk-pick.azm}
+
+\manpage{pluk-options}{7}{the pluk option reference}
+\input{parts/pluk-options.azm}
+
+\manpage{pluk-ops}{7}{the pluk operator reference}
+\input{parts/pluk-ops.azm}
+
+\end{pud::man}

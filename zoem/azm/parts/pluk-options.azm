@@ -1,0 +1,11 @@
+\: The text of the man page pluk-options(7), the option reference (docstep3 decision 2):
+\: section 15 of the manual. Input by the wrapper pluk-options.azm and by the
+\: all-in-one pluk-manual.azm. A stub until docstep3 item 5.
+
+\sec{options-description}{DESCRIPTION}
+
+\par{Stub (docstep3 item 4): section 15 of the manual.}
+
+\sec{opt-joins}{Joins}
+
+\par{A caption that pluk(1) will have too, in item 5 (\secref{opt-joins} here).}

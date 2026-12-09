@@ -2,7 +2,10 @@
 \: Page splitting (\page), \sref, the rulers ({rulers}{1}) and the stylesheet moved to
 \: aephea2/pud2 (docstep2 item 4); what is left here is pluk's own.
 \:
+\:  \plukpage{name}{desc}     opening of a man page wrapper (docstep3 item 4)
+\:  \plukmanual{title}        opening of the all-in-one manual (docstep3 item 4)
 \:  \plukdoc{name}{title}     opening of a document: roff NAME and DESCRIPTION, HTML h1
+\:                            (docstep1; test pages)
 \:  \docsec{id}{caption}      a numbered section; \secnum{id} gives its number
 \:  \console{..}              a console example (decision 3; see below)
 \:  \file{name}               a data file beside the document (decision 4)
@@ -50,6 +53,39 @@
    \'${md}{
       \@{\P# }\2\@{\P}
    }
+}
+
+\: The man pages of the manual (docstep3 decisions 2 and 6): a wrapper per page,
+\: azm/<page>.azm, opens with \plukpage{name}{description}, then inputs its part,
+\: azm/parts/<page>.azm; the all-in-one, azm/pluk-manual.azm, opens with
+\: \plukmanual{title} and inputs every part after a \manpage (pud2).
+\:
+\: \plukpage: roff no hyphenation, then NAME (whatis/apropos). HTML: the page name
+\: as title, the table of contents, then NAME as in the man page (perldoc's pages
+\: have it too). The Markdown of a wrapper is not used (the manual's is).
+
+\'def{plukpage#2}{
+   \'${roff}{\@{\N.nh\N}}
+   \'${html}{
+      \'setx{_pud_man_doctitle}{\1(\get{pud::man}{$section})}
+      \@{\P<h1>}\1(\get{pud::man}{$section})\@{</h1>\N}
+      \"pud::man::maketoc"
+   }
+   \sec{\1-name}{NAME}
+   \NAME{\1}{\2}
+}
+
+\: \plukmanual: roff no hyphenation; HTML the title and the table of contents of the
+\: whole manual; Markdown the title, before the pages' headings.
+
+\'def{plukmanual#1}{
+   \'${roff}{\@{\N.nh\N}}
+   \'${html}{
+      \'setx{_pud_man_doctitle}{\1}
+      \@{\P<h1>}\1\@{</h1>\N}
+      \"pud::man::maketoc"
+   }
+   \'${md}{\@{\P# }\1\@{\P}}
 }
 
 \: __o__o__o__O  sections

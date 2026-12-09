@@ -1,22 +1,20 @@
-\import{pud2/man.zmm}
-\import{pluk.zmm}
+\: The text of the man page pluk-sam(7) (docstep3 decision 2): SAM and BAM, the bio
+\: operators, NA in SAM processing. Input by the wrapper pluk-sam.azm and by the
+\: all-in-one pluk-manual.azm. The NA sections are doc/SAM-NA.md of docstep1 (was
+\: azm/SAM-NA.azm), perl-style since docstep3 item 4; the other two are stubs until
+\: item 5.
 
-\begin{pud::man}{
-   {name}{pluk-sam-na}
-   {html_title}{NA in SAM processing \- pluk}
-   {author}{Stijn van Dongen}
-   {section}{7}
-   {year}{}
-   {month}{}
-   {day}{}
-   {tag}{\pluk_version}
-   {source}{pluk \pluk_version}
-   {css_link}{pluk.css}
-   {tocnum}{0}
-   {rulers}{1}
-}
+\sec{sam}{SAM and BAM}
 
-\plukdoc{pluk-sam-na}{NA in SAM processing}
+\par{Stub (docstep3 item 4): section 10 of the manual. The NA reasons are in
+   \secref{na}; the operators in \xr{pluk-ops}, for example \secref{op-dup}.}
+
+\sec{bio}{Bio operators}
+
+\par{Stub: section 11 of the manual. The general part of pluk is in \xr{pluk},
+   starting with \secref{intro}.}
+
+\sec{na}{NA in SAM processing}
 
 \par{
    This note describes the most likely ways in which a SAM value becomes NA in pluk, how an
@@ -30,7 +28,7 @@
    keeps the row, writes NA where a value cannot be computed, and counts the reasons.}
 
 
-\docsec{where}{Where NA comes from}
+\sec2{na-where}{Where NA comes from}
 
 \par{
    Each reason is counted once per row and reported at the end of the run (on stderr,
@@ -107,10 +105,7 @@ pluk: SAM values not available (NA) for 1 row: unmapped (FLAG 0x4, RNAME or CIGA
    put, counted).}
 
 
-\: The HTML continues on a second page (docstep1 item 9, at small scale).
-\page{SAM-NA-travel}{How an NA travels; likely cascades}
-
-\docsec{travel}{How an NA travels}
+\sec2{na-travel}{How an NA travels}
 
 \par{
    Within one compute an NA is a value of its own:}
@@ -167,7 +162,7 @@ pluk: @n/gt/1: 1 value not a number (row not kept)
    text \v{NA} for the next row.}
 
 
-\docsec{cascades}{The most likely cascades}
+\sec2{na-cascades}{The most likely cascades}
 
 \par{
    \bf{Unmapped reads.} Aligner output usually contains unmapped records. Every alignment
@@ -208,5 +203,3 @@ GCTTAACGGTACAATGAGCTAGTTTCTAAGGTT---TGCAATTCG
    \bf{Region queries.} \v{rbt_} values for a read that does not reach the region are NA;
    filtering on \v{rbt_nedit} (for example \v{@e/le/2}) therefore drops such reads, which
    is usually what is wanted (pick reports the region length as the edit count instead).}
-
-\end{pud::man}

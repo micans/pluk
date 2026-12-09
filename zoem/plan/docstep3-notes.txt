@@ -189,3 +189,52 @@ Item 3 (operator entries, comments to Markdown; started 2026-12-09)
 
   - Consequences recorded: item 6 (no update mode for signatures) and docstep4
     (building the docs needs pluk; opscheck checks completeness only).
+
+Item 4 (parts, wrappers, the all-in-one; started 2026-12-09)
+
+  - The user asked first what the 17 parts of my proposal were (one per top-level
+    section of the manual, plus SAM-NA) and remembered 4 or 5: those are the man
+    pages, the wrappers. Decision 6 fixed parts and wrappers, not their number. The
+    user chose one part per page (5), as perl's pods; the all-in-one named
+    pluk-manual.azm (outputs pluk-manual.*; doc/PLUK-MANUAL.md only in pluk); the
+    small set SAM-NA real plus stubs.
+
+  - Wrappers azm/<page>.azm: pud::man with {xrefs}{pluk-manual}, {tocnum}{0},
+    {rulers}{1}; \plukpage{name}{description} (pluk.zmm): roff .nh, HTML h1
+    name(section) and the contents, then NAME (\sec{<page>-name} and \NAME, as
+    perldoc's pages have it); \input{parts/<page>.azm}; SEE ALSO with \xr of the
+    other four pages. The NAME descriptions are provisional (pluk has no one-line
+    description of its own; Cargo.toml has none): for the user's review, item 7.
+
+  - pluk-manual.azm: \plukmanual{title} (roff .nh; HTML h1 and the contents of the
+    whole manual; Markdown '# The pluk manual'), then per page \manpage{name}{section}
+    {description} and \input{parts/<page>.azm}. Markdown: '# The pluk manual', then
+    '# pluk(1)' .. '# pluk-ops(7)', each with its id, then 'name — description'.
+    The manual's introduction (the italic paragraph before section 1) has no place
+    yet: item 5.
+
+  - parts/pluk-sam.azm is azm/SAM-NA.azm moved (mv, so git sees a delete and a new
+    file; git add -A of both keeps the content's history findable with --follow):
+    the document wrapper and \plukdoc removed, the stubs 'SAM and BAM' and 'Bio
+    operators' before it, \sec{na}{NA in SAM processing} for its title and the
+    intro, its three \docsec now \sec2 with ids na-where, na-travel, na-cascades
+    (ids unique across pages: 'where' was too generic), \page removed (decision 4:
+    one HTML page per man page). It had no \sref. The text is otherwise unchanged.
+
+  - Stubs: each a heading or two and a sentence with references within the page, to
+    other pages and to the NA sections; pluk-ops has \op{dup}, pluk-options a
+    section 'Joins' (opt-joins), pluk a console example. A stub reference to
+    op-ref_len, an operator the stub does not have, stopped the build as it should.
+
+  - Makefile: PAGES (pluk.1 and four .7), MANUAL out/pluk-manual; explicit rules for
+    the all-in-one in three devices (they take precedence over the patterns), then
+    patterns for .1, .7 and .html, which depend on the all-in-one of their device;
+    all depend on every part, the macros, the stamp and out/ops.zmm (OPS now defined
+    at the top: prerequisites are expanded when a rule is read). make check: azmlint
+    on the parts, groff -ww on the five man pages and tidy on the six HTML pages
+    (new; smoke covered only the test pages), htmllinks, doccheck on
+    pluk-manual.md (5 examples: SAM-NA's 4 and the stub's). make update stops with a
+    message until item 6 (azmupdate.py pairs one .azm with one Markdown).
+
+  - Checks: make, make check (groff clean, tidy clean, links, 5 examples), make
+    smoke (unchanged: 11 man pages, 13 HTML pages, xref, operator entries).

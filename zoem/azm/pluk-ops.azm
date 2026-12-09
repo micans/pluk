@@ -1,0 +1,33 @@
+\: The man page pluk-ops(7): the operator reference (docstep3 decisions 2 and 6): NAME,
+\: the text in parts/pluk-ops.azm (also input by pluk-manual.azm), SEE ALSO.
+\: References to the other pages come from pluk-manual's table ({xrefs}), made first
+\: (the Makefile). The operator signatures come from out/ops.zmm (pluk.zmm's \op).
+
+\import{pud2/man.zmm}
+\import{pluk.zmm}
+
+\begin{pud::man}{
+   {name}{pluk-ops}
+   {html_title}{pluk-ops(7) \- pluk}
+   {author}{Stijn van Dongen}
+   {section}{7}
+   {year}{}
+   {month}{}
+   {day}{}
+   {tag}{\pluk_version}
+   {source}{pluk \pluk_version}
+   {css_link}{pluk.css}
+   {tocnum}{0}
+   {rulers}{1}
+   {xrefs}{pluk-manual}
+}
+
+\plukpage{pluk-ops}{the pluk operator reference}
+
+\input{parts/pluk-ops.azm}
+
+\sec{pluk-ops-seealso}{SEE ALSO}
+
+\par{\xr{pluk}, \xr{pluk-sam}, \xr{pluk-pick}, \xr{pluk-options}.}
+
+\end{pud::man}

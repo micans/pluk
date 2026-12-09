@@ -1,10 +1,12 @@
-# The pluk documentation in zoem/aephea format (plan/docstep1.txt).
+# The pluk documentation in zoem/aephea format (plan/docstep1.txt, docstep3.txt).
 #
-#   make         all outputs in out/: man page, HTML, Markdown
-#   make check   lint the sources for Markdown (tools/azmlint.py), then run the console
-#                examples of out/*.md (tools/doccheck.py)
-#   make update  write the actual output of failing examples back into azm/*.azm
-#                (tools/azmupdate.py), then remake the outputs
+#   make         all outputs in out/: the all-in-one manual (Markdown, HTML, roff),
+#                then the five man pages and their HTML pages
+#   make check   lint the sources for Markdown (tools/azmlint.py), check the links of
+#                the HTML pages, run the console examples of the manual's Markdown
+#                (tools/doccheck.py)
+#   make update  (to be extended to the parts, docstep3 item 6) write the actual
+#                output of failing examples back into the .azm (tools/azmupdate.py)
 #   make smoke   test/*.azm as man pages through groff (no warnings allowed) and as
 #                HTML through tidy (no errors or warnings allowed)
 #   make oldnew  documents of another distribution built with the old macros (pud,
@@ -25,15 +27,27 @@ OUT      = out
 export ZOEMSEARCHPATH := $(CURDIR)/mac:$(CURDIR)/azm:$(CURDIR)/$(OUT)
 export ZOEM
 
-# The documents, by base name of azm/<name>.azm.
-DOCS     = SAM-NA
+# The manual (docstep3 decisions 2 and 6): five man pages, each a wrapper
+# azm/<page>.azm around its text azm/parts/<page>.azm, and the all-in-one
+# azm/pluk-manual.azm, which inputs every part. The all-in-one is made first, in all
+# three devices: the wrappers load its reference table for their device
+# (pluk-manual.<device>.zmr), for references to the other pages. Its Markdown is the
+# manual of the repository (doc/PLUK-MANUAL.md, docstep4), its HTML the all-in-one
+# web page; its roff output only feeds the table.
+PAGES    = pluk.1 pluk-sam.7 pluk-pick.7 pluk-options.7 pluk-ops.7
+MANUAL   = $(OUT)/pluk-manual
+PARTS    = $(wildcard azm/parts/*.azm)
 
-MAN      = $(DOCS:%=$(OUT)/%.7)
-HTML     = $(DOCS:%=$(OUT)/%.html)
-MD       = $(DOCS:%=$(OUT)/%.md)
+MAN      = $(PAGES:%=$(OUT)/%)
+HTML     = $(addprefix $(OUT)/,$(addsuffix .html,$(basename $(PAGES)))) $(MANUAL).html
+MD       = $(MANUAL).md
 MACROS   = $(wildcard mac/*/*.zmm) azm/pluk.zmm
 STAMP    = $(OUT)/stamp.version
 CSS      = $(OUT)/pluk.css
+
+# The operator table of pluk (docstep3 item 3): the signatures of \op (pluk.zmm),
+# generated from the pluk binary at build time (the user), remade when pluk is.
+OPS      = $(OUT)/ops.zmm
 
 .PHONY: all check smoke xref update oldnew clean data FORCE
 
@@ -41,7 +55,7 @@ CSS      = $(OUT)/pluk.css
 # file; make must not take that for up to date.
 .DELETE_ON_ERROR:
 
-all: data $(STAMP) $(CSS) $(MAN) $(HTML) $(MD)
+all: data $(STAMP) $(CSS) $(MANUAL).7 $(MD) $(MAN) $(HTML)
 
 # The version, from pluk's Cargo.toml (decision 9). Rewritten only when it changes, so
 # that the outputs are not rebuilt for nothing.
@@ -69,14 +83,27 @@ $(CSS): $(STYLE) | $(OUT)
 # reruns it until they are stable.
 RUNZOEM  = sh $(CURDIR)/tools/runzoem.sh
 
-$(OUT)/%.7: azm/%.azm $(STAMP) $(MACROS)
+DEPS     = $(PARTS) $(STAMP) $(MACROS) $(OPS)
+
+# The all-in-one first (explicit rules: they take precedence over the patterns).
+$(MANUAL).7: azm/pluk-manual.azm $(DEPS)
 	cd $(OUT) && $(RUNZOEM) roff $(CURDIR)/$< $(notdir $@)
 
-$(OUT)/%.html: azm/%.azm $(STAMP) $(MACROS)
+$(MANUAL).html: azm/pluk-manual.azm $(DEPS)
 	cd $(OUT) && $(RUNZOEM) html $(CURDIR)/$< $(notdir $@)
 
-$(OUT)/%.md: azm/%.azm $(STAMP) $(MACROS)
+$(MANUAL).md: azm/pluk-manual.azm $(DEPS)
 	cd $(OUT) && $(RUNZOEM) md $(CURDIR)/$< $(notdir $@)
+
+# The man pages, after the all-in-one of their device.
+$(OUT)/%.1: azm/%.azm $(DEPS) $(MANUAL).7
+	cd $(OUT) && $(RUNZOEM) roff $(CURDIR)/$< $(notdir $@)
+
+$(OUT)/%.7: azm/%.azm $(DEPS) $(MANUAL).7
+	cd $(OUT) && $(RUNZOEM) roff $(CURDIR)/$< $(notdir $@)
+
+$(OUT)/%.html: azm/%.azm $(DEPS) $(MANUAL).html
+	cd $(OUT) && $(RUNZOEM) html $(CURDIR)/$< $(notdir $@)
 
 # Smoke test of the macros: test/*.azm as man pages, through groff with all warnings
 # and the terminal device (-Tutf8; the default device ps has a font C, so that
@@ -120,10 +147,7 @@ smoke: $(SMOKE) $(SMOKEHTML) $(OUT)/test/pluk.css $(DOC2MAN) $(DOC2HTML) xref $(
 	  echo "smoke: operator entries as opscheck reads them"
 	@$(PYTHON) tools/doccheck.py $(PLUK) $(OPTESTMD)
 
-# The operator table of pluk (docstep3 item 3): the signatures of \op (pluk.zmm),
-# generated from the pluk binary at build time (the user), remade when pluk is.
-OPS      = $(OUT)/ops.zmm
-
+# The operator table (OPS, defined above).
 $(OPS): $(PLUK) tools/mkops.py | $(OUT)
 	$(PLUK) --list-ops-tsv < /dev/null | $(PYTHON) -I tools/mkops.py > $@
 
@@ -190,16 +214,22 @@ $(OUT)/test/pluk.css: $(STYLE) | $(OUT)
 # htmllinks.py: the relative links of all pages, those of split documents included,
 # resolve to files and ids (items 8 and 9, decision 8).
 check: all
-	$(PYTHON) tools/azmlint.py $(DOCS:%=azm/%.azm)
-	$(PYTHON) tools/htmllinks.py $(OUT)/*.html
+	$(PYTHON) tools/azmlint.py $(PARTS)
+	@for f in $(MAN); do \
+	  w=$$(groff -t -ww -z -Tutf8 -man $$f 2>&1); \
+	  if [ -n "$$w" ]; then echo "$$f: $$w"; exit 1; fi; \
+	done; echo "check: groff clean ($(words $(MAN)) man pages)"
+	@for f in $(HTML); do tidy -q -e $$f || exit 1; done; \
+	  echo "check: tidy clean ($(words $(HTML)) pages)"
+	$(PYTHON) tools/htmllinks.py $(HTML)
 	$(PYTHON) tools/doccheck.py $(PLUK) $(MD)
 
-# The update step (item 7): the expected output of failing examples rewritten in the
-# .azm sources from pluk's actual output, then the outputs remade.
-update: all
-	@st=0; for d in $(DOCS); do \
-	  $(PYTHON) tools/azmupdate.py $(PLUK) azm/$$d.azm $(OUT)/$$d.md || st=1; \
-	done; $(MAKE) --no-print-directory all; exit $$st
+# The update step (docstep1 item 7): the expected output of failing examples
+# rewritten in the .azm sources from pluk's actual output. azmupdate.py pairs the
+# examples of one Markdown with those of one .azm; the manual's Markdown comes from
+# five parts, so it is extended in docstep3 item 6. Until then, by hand.
+update:
+	@echo "make update: not yet for the parts (docstep3 item 6); edit azm/parts/*.azm" >&2; exit 1
 
 # Old against new macros, out of tree, into out/oldnew/<label>/{old,new}, with a
 # summary in out/oldnew/<label>/report (item 2 of docstep2; tools/oldnew.sh). SRC:
