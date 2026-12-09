@@ -89,16 +89,6 @@ Bert    9.0
 ...
 ```
 
-**Leave column names out**, by name or by pattern (`+` starts a regular expression that must
-match the whole name).
-
-```console
-$ pluk -x tree '+r.*' < doc/harvest.txt
-picker  fruit   kg    bruised
-Annie   apple   14.5  2
-...
-```
-
 **Specify rows to keep.** Filters start with `@`. Below selects apple rows with a weight minimum.
 
 ```console
@@ -159,6 +149,16 @@ Ch3n    APPLE  A07   22.1  5        0.88
 ...
 ```
 
+**Leave column names out**, by name or by pattern (`+` starts a regular expression that must
+match the whole name).
+
+```console
+$ pluk -x tree '+r.*' < doc/harvest.txt
+picker  fruit   kg    bruised
+Annie   apple   14.5  2
+...
+```
+
 **Sort the harvest into crates**: one file per fruit, each with the header (`-q` silences the tally pluk writes to stderr).
 
 ```console
@@ -171,7 +171,7 @@ pear.txt
 plum.txt
 ```
 
-**Validate the data.** An assertion, if failed, stops the run. Here Eamon's cherries
+**Validate the data.** An assertion, if failed, stops the run. Eamon's cherries
 fail the ripeness threshold.
 
 ```console
