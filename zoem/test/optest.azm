@@ -1,0 +1,87 @@
+\: Test page for operator entries (plan/docstep3.txt item 3): \op with signatures from
+\: out/ops.zmm (generated from pluk), operators whose names or signatures have
+\: characters special to zoem, roff, HTML or Markdown (backslash, #, *, [ ], |, ~, /,
+\: =), compute and filter operators (ids op- and filt-), a reference to an operator,
+\: and \notest before a console block. The Markdown is checked with opscheck.py
+\: (signatures and markers) and doccheck.py (make smoke).
+
+\import{pud2/man.zmm}
+\import{pluk.zmm}
+
+\begin{pud::man}{
+   {name}{pluk-optest}
+   {html_title}{Operator entry test}
+   {author}{Stijn van Dongen}
+   {section}{7}
+   {year}{}
+   {month}{}
+   {day}{}
+   {tag}{test}
+   {css_link}{pluk.css}
+}
+
+\${html}{\"pud::man::maketoc"}
+
+\sec{name}{NAME}
+\NAME{pluk-optest}{operator entry test}
+
+\sec{stack}{stack}
+
+\op{dup}
+
+\par{Pushes a second copy of the top value. See also \secref{op-fmtall} and the
+   filter \secref{filt-sgts}.}
+
+\console{
+$ pluk picker d::fruit,dup,cat < harvest.txt
+picker  d
+Annie   appleapple
+Bert    pearpear
+Chen    appleapple
+Dora    plumplum
+Eamon   cherrycherry
+Fenna   appleapple
+Gus     pearpear
+Hilde   plumplum
+}
+
+\sec{string}{string}
+
+\op{fmtall}
+
+\par{A description with a backslash in its signature.}
+
+\op{substr}
+
+\par{Brackets in the result.}
+
+\sec{arithmetic}{arithmetic}
+
+\op{mul}
+
+\par{An asterisk.}
+
+\op{bitand}
+
+\par{Bars.}
+
+\sec{filter}{filter}
+
+\op{/gt/}
+
+\par{A filter operator.}
+
+\op{~isin~}
+
+\par{Tildes.}
+
+\op{=}
+
+\par{Not run:}
+
+\notest
+\console{
+$ pluk --no-such-option
+}
+
+\end{pud::man}

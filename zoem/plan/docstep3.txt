@@ -144,6 +144,12 @@ Items (to be confirmed with the user before the start)
 3. pud2: the operator entry (a macro giving in Markdown exactly the form opscheck.py
    reads: heading, <!-- op NAME --> marker, signature line) and HTML comments passed
    through to Markdown (<!-- notest -->).
+   Settled with the user (2026-12-09): the signature line is generated at build time
+   from pluk --list-ops-tsv (out/ops.zmm, tools/mkops.py), not kept in the source:
+   the source has \op{NAME} and the description. \op and \notest are pluk's, in
+   azm/pluk.zmm; pud2 gets the generic \mdcomment{text}. Ids op-NAME for compute
+   operators, filt-NAME for filter operators, / ~ = in the name as s t e (the user:
+   filters are their own namespace). DONE (notes): test/optest.azm in make smoke.
 
 4. The structure of decision 6 (parts, wrappers, manual.azm), the Makefile for it (the
    order: manual.azm first, then the man page wrappers), on a small set of parts first.
@@ -154,6 +160,10 @@ Items (to be confirmed with the user before the start)
 6. The checks on the generated Markdown (make check in zoem/): doccheck, opscheck,
    optcheck; the update modes writing into the .azm (azmupdate.py extended to the
    operator signature lines of opscheck --update).
+   After item 3: the signatures are generated, so opscheck --update has nothing to
+   write into the .azm; opscheck checks that every operator has an entry (a new
+   operator: \op{NAME} and a description added by hand; --skeleton could print
+   that form).
 
 7. The man pages through groff (and mandoc, by the user); the HTML pages with the
    stylesheet and data files beside them; review by the user of all outputs; what

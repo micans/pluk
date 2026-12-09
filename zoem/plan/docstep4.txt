@@ -49,7 +49,9 @@ To discuss, not decided (the user, 2026-12-09): doccheck.py reading the .azm sou
     references are covered by zoem's own errors once references are by name (docstep3
     decision 3).
   - opscheck.py would follow: reading the operator entry macro of the .azm and writing
-    the signature lines back there.
+    the signature lines back there. (Since docstep3 item 3 the signatures are
+    generated from pluk at build time; opscheck would only check that every
+    operator has an \op{NAME} in the .azm. Building the docs needs the pluk binary.)
 
   Docstep3's design is the same either way (parts, \console, the operator entry
   macro), so the question can wait for this step.

@@ -238,6 +238,16 @@
    }
 
 \items{
+   {\defmac{mdcomment#1}}
+}
+\car{
+   An \html comment, \v{<!-- text -->}, on a line of its own in the Markdown
+   output, and nothing in the other outputs: a marker for a tool that reads the
+   Markdown, such as \v{<!-- notest -->} before an example that is not to be
+   run. The text is written as it is, nothing escaped.
+   }
+
+\items{
    {\defmac{xr#1}}
    {\defmac{manpage#3}}
 }

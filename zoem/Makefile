@@ -84,6 +84,12 @@ $(OUT)/%.md: azm/%.azm $(STAMP) $(MACROS)
 SMOKE    = $(patsubst test/%.azm,$(OUT)/test/%.7,$(wildcard test/*.azm))
 SMOKEHTML = $(SMOKE:.7=.html)
 
+# The operator entry test page (docstep3 item 3): also its Markdown, for opscheck.py
+# (only the signatures and markers: the page has a few operators, not all) and
+# doccheck.py (an example, and one after \notest that is not run). Defined before
+# the smoke rule: make expands prerequisites when it reads the rule.
+OPTESTMD = $(OUT)/test/optest.md
+
 # The documentation of aephea2/pud2 (docstep2 item 5): mac/doc/<page>.azm, built out
 # of tree in out/doc/, with mac/doc on the search path (aephea2.shared) and its stamp
 # files copied there (aephea2.shared inserts them from the working directory).
@@ -96,7 +102,7 @@ DOCPATH  = $(ZOEMSEARCHPATH):$(CURDIR)/mac/doc
 # split document (item 9); the data files are copied there for the links to them.
 # The pages of out/doc/ get groff and tidy, not the link check: they link to sibling
 # pages of the old documentation, which are not built here.
-smoke: $(SMOKE) $(SMOKEHTML) $(OUT)/test/pluk.css $(DOC2MAN) $(DOC2HTML) xref
+smoke: $(SMOKE) $(SMOKEHTML) $(OUT)/test/pluk.css $(DOC2MAN) $(DOC2HTML) xref $(OPTESTMD)
 	@for f in $(SMOKE) $(DOC2MAN) $(XREFMAN); do \
 	  w=$$(groff -t -ww -z -Tutf8 -man $$f 2>&1); \
 	  if [ -n "$$w" ]; then echo "$$w"; exit 1; fi; \
@@ -108,6 +114,24 @@ smoke: $(SMOKE) $(SMOKEHTML) $(OUT)/test/pluk.css $(DOC2MAN) $(DOC2HTML) xref
 	@$(PYTHON) tools/htmllinks.py $(OUT)/test/*.html && echo "smoke: links resolve"
 	@cp $(STYLE) $(XREF)/pluk.css
 	@$(PYTHON) tools/htmllinks.py $(XREFHTML) && echo "smoke: xref links resolve"
+	@o=$$($(PYTHON) tools/opscheck.py $(PLUK) $(OPTESTMD)); \
+	  echo "$$o" | grep -q '^--- operator reference' || { echo "$$o"; exit 1; }; \
+	  if echo "$$o" | grep -e 'signature of' -e 'is not a pluk operator'; then exit 1; fi; \
+	  echo "smoke: operator entries as opscheck reads them"
+	@$(PYTHON) tools/doccheck.py $(PLUK) $(OPTESTMD)
+
+# The operator table of pluk (docstep3 item 3): the signatures of \op (pluk.zmm),
+# generated from the pluk binary at build time (the user), remade when pluk is.
+OPS      = $(OUT)/ops.zmm
+
+$(OPS): $(PLUK) tools/mkops.py | $(OUT)
+	$(PLUK) --list-ops-tsv < /dev/null | $(PYTHON) -I tools/mkops.py > $@
+
+$(OUT)/test/optest.7 $(OUT)/test/optest.html: $(OPS)
+
+$(OPTESTMD): test/optest.azm $(STAMP) $(MACROS) $(OPS) | $(OUT)
+	@mkdir -p $(OUT)/test
+	cd $(OUT)/test && $(RUNZOEM) md $(CURDIR)/$< $(notdir $@)
 
 # Cross-references between man pages (docstep3 item 2), on a small set: test/xref/
 # has two parts, a wrapper per man page (xref-a, xref-b) and the all-in-one

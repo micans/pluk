@@ -8,6 +8,9 @@
 \:  \file{name}               a data file beside the document (decision 4)
 \:  \plan{name}               a file in the repository's plan/ directory (decision 4)
 \:  \pluk_version             the version, from the stamp file (decision 9)
+\:  \op{NAME}                 an operator entry: heading and generated signature
+\:                            (docstep3 item 3)
+\:  \notest                   Markdown: the next console block is not run
 
 \: __o__o__o__O  version
 
@@ -88,6 +91,37 @@
    \@{\P```console\w\+{3}}\inspect{{mods}{posix,match-once,dotall}}{
 $}{}{\1}\@{\+{1}\W\N```\P}
 }
+}
+
+\: Markdown: <!-- notest --> before a console block that doccheck.py must not run.
+
+\'def{notest}{\mdcomment{notest}}
+
+\: __o__o__o__O  operator entries (docstep3 item 3)
+
+\: \op{NAME}: the heading of an operator (a \sec2, its id from ops.zmm: op-NAME or
+\: filt-NAME) and its signature line, OPERANDS → RESULT — DESCRIPTION, from pluk
+\: itself: out/ops.zmm, written by the Makefile with tools/mkops.py from pluk
+\: --list-ops-tsv (the user: generated at build time, not kept in the source). The
+\: description in the source follows. ops.zmm is imported at the first \op, so that
+\: documents without operators do not need it.
+\:
+\: Markdown: exactly the form tools/opscheck.py reads: the marker <!-- op NAME --> on
+\: the line after the heading, the signature on the next, at the code level (nothing
+\: escaped, as in the present manual). The lines that write it are single lines: the
+\: newlines of a macro body go into the output.
+
+\'def{op#1}{
+   \'if{\'defined{key}{_pluk_ops}}{}{\'set{_pluk_ops}{1}\'import{ops.zmm}}
+   \'if{\'defined{data}{{pluk::op::\1}{id}}}{}{
+      \'write{stderr}{txt}{\\op{\1}: not an operator of pluk (out/ops.zmm)\|}\'exit
+   }
+   \sec2{\%{pluk::op::\1}{id}}{\v{\1}}
+   \'switch{\__device__}{
+      {md}{\@{\N\+{3}}<!-- op \1 -->\@{\N}`\%{pluk::op::\1}{in}` → `\%{pluk::op::\1}{out}` — \%{pluk::op::\1}{doc}\@{\+{1}\P}}
+      {html}{\<p class="opsig">{\v{\%{pluk::op::\1}{in}} \@{&rarr;} \v{\%{pluk::op::\1}{out}} \@{&mdash;} \%{pluk::op::\1}{doc}}}
+      {roff}{\@{\N}\v{\%{pluk::op::\1}{in}} \@{\\(->} \v{\%{pluk::op::\1}{out}} \@{\\(em} \%{pluk::op::\1}{doc}\@{\N}}
+   }
 }
 
 \: __o__o__o__O  links

@@ -276,6 +276,12 @@
 
 \'def{"pud::man::href"#1}{\'if{\'cmp{eq}{\ref{\1}{page}}{\__fnout__}}{}{\'if{\'cmp{eq}{\ref{\1}{man}}{\_pud_man_page}}{\ref{\1}{page}}{\ref{\1}{man}.html}}#\1}
 
+\: \mdcomment{text}: an HTML comment, <!-- text -->, on a line of its own, in Markdown
+\: only (pluk docstep3 item 3): markers for tools that read the Markdown, such as
+\: pluk's <!-- notest -->. The text at the code level: nothing escaped.
+
+\'def{mdcomment#1}{\'${md}{\@{\C\P\+{3}}<!-- \1 -->\@{\+{1}\P}}}
+
 \: __o__o__o__O  pages (pluk docstep1 item 9; pud2 since docstep2 item 4)
 
 \: \page{name}{title}: in HTML, the rest of the document goes to the page name.html,

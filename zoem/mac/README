@@ -120,3 +120,5 @@ plan/docstep1-notes.txt):
     quietly then); \secref quotes the caption in roff (was bold) and adds 'in
     name(section)' for another page; \xr{name} gives name(section), linked in HTML
     and Markdown; \sref on one line (no 'section 3 ,' in roff).
+  - pud2/man.zmm: \mdcomment{text}, an HTML comment on a line of its own in Markdown
+    only (markers for tools that read the Markdown; docstep3 item 3).

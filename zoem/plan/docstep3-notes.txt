@@ -139,3 +139,53 @@ Item 2 (references by name across man pages; started 2026-12-09)
     paragraphs. Word by word, with hyphenated words joined and the quotes removed,
     all pages have the same text (one line break inside --abc-neg-log10 aside).
     The new look is pud2's default (docstep2 decision 2).
+
+Item 3 (operator entries, comments to Markdown; started 2026-12-09)
+
+  - Choices of the user, asked before the start: the signature line generated at
+    build time from pluk --list-ops-tsv (my recommendation was to keep it in the
+    source, as the manual has it, with opscheck --update writing into the .azm; the
+    user chose generation: never stale, no update mode, at the cost of a pluk binary
+    for every build of the operator pages); the operator macro in azm/pluk.zmm, the
+    generic comment macro in pud2 (the opscheck form is pluk's own); ids by
+    namespace: the user proposed test- or filt- for the filter operators, since
+    tests are their own namespace. filt- chosen: pluk's own word (category
+    filter, 'filter operator' in the manual), and test is also a compute operator
+    (op-test), which a family test-... would seem to belong with.
+
+  - tools/mkops.py: pluk --list-ops-tsv to out/ops.zmm, one \'set of the data key
+    pluk::op::NAME per operator ({id}{cat}{in}{out}{doc}); backslash and braces
+    escaped for zoem (fmtall's description has \#). Ids op-NAME / filt-NAME with
+    / ~ = as s t e; no collisions among the 219 (mkops.py checks). An empty input
+    is an error: in the Makefile's pipe pluk's failure would not show otherwise.
+    A list of all names in pluk's order was dropped: completeness is opscheck's
+    check (and a key with :: is not a valid zoem key for \set).
+
+  - \op{NAME} (pluk.zmm): imports ops.zmm at its first use, so that documents
+    without operators do not need it (SAM-NA builds without a pluk binary, as
+    before); an unknown name stops zoem. The heading is a \sec2 (in pluk-ops(7)
+    the categories are \sec), caption \v{NAME}. Markdown: the marker on the line
+    after the heading, the signature on the next, written at special level 3 (code:
+    nothing escaped), as the manual has it: `x` → `x x` — Duplicate top entry x.
+    Not device scope (\@{..\&{..}}): that is evaluated when the output is written,
+    too late (docstep2 item 6). HTML: <p class="opsig">, operands and result in
+    <code>, &rarr; and &mdash;. roff: \(-> and \(em, operands and result in the
+    code font, on its own line under the .SS heading.
+    Whether \op#1 is found as data: \'defined{data}{{pluk::op::NAME}{id}}; the bare
+    key pluk::op::NAME is a node without a value of its own.
+
+  - \mdcomment{text} (pud2): <!-- text --> on a line of its own in Markdown, at the
+    code level; nothing in roff and HTML. \notest (pluk.zmm) is \mdcomment{notest}.
+    doccheck allows blank lines between the marker and the fence.
+
+  - Test test/optest.azm: dup, fmtall, substr, mul, bitand, /gt/, ~isin~, = (a
+    backslash, #, *, [ ], |, ~, /, =), \secref to an operator and to a filter,
+    a console example and a \notest one. The eight marker and signature lines are
+    byte-identical to those of the present PLUK-MANUAL.md. make smoke builds its
+    Markdown and runs opscheck (failing on a signature or marker error, not on the
+    211 operators the page leaves out) and doccheck (1 example run, the \notest one
+    skipped). The Makefile's OPTESTMD is defined before the smoke rule: make expands
+    prerequisites when it reads a rule (at first it was empty and the .md not made).
+
+  - Consequences recorded: item 6 (no update mode for signatures) and docstep4
+    (building the docs needs pluk; opscheck checks completeness only).
