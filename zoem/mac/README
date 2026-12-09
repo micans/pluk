@@ -107,3 +107,9 @@ plan/docstep1-notes.txt):
     (heading ids, list and table keys) are no longer put there with \&{..}, but
     through tag syntax or plain scope; inside a larger block (zum) every heading
     had the id of the last section (docstep2 item 6).
+  - pud2/man.zmm, section levels (docstep3 item 1): \sec2 and \sec3 below \sec (man
+    .SS and a bold line of its own; HTML h3, h4; Markdown ###, ####); dotted numbers
+    (2.1, 2.1.3), the level in the .zmr; a skipped level is an error; \sec{*}..
+    leaves the subsections out of the contents too; the contents nest (HTML: a <ul>
+    in the parent's <li>; roff: an itemize in the parent's item); key $toclevels
+    (default 3). aephea2/base.css: h4, nested contents.

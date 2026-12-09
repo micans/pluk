@@ -108,10 +108,11 @@ Decisions (the user, 2026-12-09)
 
 Items (to be confirmed with the user before the start)
 
-1. pud2: subsection levels. Two levels below \sec: roff .SS for the second, a bold
-   run-in heading for the third (man has no third level); HTML h3, h4; Markdown ###,
-   ####; each with an explicit id, nested in the table of contents, its level in the
-   .zmr. Tested on a test page; documented in pud2-man.azm.
+1. pud2: subsection levels. Two levels below \sec, \sec2 and \sec3 (the user): roff .SS
+   for the second, a bold line of its own for the third (man has no third level; the
+   user, instead of a run-in heading); HTML h3, h4; Markdown ###, ####; each with an
+   explicit id, nested in the table of contents (key toclevels, default 3), its level
+   in the .zmr. Tested on a test page; documented in pud2-man.azm. DONE (notes).
 
 2. pud2: references by name across documents (decision 3). \sec records the page's name
    (and section, 1 or 7) in the .zmr beside the output file; a key to load the

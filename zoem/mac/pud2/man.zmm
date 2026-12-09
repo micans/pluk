@@ -2,7 +2,7 @@
 \: The macros provided by this package.                                   |
 \:________________________________________________________________________|
 \:------------------------------------------------------------------------+
-\: \sec, \secref                                                          |
+\: \sec, \sec2, \sec3, \secref, \sref                                      |
 \:------------------------------------------------------------------------+
 \: \defopt#3 \defopt#2, \optref#2, \synoptopt#3, \synoptopt#2,            |
 \: \synreqopt#3, \synreqopt#2                                             |
@@ -46,6 +46,7 @@
    {$section}      {1}
    {$css_link}     {}          \: a stylesheet to link; empty: embed base.css + $css_append
    {$tocnum}       {1}         \: html table of contents: show section numbers
+   {$toclevels}    {3}         \: section levels listed in the table of contents (1-3)
    {$preprocess}   {t}         \: roff: written as '\" t on line 1 (t: tbl, for tables)
    {$rulers}       {0}         \: roff: 1: a line above and below verbatim blocks
    {$css_append}   {}          \: css added to the embedded base.css (pud2: empty; the
@@ -78,10 +79,12 @@
       {html_title}{\$html_title}{html_keywords}{\$html_keywords}{author}{\$author}
       {tag}{\$tag}{source}{\$source}{synstyle}{\$synstyle}{defstyle}{\$defstyle}
       {section}{\$section}{css_link}{\$css_link}{tocnum}{\$tocnum}
+      {toclevels}{\$toclevels}
       {preprocess}{\$preprocess}{rulers}{\$rulers}{css_append}{\$css_append}
    }
    \'setx{_pud_man_title}{\$html_title}
    \'setx{_pud_man_first}{\__fnout__}
+   \'set{_pud_man_tochide}{4}      \: \sec{*}..: see _pud_man_sec
 
    \'switch{\get{pud::man}{$synstyle}}{
 
@@ -376,32 +379,82 @@
 
                \'formatted{
 
+               \:
+               \: Sections at three levels (pluk docstep3 item 1): \sec, \sec2, \sec3.
+               \: #3: the first argument is toc yes/no ("*" for no), the second the
+               \: anchor (empty: _section_<num>), the third the caption. #2: anchor
+               \: and caption.
+               \:
 \'def{sec#2}{\sec{}{\1}{\2}}
+\'def{sec#3}{\_pud_man_sec{1}{\1}{\2}{\3}}
+\'def{sec2#2}{\sec2{}{\1}{\2}}
+\'def{sec2#3}{\_pud_man_sec{2}{\1}{\2}{\3}}
+\'def{sec3#2}{\sec3{}{\1}{\2}}
+\'def{sec3#3}{\_pud_man_sec{3}{\1}{\2}{\3}}
+
+               \: The numbers are dotted (2, 2.1, 2.1.3); a section resets the counters
+               \: below it. They show in the table of contents ($tocnum) and in \sref.
+               \: A level may not be skipped (\sec3 needs a \sec2 before it, since the
+               \: last \sec): zoem stops with a message.
                \:
-               \: Section: first argument is toc yes/no ("*" for no)
-               \:          second argument is anchor, third is caption.
+               \: man has two heading levels: .SH and .SS. The third is a bold line of
+               \: its own, followed by no-space mode (.ns), so that the .PP of the next
+               \: paragraph adds no space between heading and text, as after .SS.
+               \: HTML: h2, h3, h4; Markdown: ##, ###, ####.
                \:
-\'def{sec#3}{
-   \ctrinc{pud::man::sec}
-   \'setx{_ref}{
-      \'if{\'cmp{eq}{\2}{}}{_section_\ctrput{pud::man::sec}}{\2}
+               \: Args: level toc-flag anchor caption.
+\'def{_pud_man_sec#4}{
+   \'switch{\1}{
+      {1}{
+         \ctrinc{pud::man::sec}
+         \ctrset{pud::man::sec2}{0}
+         \ctrset{pud::man::sec3}{0}
+         \'setx{_pud_man_num}{\ctrput{pud::man::sec}}
+      }
+      {2}{
+         \'if{\'let{\ctrput{pud::man::sec} == 0}}{
+            \: \`{s}: a space; \formatted removes the others.
+            \'write{stderr}{txt}{\\sec2{\3}{\4}:\`{s}no\`{s}\\sec\`{s}before\`{s}it\|}\'exit
+         }{}
+         \ctrinc{pud::man::sec2}
+         \ctrset{pud::man::sec3}{0}
+         \'setx{_pud_man_num}{\ctrput{pud::man::sec}.\ctrput{pud::man::sec2}}
+      }
+      {3}{
+         \'if{\'let{\ctrput{pud::man::sec2} == 0}}{
+            \'write{stderr}{txt}{\\sec3{\3}{\4}:\`{s}no\`{s}\\sec2\`{s}since\`{s}the\`{s}last\`{s}\\sec\|}\'exit
+         }{}
+         \ctrinc{pud::man::sec3}
+         \'setx{_pud_man_num}{\ctrput{pud::man::sec}.\ctrput{pud::man::sec2}.\ctrput{pud::man::sec3}}
+      }
    }
-   \'if{\'cmp{eq}{\1}{*}}{}{
-      \'write{\_pud_man_aux.zmt}{copy}{
-         \!"pud::man::tocentry"
-            {\_ref}
-            {Section}
-            {\ctrput{pud::man::sec}}
-            {\3}
-            \`{n}
+   \'setx{_ref}{
+      \'if{\'cmp{eq}{\3}{}}{_section_\'tr{{from}{.}{to}{_}}{\_pud_man_num}}{\3}
+   }
+   \: The entry is left out if flagged, or below a flagged section (_pud_man_tochide:
+   \: the level of the last flagged section, 4 if none in force), or deeper than
+   \: $toclevels.
+   \'if{\'let{\1 <= \_pud_man_tochide}}{\'set{_pud_man_tochide}{4}}{}
+   \'if{\'cmp{eq}{\2}{*}}{\'setx{_pud_man_tochide}{\1}}{}
+   \'if{\'let{\_pud_man_tochide < 4}}{}{
+      \'if{\'let{\1 > \get{pud::man}{$toclevels}}}{}{
+         \'write{\_pud_man_aux.zmt}{copy}{
+            \!"pud::man::tocentry"
+               {\_ref}
+               {Section}
+               {\_pud_man_num}
+               {\4}
+               {\1}
+               \`{n}
+         }
       }
    }
    \'write{\_pud_man_aux.zmr}{copy}{
       \!refload{\_ref}{
-         {level}{1}
+         {level}{\1}
          {type}{Section}
-         {num}{\ctrput{pud::man::sec}}
-         {cap}{\3}
+         {num}{\_pud_man_num}
+         {cap}{\4}
          {page}{\__fnout__}    \: the output file (page) it is in: pluk docstep1 item 9
       }
       \`{n}
@@ -412,15 +465,23 @@
          \: \@{<h2 id="\&{\_ref}">}: device scope is evaluated when the output is
          \: written, which inside a larger block is after later sections have
          \: changed \_ref (pluk docstep2 item 6).
-         \@{\C\P}\<h2 id="\_ref">{\3}
+         \@{\C\P}\'switch{\1}{
+            {1}{\<h2 id="\_ref">{\4}}
+            {2}{\<h3 id="\_ref">{\4}}
+            {\<h4 id="\_ref">{\4}}
+         }
       }
       {roff}{
-         \@{\N.SH\S}\3
+         \'switch{\1}{
+            {1}{\@{\N.SH\S}\4}
+            {2}{\@{\N.SS\S}\4}
+            {\@{\N.PP\N}\bf{\4}\@{\N.br\N.ns\N}}
+         }
       }
       {md}{
          \: explicit anchor at the end of the heading line (pluk docstep1 decision 5);
          \: the line starts with '## caption', as pluk's doccheck.py needs.
-         \@{\C\P## }\3\@{ }\<a id="\_ref">{}
+         \@{\C\P}\'switch{\1}{{1}{\@{## }}{2}{\@{### }}{\@{#### }}}\4\@{ }\<a id="\_ref">{}
       }
    }
 }
@@ -443,7 +504,15 @@
 \: html: <nav class="toc"> with a plain list of links (pluk docstep1 item 8). The
 \: section number is shown unless $tocnum is 0 (pluk's captions carry their number).
 
+\: The entries nest by level (pluk docstep3 item 1): in html a <ul> inside the <li>
+\: of the parent entry, in roff an itemize inside the parent's item, wider for the
+\: longer numbers. _pud_man_toc_c is the level of the open entry (0: none yet).
+\: Levels are not skipped (\sec3 needs a \sec2; a flagged section takes its
+\: subsections out of the contents with it), but an entry is nested at most one
+\: level deeper than the one before it all the same.
+
 \'def{_pud_man_tocbegin}{
+   \'set{_pud_man_toc_c}{0}
    \'${html}{
       \@{\N<nav class="toc">\N<p class="toctitle">Contents</p>\N<ul>}
    }
@@ -452,26 +521,55 @@
    }
 }
 \'def{_pud_man_tocend}{
+   \'if{\'let{\_pud_man_toc_c > 0}}{\'${html}{\@{</li>}}}{}
+   \'while{\'let{\_pud_man_toc_c > 1}}{
+      \'${html}{\@{\N</ul></li>}}
+      \'${roff}{\@{\N}\'end{itemize}}
+      \'setx{_pud_man_toc_c}{\'let{\_pud_man_toc_c - 1}}
+   }
    \'${html}{\@{\N</ul>\N</nav>\N}}
    \'${roff}{\@{\N}\'end{itemize}}
 }
 
-\: args: anchor type number caption
+\: args: anchor type number caption level
 
 \: html: the link goes through pud::man::href (the section may be on another page);
 \: the entries of the current page have class 'here'.
 
-\'def{"pud::man::tocentry"#4}{
+\'def{"pud::man::tocentry"#5}{
+   \'setx{_pud_man_toc_l}{\5}
+   \'if{\'let{\_pud_man_toc_c == 0}}{
+      \'set{_pud_man_toc_c}{1}
+   }{
+      \'if{\'let{\_pud_man_toc_l > \_pud_man_toc_c}}{
+         \'${html}{\@{\N<ul>}}
+         \'${roff}{\@{\N}\'begin{itemize}{{$flow}{compact}{$interitem}{0}{margintop}{0}
+            {textindent}{\'let{2 * \_pud_man_toc_c + 4}}
+            {itemmargin}{\'let{2 * \_pud_man_toc_c + 3}}{align}{right}}}
+         \'setx{_pud_man_toc_c}{\'let{\_pud_man_toc_c + 1}}
+      }{
+         \'${html}{\@{</li>}}
+         \'while{\'let{\_pud_man_toc_c > \_pud_man_toc_l}}{
+            \'${html}{\@{\N</ul></li>}}
+            \'${roff}{\@{\N}\'end{itemize}}
+            \'setx{_pud_man_toc_c}{\'let{\_pud_man_toc_c - 1}}
+         }
+      }
+   }
    \'${html}{
       \'if{\'cmp{eq}{\ref{\1}{page}}{\__fnout__}}{\@{\N<li class="here">}}{\@{\N<li>}}
       \'if{\get{pud::man}{$tocnum}}{\@{<span class="tocnum">}\3.\@{</span> }}{}
-      \<a class="intern" href="\"pud::man::href"{\1}">{\4}\@{</li>}
+      \<a class="intern" href="\"pud::man::href"{\1}">{\4}
    }
    \'${roff}{
       \item{\3.}
       \@{\N}\4
    }
 }
+
+\: The entries of a .zmt written before levels existed (a first rerun after
+\: upgrading): level 1.
+\'def{"pud::man::tocentry"#4}{\"pud::man::tocentry"{\1}{\2}{\3}{\4}{1}}
 
 \'def{"pud::man::maketoc"}{
    \_pud_man_tocbegin

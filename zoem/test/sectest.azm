@@ -1,0 +1,87 @@
+\: Test page for the section levels of pud2 (plan/docstep3.txt item 1): \sec, \sec2,
+\: \sec3, with and without an id, one left out of the contents (*), references to
+\: each level (\sref, \secref), the nested table of contents in HTML and roff, and a
+\: second HTML page that starts inside a section. Made as out/test/sectest.7,
+\: out/test/sectest.html and out/test/sectest-2.html; out/sectest.md by hand
+\: (zoem -d md, see the Makefile's md rule).
+
+\import{pud2/man.zmm}
+
+\begin{pud::man}{
+   {name}{pluk-sectest}
+   {html_title}{Section levels test}
+   {author}{Stijn van Dongen}
+   {section}{7}
+   {year}{}
+   {month}{}
+   {day}{}
+   {tag}{test}
+   {css_link}{pluk.css}
+}
+
+\${html}{\"pud::man::maketoc"}
+
+\sec{name}{NAME}
+\NAME{pluk-sectest}{section levels test}
+
+\sec{contents}{CONTENTS}
+
+\par{The table of contents in the man page, made by the same macro as in HTML.}
+
+\${roff}{\"pud::man::maketoc"}
+
+\sec{one}{First section}
+
+\par{References to every level: \sref{one}, \sref{one-a}, \sref{one-a-x}; by
+   caption: \secref{one-a}, \secref{one-a-x}; to a section on the second HTML page:
+   \secref{two-b}.}
+
+\sec2{one-a}{A subsection}
+
+\par{Text of the subsection.}
+
+\sec3{one-a-x}{A third-level heading}
+
+\par{Text right after a third-level heading: in the man page no space between the
+   bold heading and this paragraph.}
+
+\begin{itemize}{{flow}{compact}{interitem}{0}}
+\item
+   a list
+\item
+   after a third-level heading
+\end{itemize}
+
+\sec3{}{Third level without an id}
+
+\par{Its id is generated from its number.}
+
+\sec2{one-b}{Another subsection}
+
+\par{Back at the second level.}
+
+\sec{*}{hidden}{Not in the contents}
+
+\par{A section left out of the contents, and with it its subsections.}
+
+\sec2{hidden-a}{Subsection of an unlisted section}
+
+\par{Not in the contents either; \sref{hidden-a} can be referred to.}
+
+\sec{two}{Second section}
+
+\par{Before the page break.}
+
+\page{sectest-2}{Second page}
+
+\sec2{two-a}{Subsection on the second page}
+
+\par{Its parent is on the first page. Back to \secref{one-a-x} and \sref{one}.}
+
+\sec2{two-b}{Another one}
+
+\sec3{two-b-x}{Deepest}
+
+\par{The end.}
+
+\end{pud::man}

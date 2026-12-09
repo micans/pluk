@@ -69,6 +69,7 @@ h2 {
    border-bottom: 1px solid var(--rule);
 }
 h3 { font-size: 1.1rem; margin: 1.8rem 0 0.6rem; }
+h4 { font-size: 1rem; margin: 1.4rem 0 0.4rem; }
 
 p { margin-top: 0.85em; }
 
@@ -178,6 +179,13 @@ nav.toc a:hover { color: var(--link); }
 /* The sections of the current page (a document split into pages, item 9). */
 nav.toc li.here { border-left: 2px solid var(--link); margin-left: calc(-1rem - 3px);
                   padding-left: calc(1rem + 1px); }
+/* Subsections (pud2 sec2, sec3) nest, indented 1rem a level. The mark of the
+ * current page reaches the left edge from any depth; inside a marked entry its
+ * marked subsections need none of their own. */
+nav.toc ul ul   { padding-left: 1rem; }
+nav.toc li li.here    { margin-left: calc(-2rem - 3px); padding-left: calc(2rem + 1px); }
+nav.toc li li li.here { margin-left: calc(-3rem - 3px); padding-left: calc(3rem + 1px); }
+nav.toc li.here li.here { border-left: none; margin-left: 0; padding-left: 0; }
 
 /* On the further pages of a split document: the document title, linking to its
  * first page. */

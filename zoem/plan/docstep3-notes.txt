@@ -1,0 +1,66 @@
+Docstep 3 notes: rationales and findings
+
+Item 1 (pud2: subsection levels; started 2026-12-09)
+
+  - Choices of the user (2026-12-09), asked before the start:
+      names \sec2, \sec3 (#2: id, caption; #3: toc flag, id, caption), after
+      simpledocument's \sec1..\sec6, instead of \subsec, \subsubsec;
+      the third level in man a bold line of its own, not a run-in heading as the
+      item said: a run-in needs the next \par to skip its .PP once. pod2man does the
+      same for =head3 (its own paragraph, italic); bold matches .SH and .SS;
+      a key toclevels, default 3 (all levels listed); a document lowers it.
+
+  - One macro for the three levels, _pud_man_sec{level}{flag}{id}{caption}; \sec#3
+    calls it with level 1, so \sec, the .zmr fields and the ids of level 1 are as
+    before (SAM-NA's roff and Markdown byte-identical; its HTML differs only in where
+    the newline before </li> falls in the contents).
+
+  - Numbers dotted, 2, 2.1, 2.1.3: the .zmr field num (\sref gives 'section 2.1'),
+    the contents with $tocnum. A section resets the counters below it. An empty id
+    gives _section_2_1 (dots made underscores, simpler in CSS selectors).
+
+  - A skipped level (\sec3 with no \sec2 since the last \sec, \sec2 before any \sec)
+    is an error: zoem stops with a message. Otherwise the numbers would read 2.0.1
+    and the contents could not nest.
+
+  - man: .SS for the second level; the third is .PP, the caption in bold, .br, .ns.
+    No-space mode makes the next paragraph's blank line or .PP add no space, so that
+    the text follows the heading directly, as after .SS (checked in groff -Tutf8).
+
+  - The contents nest: in HTML a <ul> inside the parent's <li> (so an entry's </li>
+    is written when the next entry's level is known); in roff an itemize inside the
+    parent's item, textindent 6 and 8, margintop 0 (without it a blank line before
+    every nested list). State: _pud_man_toc_c, the level of the open entry. The
+    .zmt entries have a fifth argument, the level; a four-argument tocentry (a .zmt
+    from before) is taken as level 1, so that the first rerun after the upgrade
+    does not fail.
+
+  - \sec{*}{..} (or \sec2{*}..) also leaves the sections below it out of the
+    contents; at first they were listed and landed under the previous listed
+    section (a "4.1" under section 3). _pud_man_tochide holds the level of the last
+    flagged section. Sections deeper than toclevels are left out when the .zmt is
+    written; they still have their .zmr entry and can be referred to.
+
+  - CSS (aephea2/base.css): h4; nested lists indented 1rem a level; the mark of the
+    current page (li.here) reaches the left edge of the contents from any depth, and
+    a marked entry inside a marked one gets no mark of its own. Not handled: a
+    parent on another page than some of its children keeps its mark around them
+    (a \page between subsections; not planned for pluk).
+
+  - Found: base.css is inserted with \zinsert inside a macro, so zoem expands it; a
+    comment mentioning \sec2 broke every page that embeds the stylesheet (fonttest).
+    As in docstep2 item 6: no backslashes in the CSS files.
+
+  - Found, not changed: \sref in roff writes 'section 3' and the punctuation after
+    it on the next line, so groff prints 'section 3 ,'. Old (splittest.7 has it
+    before this item); \sref is reworked in item 2 (references by name).
+
+  - Test page test/sectest.azm (make smoke: groff, tidy, links): three levels, an id
+    generated, a flagged section, references to all levels, the contents in HTML and
+    roff, a second HTML page that starts inside a section. Checked by hand: toclevels
+    2 (no third-level entries), the two errors, Markdown (##, ###, ####, explicit
+    anchors). pud2-man.azm documents \sec2, \sec3 and toclevels.
+
+  - Checks: make, make check (SAM-NA), make smoke (7 man pages, 9 HTML pages, links);
+    make oldnew on mcl and mcxio: the known state (zoem 0/0, groff 34/0 and 39/0,
+    tidy 2/0 and 0/0, no text differences).

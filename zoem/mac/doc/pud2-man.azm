@@ -219,6 +219,22 @@
    section.
    }
 
+\items{
+   {\defmac{sec2#2}}
+   {\defmac{sec3#2}}
+}
+\car{
+   Start a subsection (second level) or a subsubsection (third level), with the
+   same arguments as \mc{sec#2}. In the manual page the second level is a
+   \v{.SS} heading; man has no third level, so it is a bold line of its own above
+   the text. In \html they are \v{h3} and \v{h4} headings, in Markdown
+   \v{###} and \v{####}. A level cannot be skipped: \mc{sec3#2} needs a
+   \mc{sec2#2} after the last \mc{sec#2}. The forms \mc{sec#3}, \mc{sec2#3} and
+   \mc{sec3#3} take a first argument \v{*} to leave the section, and the
+   sections below it, out of the table of contents. An empty anchor gives
+   \v{_section_} followed by the section number, its dots made underscores.
+   }
+
 \par{
    The NAME section should be written like the example below, taken
    from the zoem interpreter manual.
@@ -369,9 +385,16 @@
    shows the section numbers in the contents; set it to 0 when the captions
    carry their numbers already.}
 
+\item{\bf{Section levels}}
+\car{
+   \v{\\sec2} and \v{\\sec3} below \v{\\sec} (see MACROS). Section numbers are
+   dotted (2, 2.1, 2.1.3); the table of contents nests the levels, a list inside
+   the entry of the parent, in \html and in the man page.}
+
 \item{\bf{New keys}}
 \car{
-   \v{css_link} (see above); \v{tocnum} (see above); \v{preprocess} (default
+   \v{css_link} (see above); \v{tocnum} (see above); \v{toclevels} (default 3:
+   the section levels listed in the table of contents); \v{preprocess} (default
    \v{t}: the first line of the man page is \v{'\\" t}, so that \v{man} runs tbl,
    for tables); \v{rulers} (default 0; 1 draws a line above and below each
    verbatim block in the man page); \v{source} (field 4 of \v{.TH}; empty gives
