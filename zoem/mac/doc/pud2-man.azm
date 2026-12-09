@@ -216,7 +216,9 @@
    Start a section, refer to a section.  The first argument of \mc{sec#2} is
    the anchor for that section, the second argument is the title.  The macro
    \mc{secref#1} takes an anchor and outputs the title of the associated
-   section.
+   section: quoted in the manual page, linked in \html and Markdown. A section
+   in another manual page of the set (see \mc{xr#1}) is followed by \it{in}
+   and that page, as in \v{"Joins" in pluk-ops(7)}.
    }
 
 \items{
@@ -233,6 +235,26 @@
    \mc{sec3#3} take a first argument \v{*} to leave the section, and the
    sections below it, out of the table of contents. An empty anchor gives
    \v{_section_} followed by the section number, its dots made underscores.
+   }
+
+\items{
+   {\defmac{xr#1}}
+   {\defmac{manpage#3}}
+}
+\car{
+   A set of manual pages that refer to each other's sections, such as a
+   manual split into pages by subject, is written as parts: one wrapper
+   document per page, which inputs that page's parts, and one all-in-one
+   document, which inputs all parts and starts each page with
+   \mc{manpage#3}, giving its name, section and title. The all-in-one
+   document is made first, in all devices; each wrapper names it with the key
+   \v{xrefs} and loads its reference table for the same device,
+   \v{<name>.<device>.zmr}, so that \mc{secref#1} finds the sections of the
+   other pages. Ids must be unique across all pages. \mc{xr#1} refers to a
+   whole page of the set, as \v{pluk-ops(7)}: the name in bold in the manual
+   page, a link to \v{name.html} in \html (in the all-in-one page to the
+   page's heading), a link to the page's heading in Markdown. An unknown page
+   is an unknown reference.
    }
 
 \par{
@@ -394,7 +416,8 @@
 \item{\bf{New keys}}
 \car{
    \v{css_link} (see above); \v{tocnum} (see above); \v{toclevels} (default 3:
-   the section levels listed in the table of contents); \v{preprocess} (default
+   the section levels listed in the table of contents); \v{xrefs} (the
+   all-in-one document whose references to load, see MACROS); \v{preprocess} (default
    \v{t}: the first line of the man page is \v{'\\" t}, so that \v{man} runs tbl,
    for tables); \v{rulers} (default 0; 1 draws a line above and below each
    verbatim block in the man page); \v{source} (field 4 of \v{.TH}; empty gives
@@ -410,8 +433,12 @@
 
 \item{\bf{Section references}}
 \car{
-   \v{\\sref\{id\}} gives \it{section N}, linked to the section; \v{\\secref\{id\}}
-   gives its caption. A reference to an unknown id is reported by zoem.}
+   \v{\\secref\{id\}} gives the caption of a section, in the manual page now in
+   quotes rather than bold, and with the page for a section of another page
+   of the set. \v{\\xr\{name\}} refers to a page of the set, and
+   \v{\\manpage} starts one in an all-in-one document (see MACROS).
+   \v{\\sref\{id\}} gives \it{section N}, linked to the section. A reference to
+   an unknown id is reported by zoem.}
 
 \item{\bf{Auxiliary files}}
 \car{

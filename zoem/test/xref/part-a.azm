@@ -1,0 +1,15 @@
+\: Content of the man page xref-a(1), for the wrapper xref-a.azm and the all-in-one
+\: xref-all.azm (plan/docstep3.txt item 2).
+
+\sec{a-intro}{Introduction}
+
+\par{Within the page: \secref{a-joins}. In the other page: \secref{b-joins} and
+   \secref{b-ops}. The pages: \xr{xref-b}, and this page itself, \xr{xref-a}.}
+
+\sec2{a-joins}{Joins}
+
+\par{A caption that the other page has too; references tell them apart by page.}
+
+\sec2{a-code}{The \v{--join} option}
+
+\par{A caption with code: \secref{a-code}; in the other page \secref{b-code}.}

@@ -1,0 +1,30 @@
+\: Wrapper of the man page xref-a(1) (plan/docstep3.txt item 2): loads the references
+\: of the all-in-one xref-all.azm, which must be built first (the Makefile).
+
+\import{pud2/man.zmm}
+
+\begin{pud::man}{
+   {name}{xref-a}
+   {html_title}{Cross-reference test, page a}
+   {author}{Stijn van Dongen}
+   {section}{1}
+   {year}{}
+   {month}{}
+   {day}{}
+   {tag}{test}
+   {css_link}{pluk.css}
+   {xrefs}{xref-all}
+}
+
+\${html}{\"pud::man::maketoc"}
+
+\sec{a-name}{NAME}
+\NAME{xref-a}{cross-reference test, page a}
+
+\input{part-a.azm}
+
+\sec{a-seealso}{SEE ALSO}
+
+\par{\xr{xref-b}.}
+
+\end{pud::man}

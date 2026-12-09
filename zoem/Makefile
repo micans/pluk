@@ -35,7 +35,7 @@ MACROS   = $(wildcard mac/*/*.zmm) azm/pluk.zmm
 STAMP    = $(OUT)/stamp.version
 CSS      = $(OUT)/pluk.css
 
-.PHONY: all check smoke update oldnew clean data FORCE
+.PHONY: all check smoke xref update oldnew clean data FORCE
 
 # A failed zoem run (e.g. a reference to an unknown id, item 9) leaves its output
 # file; make must not take that for up to date.
@@ -96,16 +96,49 @@ DOCPATH  = $(ZOEMSEARCHPATH):$(CURDIR)/mac/doc
 # split document (item 9); the data files are copied there for the links to them.
 # The pages of out/doc/ get groff and tidy, not the link check: they link to sibling
 # pages of the old documentation, which are not built here.
-smoke: $(SMOKE) $(SMOKEHTML) $(OUT)/test/pluk.css $(DOC2MAN) $(DOC2HTML)
-	@for f in $(SMOKE) $(DOC2MAN); do \
+smoke: $(SMOKE) $(SMOKEHTML) $(OUT)/test/pluk.css $(DOC2MAN) $(DOC2HTML) xref
+	@for f in $(SMOKE) $(DOC2MAN) $(XREFMAN); do \
 	  w=$$(groff -t -ww -z -Tutf8 -man $$f 2>&1); \
 	  if [ -n "$$w" ]; then echo "$$w"; exit 1; fi; \
-	done; echo "smoke: groff clean ($(words $(SMOKE) $(DOC2MAN)) page(s))"
-	@n=0; for f in $(OUT)/test/*.html $(DOC2HTML); do \
+	done; echo "smoke: groff clean ($(words $(SMOKE) $(DOC2MAN) $(XREFMAN)) page(s))"
+	@n=0; for f in $(OUT)/test/*.html $(DOC2HTML) $(XREFHTML); do \
 	  tidy -q -e $$f || exit 1; n=$$((n + 1)); \
 	done; echo "smoke: tidy clean ($$n page(s))"
 	@find $(DATA) -maxdepth 1 -type f ! -name '*.md' -exec cp -p {} $(OUT)/test/ \;
 	@$(PYTHON) tools/htmllinks.py $(OUT)/test/*.html && echo "smoke: links resolve"
+	@cp $(STYLE) $(XREF)/pluk.css
+	@$(PYTHON) tools/htmllinks.py $(XREFHTML) && echo "smoke: xref links resolve"
+
+# Cross-references between man pages (docstep3 item 2), on a small set: test/xref/
+# has two parts, a wrapper per man page (xref-a, xref-b) and the all-in-one
+# document (xref-all), built in out/test/xref/. The all-in-one comes first, in all
+# three devices: the wrappers load its reference table for their device
+# (xref-all.<device>.zmr).
+XREF      = $(OUT)/test/xref
+XREFPATH  = $(ZOEMSEARCHPATH):$(CURDIR)/test/xref
+XREFSRC   = $(wildcard test/xref/*.azm)
+XREFMAN   = $(XREF)/xref-all.7 $(XREF)/xref-a.7 $(XREF)/xref-b.7
+XREFHTML  = $(XREF)/xref-all.html $(XREF)/xref-a.html $(XREF)/xref-b.html
+
+xref: $(XREFMAN) $(XREFHTML) $(XREF)/xref-all.md
+
+$(XREF)/xref-all.7: $(XREFSRC) $(MACROS) | $(OUT)
+	@mkdir -p $(XREF)
+	cd $(XREF) && ZOEMSEARCHPATH=$(XREFPATH) $(RUNZOEM) roff $(CURDIR)/test/xref/xref-all.azm xref-all.7
+
+$(XREF)/xref-all.html: $(XREFSRC) $(MACROS) | $(OUT)
+	@mkdir -p $(XREF)
+	cd $(XREF) && ZOEMSEARCHPATH=$(XREFPATH) $(RUNZOEM) html $(CURDIR)/test/xref/xref-all.azm xref-all.html
+
+$(XREF)/xref-all.md: $(XREFSRC) $(MACROS) | $(OUT)
+	@mkdir -p $(XREF)
+	cd $(XREF) && ZOEMSEARCHPATH=$(XREFPATH) $(RUNZOEM) md $(CURDIR)/test/xref/xref-all.azm xref-all.md
+
+$(XREF)/xref-%.7: $(XREFSRC) $(MACROS) $(XREF)/xref-all.7
+	cd $(XREF) && ZOEMSEARCHPATH=$(XREFPATH) $(RUNZOEM) roff $(CURDIR)/test/xref/xref-$*.azm xref-$*.7
+
+$(XREF)/xref-%.html: $(XREFSRC) $(MACROS) $(XREF)/xref-all.html
+	cd $(XREF) && ZOEMSEARCHPATH=$(XREFPATH) $(RUNZOEM) html $(CURDIR)/test/xref/xref-$*.azm xref-$*.html
 
 $(OUT)/doc/stamp.year: mac/doc/stamp.year | $(OUT)
 	@mkdir -p $(OUT)/doc

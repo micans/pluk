@@ -21,9 +21,14 @@
 \'def{reflevel#1}{\ref{\1}{level}}
 
 
+\: _pud_ref_quiet: set while pud2/man.zmm loads another document's table ($xrefs);
+\: a label defined already keeps its entry, without a warning (pluk docstep3 item 2).
+
 \'def{refload#2}{
    \'if{\'defined{data}{{pud::ref::tab}{\1}}}{
-      \'write{stderr}{device}{___ label "\1" already defined\@{\N}}
+      \'if{\'defined{key}{_pud_ref_quiet}}{}{
+         \'write{stderr}{device}{___ label "\1" already defined\@{\N}}
+      }
    }{
       \'setx{%{pud::ref::tab}{\1}}{1}
       \'setx{%{pud::ref::entry::\1}}{\2}

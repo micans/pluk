@@ -50,3 +50,10 @@ if grep -q '\[REF\]' "$msgs"; then
   echo "runzoem.sh: $in: reference to an unknown id (device $dev)" >&2
   exit 1
 fi
+# An id defined twice (refload's warning, when the .zmr is read): ids must be unique,
+# across all man pages of a set too (docstep3 item 2). The warning goes through the
+# device mapping (in md: \_\_\_ label ...), hence the loose pattern.
+if grep -q 'label .* already defined' "$msgs"; then
+  echo "runzoem.sh: $in: an id defined twice (device $dev)" >&2
+  exit 1
+fi

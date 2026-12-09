@@ -113,3 +113,10 @@ plan/docstep1-notes.txt):
     leaves the subsections out of the contents too; the contents nest (HTML: a <ul>
     in the parent's <li>; roff: an itemize in the parent's item); key $toclevels
     (default 3). aephea2/base.css: h4, nested contents.
+  - pud2/man.zmm, references by name across man pages (docstep3 item 2): \sec
+    records the man page ({man}, {mansec}); \manpage{name}{section}{title} starts a
+    page in an all-in-one document; key $xrefs loads the reference table of that
+    document (<name>.<device>.zmr; aephea2/ref.zmm's refload keeps existing labels
+    quietly then); \secref quotes the caption in roff (was bold) and adds 'in
+    name(section)' for another page; \xr{name} gives name(section), linked in HTML
+    and Markdown; \sref on one line (no 'section 3 ,' in roff).

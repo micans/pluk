@@ -64,3 +64,78 @@ Item 1 (pud2: subsection levels; started 2026-12-09)
   - Checks: make, make check (SAM-NA), make smoke (7 man pages, 9 HTML pages, links);
     make oldnew on mcl and mcxio: the known state (zoem 0/0, groff 34/0 and 39/0,
     tidy 2/0 and 0/0, no text differences).
+
+  - The user asked afterwards how section numbers come into it (the perl-style
+    decision has none): pud always had a counter, used only for the HTML contents
+    ($tocnum) and, since docstep1, \sref; captions are never numbered. The dotted
+    numbers extend that counter; the pluk pages will set tocnum 0 and use \secref.
+    Kept as is (the user, 2026-12-09).
+
+Item 2 (references by name across man pages; started 2026-12-09)
+
+  - Found first: the captions in a .zmr are device text (`-x` in md, <code>-x</code>
+    in html, \f[CR]-x\fP in roff; 219 of the manual's headings have code), so the
+    table of the Markdown run cannot serve the other devices. The user chose: the
+    all-in-one document runs in all three devices, each wrapper loads the table of
+    its own device; manual.html is then the all-in-one page of decision 4.
+
+  - The user asked what 'Joins' referred to (decision 3's example): the manual has
+    two sections 'Joins', in section 7 (to pluk(1)) and section 15 (to
+    pluk-options(7)). Hence a reference to another page says which page, in all
+    outputs: "Joins" in pluk-options(7) in roff, the caption linked and 'in
+    pluk-options(7)' after it in HTML and Markdown; within a page the caption
+    alone. Proposed after the question, not objected to.
+
+  - The name \xr (mdoc's .Xr): the user would take \crossref if rarely needed, \xr
+    if often. Counted in the manual: 16 references to section 16 (pluk-ops), 28 to
+    section 10 and 3 to section 11 (pluk-sam, some may become \secref), 8 links to
+    SAM-NA.md, plus about 20 in SEE ALSO lists: 40 to 70. The user: \xr.
+
+  - \sec records {man} and {mansec}: the wrapper's $name and $section (set once per
+    document, so \page keeps them), or the last \manpage in the all-in-one. Every
+    page has an entry manpage::<name> (level 0, type Page) for \xr; written by the
+    wrapper at its begin and by \manpage. \xr looks up its section there, so a
+    misspelt page is an unknown reference, an error.
+
+  - $xrefs loads <name>.<device>.zmr with \import (required: a missing table is an
+    error; \load would skip it silently), after the document's own .zmr. Ids both
+    define keep the own entry, whose {page} is the wrapper's own output file; the
+    manual's entry would say manual.html. refload skips quietly while _pud_ref_quiet
+    is set (aephea2/ref.zmm). In the first run of a wrapper its own .zmr is empty
+    and links to its own sections briefly point to manual.html; the rerun of
+    runzoem.sh (the .zmr changed) settles that.
+
+  - Links (pud::man::href): the current output file: #id; the same man page on
+    another output file (\page): page#id; another man page: <man>.html#id. In the
+    all-in-one HTML every section is in the current file, so all links stay inside.
+
+  - roff: the caption between \(lq and \(rq (curly quotes on utf8, plain ones on
+    ascii), the page name in bold after \%, which stops groff from breaking the line
+    at the name's hyphen (seen: 'xref-' at a line end, 'a(1)' on the next).
+
+  - \manpage's heading: # name(section) with the name as id (Markdown), h1 (HTML),
+    .SH (roff), then a paragraph 'name - title' (as NAME). Item 4 may change the
+    form once the real manual.azm exists.
+
+  - Ids unique across pages: a duplicate was only a warning ('label "x" already
+    defined', when the .zmr is read on the next run). runzoem.sh now fails on it,
+    as on an unknown reference. The warning goes through the device mapping (md:
+    \_\_\_ label ..), so the pattern is loose. No mcl page has duplicate labels.
+
+  - \sref on one line: the newlines of its multi-line body reached the output, in
+    roff putting punctuation on the next line ('section 3 ,'; old). SAM-NA's \sref
+    are not followed by punctuation: its outputs are unchanged.
+
+  - Test: test/xref/ (part-a, part-b, wrappers xref-a(1), xref-b(7), the all-in-one
+    xref-all), built by make xref into out/test/xref/ (all-in-one first, three
+    devices), part of make smoke: groff, tidy, links between the pages
+    (htmllinks.py resolves xref-b.html#b-ops and the like). Checked by hand: the
+    Markdown (internal links only, 'in xref-b(7)' after references to the other
+    page), the man pages, the links of all three HTML pages, errors for an unknown
+    id, an unknown page and an id defined twice (all three devices).
+
+  - mcl (make oldnew, all pages): zoem, groff and tidy counts as before. Text
+    lines now differ in 13 pages: \secref is quoted instead of bold, which reflows
+    paragraphs. Word by word, with hyphenated words joined and the quotes removed,
+    all pages have the same text (one line break inside --abc-neg-log10 aside).
+    The new look is pud2's default (docstep2 decision 2).

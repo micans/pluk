@@ -120,6 +120,26 @@ Items (to be confirmed with the user before the start)
    target is in the same page; a reference to a whole page (aephea's \sibref with the
    man section and a Markdown form). The table of all sections comes from the Markdown
    run of manual.azm, which sees every part; the man page and HTML runs load it.
+   Settled with the user (2026-12-09), replacing the last sentence:
+   - The captions in a .zmr are device text (`-x`, <code>-x</code>, \f[CR]-x\fP), so
+     manual.azm runs in all three devices; a man page wrapper loads
+     manual.<device>.zmr for its own device (a key of pud::man). The HTML run of
+     manual.azm is the all-in-one page. Make: manual first, then the wrappers.
+   - \sec records the man page a section is in ({man}, {mansec}): the wrapper's
+     $name and $section, or in manual.azm the last \manpage{name}{section}{title},
+     which also starts the page there (Markdown: its top-level heading).
+   - \secref{id}: the caption; for a section in another man page followed by 'in
+     name(section)', in all outputs (the manual has two sections 'Joins', in pluk(1)
+     and pluk-options(7)). roff quotes the caption; HTML and Markdown link it.
+   - \xr{name}: a reference to a whole man page, name(section) (mdoc's .Xr); the
+     section from the table, an unknown page an error. roff: the name in bold; HTML:
+     a link to name.html (in the all-in-one page to its heading); Markdown: a link
+     to the page's heading.
+   - Ids unique across all pages. The wrapper's own table and the manual's hold the
+     same ids: the loaded table does not override and does not warn.
+   - \sref ('section N') stays in pud2 for other documents; its roff spacing ('section
+     3 ,') fixed.
+   DONE (notes): tested on test/xref/ (make xref, part of make smoke).
 
 3. pud2: the operator entry (a macro giving in Markdown exactly the form opscheck.py
    reads: heading, <!-- op NAME --> marker, signature line) and HTML comments passed

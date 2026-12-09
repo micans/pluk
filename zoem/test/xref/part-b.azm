@@ -1,0 +1,15 @@
+\: Content of the man page xref-b(7), for the wrapper xref-b.azm and the all-in-one
+\: xref-all.azm (plan/docstep3.txt item 2).
+
+\sec{b-ops}{Operators}
+
+\par{Back to \secref{a-intro} and \secref{a-joins}; the whole page: \xr{xref-a};
+   here \secref{b-joins}. Old style, numbers: \sref{b-ops}, \sref{a-intro}.}
+
+\sec2{b-joins}{Joins}
+
+\par{The other 'Joins'.}
+
+\sec2{b-code}{The \v{join} operator}
+
+\par{The end.}

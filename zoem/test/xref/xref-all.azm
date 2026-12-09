@@ -1,0 +1,28 @@
+\: The all-in-one document of the cross-reference test (plan/docstep3.txt item 2):
+\: both pages in sequence, each started by \manpage. Run in all three devices; its
+\: reference tables xref-all.<device>.zmr are loaded by the wrappers xref-a.azm and
+\: xref-b.azm.
+
+\import{pud2/man.zmm}
+
+\begin{pud::man}{
+   {name}{xref-all}
+   {html_title}{Cross-reference test, all pages}
+   {author}{Stijn van Dongen}
+   {section}{7}
+   {year}{}
+   {month}{}
+   {day}{}
+   {tag}{test}
+   {css_link}{pluk.css}
+}
+
+\manpage{xref-a}{1}{cross-reference test, page a}
+
+\input{part-a.azm}
+
+\manpage{xref-b}{7}{cross-reference test, page b}
+
+\input{part-b.azm}
+
+\end{pud::man}
