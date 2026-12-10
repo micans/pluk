@@ -1,18 +1,457 @@
 \: The text of the man page pluk-sam(7) (docstep3 decision 2): SAM and BAM, the bio
 \: operators, NA in SAM processing. Input by the wrapper pluk-sam.azm and by the
 \: all-in-one pluk-manual.azm. The NA sections are doc/SAM-NA.md of docstep1 (was
-\: azm/SAM-NA.azm), perl-style since docstep3 item 4; the other two are stubs until
-\: item 5.
+\: azm/SAM-NA.azm), perl-style since docstep3 item 4; the other two are sections 10
+\: and 11 of doc/PLUK-MANUAL.md, converted by tools/md2azm.py (item 5).
 
 \sec{sam}{SAM and BAM}
 
-\par{Stub (docstep3 item 4): section 10 of the manual. The NA reasons are in
-   \secref{na}; the operators in \xr{pluk-ops}, for example \secref{op-dup}.}
+\par{
+   With \v{--sam} pluk reads SAM or BAM: the alignment records are rows, the fields are
+   columns 1 to 12, and the operators of the \v{sam} category (\xr{pluk-ops}) compute from the
+   CIGAR string, the sequence and the reference. A column is named by its number, as with
+   \v{-k}; filters work as on any table.}
+
+\console{
+$ pluk --sam 1 4 6 end::,ref_posy < align.sam
+read1  9   3S22M3I8M3D9M  50
+read1  20  20S25M         44
+read2  30  2H4S12M3S      41
+read3  0   *              NA
+$ pluk --sam 1 2 4 6 @2/all/16 < align.sam
+read2  16  30  2H4S12M3S
+$ pluk --sam -c @2/none/4 < align.sam
+3
+}
+
+\par{
+   The examples use \file{transgene.fa}, a reference of 53 bases, and alignments
+   against it: \file{reads.sam} (one read), \file{align.sam} (a read with a
+   secondary alignment whose SEQ is \v{*}, a read on the reverse strand with clips, an
+   unmapped read), \file{spliced.sam} (sorted by coordinate; reads with an N in
+   the CIGAR string, one with exterior D and I) and \file{reads.bam} (reads.sam as
+   BAM).}
+
+\sec2{reading-sam}{Reading SAM: --sam and --sam-header}
+
+\par{
+   \v{--sam} implies \v{-k} and \v{-O12}: there is no header line of names, and the columns are
+   the eleven mandatory SAM fields followed by column 12, which holds all optional fields
+   (TAG:TYPE:VALUE, TAB-separated) as one value, empty if there are none. Lines starting
+   with \v{@} (the SAM header) are skipped. \v{--sam-header} outputs them unchanged instead, so that
+   the output is SAM again when all columns are output:}
+
+\console{
+$ pluk --sam 1 12 < align.sam
+read1  NM:i:7  AS:i:30
+read1  NM:i:12
+read2  NM:i:1
+read3
+$ pluk --sam-header -A @1=read2 < align.sam
+@SQ	SN:transgene	LN:53
+read2  16  transgene  30  60  2H4S12M3S  *  0  0  GGTTGCTAAAGTTCCACCC  IIIIIIIIIIIIIIIIIII  NM:i:1
+}
+
+\par{
+   \v{-K} can be combined with \v{--sam} and \v{--sam-header}; it prints a line with the output column
+   names (with \v{--sam-header} after the header lines), which is no longer SAM. Input that does not
+   look like SAM is reported line by line and gives no output.}
+
+\sec2{reference-sequences}{Reference sequences: --sam/FILE}
+
+\par{
+   Some operators need the reference sequence (the alignment display, edits, patchiness,
+   the reference parts of a read; \xr{pluk-ops} says which). \v{--sam/FILE} and \v{--sam-header/FILE}
+   read the references from fasta FILE into the dictionary \v{SAMFA}, keyed by name, with
+   default \v{__EXIT__}. The lengths in the \v{@SQ} lines are compared with those in FILE; a
+   message gives the number of references in the header and in FILE, the number in both,
+   and the number whose lengths conflict:}
+
+\console{
+$ pluk --sam/transgene.fa 1 ref::^transgene^SAMFA,map,len < reads.sam
+read1  53
+pluk: SAM reference lengths: header/fasta/shared/conflict 1/1/1/0
+}
+
+\sec2{bam}{BAM}
+
+\par{
+   BAM input is recognised by its first bytes and read as SAM: the records are converted to
+   SAM text, so that everything in this section applies. \v{--threads=N} sets the number of
+   threads for decompression (default 4, at most the number of processors; 1: no separate
+   threads). Without \v{--sam} BAM input is an error.}
+
+\console{
+$ pluk --sam -A < reads.bam
+read1  0  transgene  9  60  3S22M3I8M3D9M  *  0  0  CCAGCTTAACGGTACAATGAGCTAGTTTCTAAGGTTTGCAATTCG  *  NM:i:7
+$ pluk 1 < reads.bam
+pluk: input is BAM; use --sam or --sam-header
+}
+
+\sec2{normal-form}{The normal form}
+
+\par{
+   Some aligners write an alignment that starts or ends with a deletion or an insertion.
+   pluk brings such a record into a normal form before anything else: a leading or trailing
+   \v{nD} is removed (and POS adjusted), a leading or trailing \v{nI} becomes \v{nS}. Columns 4 and
+   6 are output as rewritten. \v{--sam-nonf} (or \v{--sam-keep-flanks}) keeps the record as it
+   is.}
+
+\console{
+$ pluk --sam 1 4 6 @1=ext1 < spliced.sam
+ext1  10  14M2S
+$ pluk --sam --sam-nonf 1 4 6 @1=ext1 < spliced.sam
+ext1  8  2D14M2I
+}
+
+\sec2{secondary-records-without-sequence}{Secondary records without a sequence}
+
+\par{
+   A secondary or supplementary record often has \v{*} for SEQ and QUAL. The operators that
+   need the sequence (\v{qry_seq}, \v{qry_qual} and those built on them) then take it from an
+   earlier row of the same read (consecutive rows with the same QNAME) that has it, reversed
+   and complemented where the strands differ, and with the hard clips taken into account.
+   Column 10 itself is output unchanged. The number of rows filled is reported. If no earlier
+   row has the sequence, the row is skipped and counted (\v{--sam-seqmiss=skip}, the default),
+   or the run ends with an error (\v{--sam-seqmiss=exit}). Input sorted by coordinate is not
+   grouped by read; pluk warns once when its \v{@HD} line says so and a fill is needed:}
+
+\console{
+$ pluk --sam 1 10 s::,qry_seq @1=intron1 < spliced.sam
+intron1  TACAGGCTTAAGGTTCCATGC  TACAGGCTTAAGGTTCCATGC
+intron1  *                      TACAGGCTTAAGGTTCCATGC
+pluk: the SAM input is not grouped by read (@HD SO:coordinate GO:none); a SEQ '*' is filled only from earlier rows of the same read
+pluk: SEQ '*' filled from another row of the read: 1 row
+}
+
+\sec2{sam-na}{NA}
+
+\par{
+   A SAM operator gives NA where its result does not exist, such as a position of an
+   unmapped read. (An operator that needs the reference without \v{--sam/FILE} is an error
+   before the input is read.) How NA arises in SAM
+   processing and how it travels through later computes is described in
+   \secref{na}.}
+
+\console{
+$ pluk --sam 1 x::,ref_posx s::,qry_seq @1=read3 < align.sam
+read3  NA  ACGTTGCAAGGT
+$ pluk --sam 1 a::,aln_ref < reads.sam
+pluk: [a::,aln_ref]: operator aln_ref needs the reference sequence (--sam/FILE or --sam-header/FILE)
+}
+
+\sec2{parts-of-alignment}{The parts of an alignment}
+
+\par{
+   Most SAM operators divide an alignment in three: the \it{matched part}, from the first to
+   the last aligned base (\v{M}, \v{=}, \v{X}), and the trails before and after it (clips, and any
+   \v{I}, \v{D} or \v{N} outside the matched part). 5' and 3' mean left and right in the SAM
+   record, that is along the reference, for reads on either strand. Each part can be had as
+   CIGAR text, as a length on the reference or the read, and as sequence:}
+
+\begin{itemize}{{{flow}{compact}}}
+\item
+   positions: \v{ref_posx} \v{ref_posy} (the matched part on the reference), \v{qry_posx}
+   \v{qry_posy} (on the read, as SEQ is written), \v{qry_len}, \v{ref_len};
+\item
+   lengths: \v{ref_trail5p_N} \v{ref_matched_N} \v{ref_trail3p_N}, \v{qry_trail5p_N}
+   \v{qry_matched_N} \v{qry_trail3p_N}, and \v{ref_trail5p_V} \v{ref_trail3p_V};
+\item
+   CIGAR parts: \v{aln_trail5p_cgr} \v{aln_matched_cgr} \v{aln_trail3p_cgr}, and the CIGAR
+   tallies \v{cgsum} \v{cgmax} \v{cgcount} (string operators that take any CIGAR string);
+\item
+   sequence: \v{qry_trail5p} \v{qry_matched} \v{qry_trail3p}, \v{qry_seq} \v{qry_qual}, and with
+   \v{--sam/FILE} the reference parts \v{ref_trail5p} \v{ref_matched} \v{ref_trail3p};
+\item
+   the strand: \v{isforward}.
+\end{itemize}
+
+\par{
+   All are described in \xr{pluk-ops}. Some uses:}
+
+\console{
+$ pluk --sam 1 6 cgr5::,aln_trail5p_cgr cgr::,aln_matched_cgr cgr3::,aln_trail3p_cgr @2/none/4 < align.sam
+read1  3S22M3I8M3D9M  3S    22M3I8M3D9M
+read1  20S25M         20S   25M
+read2  2H4S12M3S      2H4S  12M          3S
+$ pluk --sam 1 strand::,isforward^+^-,ifelse from::,ref_posx to::,ref_posy @2/none/4 < align.sam
+read1  +  9   50
+read1  +  20  44
+read2  -  30  41
+$ pluk --sam 1 6 clip::,qry_trail5p clip3::,qry_trail3p soft::6^S,cgsum @soft/gt/5 < align.sam
+read1  20S25M     CCAGCTTAACGGTACAATGA       20
+read2  2H4S12M3S  GGTT                  CCC  7
+$ pluk --sam/transgene.fa 1 ref::,ref_matched read::,qry_matched < reads.sam
+read1  GCTTAACGGTACCATGAGCTAGCTAAGGTTCCATGCAATTCG  GCTTAACGGTACAATGAGCTAGTTTCTAAGGTTTGCAATTCG
+}
+
+\par{
+   The reads that cover a reference position, here 43, are found with the positions and an
+   \v{@} filter (an \v{@@} filter cannot see computed columns):}
+
+\console{
+$ pluk --sam 1 4 6 x:=,ref_posx y:=,ref_posy @x/le/43 @y/ge/43 < align.sam
+read1  9   3S22M3I8M3D9M
+read1  20  20S25M
+}
+
+\sec2{counting-differences}{Counting differences}
+
+\par{
+   \v{aln_nmatch} is the number of aligned bases (\v{M} \v{=} \v{X}) and \v{aln_nedit} the edit
+   distance of the \v{NM:i} field. \v{aln_nmatchx} is the number of mismatches: NM minus the
+   deleted and inserted bases of the matched part. With \v{--sam/FILE} the differences are
+   counted on the alignment itself, \v{aln_nedit_pia} and \v{aln_nedit_piu} (with and without
+   counting an \v{N} as an edit), and listed by \v{aln_posinfo}:}
+
+\console{
+$ pluk --sam 1 6 m::,aln_nmatch e::,aln_nedit x::,aln_nmatchx @2/none/260 < align.sam
+read1  3S22M3I8M3D9M  39  7  1
+read2  2H4S12M3S      12  1  1
+$ pluk --sam/transgene.fa 1 6 pia::,aln_nedit_pia piu::,aln_nedit_piu where::^5,aln_posinfo < spliced.sam
+intron1  9M20N12M    0  20  e=13,n=20
+intron1  2S7M20N12M  0  20  e=13,n=20
+ext1     14M2S       0  0
+gap1     10M3N10M    0  3   e=40,n=3,s=CAT
+}
+
+\par{
+   In the second example \v{aln_posinfo} gives the sequence of an indel or N only if it is
+   at most 5 bases long; the intron of intron1 is reported without it.}
+
+\par{
+   \v{patchiness} and \v{patchiness2} score how clustered the differences of an alignment line
+   are (\xr{pluk-ops}, and the alignment display below).}
+
+\sec2{optional-fields}{Optional fields: sam_get and sam_put}
+
+\par{
+   \v{sam_get} gives the value of an optional field, with a default when it is absent;
+   \v{sam_put} adds a field or replaces it. The tag is written \v{XX.T} or \v{XX-T} in a compute
+   (TAG and type), as \v{:} separates the parts of a compute. \v{sam_put} takes effect after
+   the computes and leaves nothing on the stack, so its compute is usually hidden (\v{:=}).
+   With \v{--sam-header} and all columns, the output is SAM with the new field:}
+
+\console{
+$ pluk --sam 1 nm::^NM.i^0,sam_get as::^AS.i^none,sam_get < align.sam
+read1  7   30
+read1  12  none
+read2  1   none
+read3  0   none
+$ pluk --sam-header -A x:=,aln_nmatchx^XM.i,xch,sam_put < reads.sam
+@SQ	SN:transgene	LN:53
+read1  0  transgene  9  60  3S22M3I8M3D9M  *  0  0  CCAGCTTAACGGTACAATGAGCTAGTTTCTAAGGTTTGCAATTCG  *  NM:i:7  XM:i:1
+}
+
+\par{
+   The value is checked against the type (one of \v{A i f Z H B}); a value that is NA,
+   contains a TAB or a newline, or does not fit the type is not put, and such rows are
+   counted. Replacing a field that is already there is counted as well.}
+
+\sec2{alignment-display}{Alignment display}
+
+\par{
+   With \v{--sam/FILE}, pluk draws an alignment as text: a ruler with reference positions, the
+   reference, a match line and the read, and optionally the quality. \v{aln_all} gives the four
+   lines in one field (separated by newlines), \v{aln_allq} adds the quality line, and
+   \v{aln_ref} \v{aln_aln} \v{aln_qry} \v{aln_rlr} \v{aln_qlt} give the lines one by one. In the
+   match line \v{|} is a match, \v{x} a mismatch, \v{~} an insertion, \v{-} a deletion and \v{=} an
+   N; dangling ends are drawn \v{`} and \v{_}, added context \v{.} (\xr{pluk-ops} has the
+   details). Soft clips are not drawn.}
+
+\console{
+$ pluk -q --sam/transgene.fa a::,aln_all @1=read1 @@2=0 < align.sam
+ 10        20        30           40        5
+GCTTAACGGTACCATGAGCTAG---CTAAGGTTCCATGCAATTCG
+||||||||||||x|||||||||~~~||||||||---|||||||||
+GCTTAACGGTACAATGAGCTAGTTTCTAAGGTT---TGCAATTCG
+$ pluk -q --sam/transgene.fa 1 a::,aln_aln p::,aln_aln^10,patchiness @2/none/260 < align.sam
+read1  ||||||||||||x|||||||||~~~||||||||---|||||||||  3
+read2  |||||x||||||                                   2
+}
+
+\par{
+   \v{patchiness} (second example) scores how clustered the differences in a match line are,
+   within a window of the given number of columns.}
+
+\par{
+   The options that change the drawing:}
+
+\begin{itemize}{{{flow}{compact}}}
+\item
+   \v{--sam-aln-prefix=STR} puts STR before every line of \v{aln_all}, \v{aln_allq} and
+   \v{aln_all_pack} (the lines joined by byte 0x01, for further processing), so that the
+   alignments can be told apart from other output;
+\item
+   \v{--sam-aln-mark} ends \v{aln_ref} and \v{aln_qry} in markers and the lengths of the 5'
+   trail, the matched part and the 3' trail;
+\item
+   \v{--sam-qual-simple} writes the quality line in simplified symbols, five quality values per
+   symbol (\v{.,aAbB..iI}).
+\end{itemize}
+
+\console{
+$ pluk -q --sam/transgene.fa --sam-aln-prefix='>> ' a::,aln_allq @1=read2 < align.sam
+>> 30        40
+>> GCTAAGGTTCCA
+>> |||||x||||||
+>> GCTAAAGTTCCA
+>> IIIIIIIIIIII
+$ pluk -q --sam/transgene.fa --sam-qual-simple 1 q::,aln_qlt @1=read2 < align.sam
+read2  dddddddddddd
+}
+
+\sec2{changing-alignment}{Changing the alignment: the view options}
+
+\par{
+   Four options rewrite the records themselves, before filters and computes, so that the
+   output columns 4 and 6 and every operator see the rewritten POS and CIGAR. They are
+   applied in this order:}
+
+\begin{itemize}{{{type}{arabic}}}
+\item
+   \v{--sam-ND-adjust=NAME}: dictionary NAME gives, per reference name, intervals
+   \v{a-b,c-d} (write the comma as \v{%2C} in \v{--cd}); an \v{N} that overlaps none of them
+   becomes \v{D}, and the \v{NM:i} value is increased by its length. An N that overlaps an
+   interval is plausibly an intron; one that does not is taken to be a deletion.
+\item
+   \v{--sam-aln-narrow=X,Y} reduces alignments to reference positions X..Y: what lies
+   outside becomes soft clip. A record that does not overlap X..Y becomes unmapped (FLAG
+   0x4, CIGAR \v{*}) and is counted.
+\item
+   The normal form (part a; \v{--sam-nonf} turns it off).
+\item
+   \v{--sam-aln-context=N} extends alignments by up to N bases of reference and
+   soft-clipped read at each end, and \v{--sam-aln-extend=X,Y} extends them to include
+   reference positions X..Y (it never reduces); together, the larger extension applies
+   on each side. The context is written into the CIGAR as \v{X}, \v{D} and \v{I}, and POS
+   changes; in the drawing it shows as \v{.}.
+\end{itemize}
+
+\console{
+$ pluk --cd-INTRONS=transgene:13-32 --sam-ND-adjust=INTRONS --sam -q 1 4 6 12 < spliced.sam
+intron1  4   9M20N12M    NM:i:0
+intron1  6   2S7M20N12M  NM:i:0
+ext1     10  14M2S       NM:i:4
+gap1     30  10M3D10M    NM:i:3
+$ pluk --sam -q --sam-aln-narrow=20,30 1 2 4 6 < align.sam
+read1  0    20  14S11M20S
+read1  256  20  20S11M14S
+read2  16   30  2H4S1M14S
+read3  4    0   *
+$ pluk -q --sam/transgene.fa --sam-aln-context=3 4 6 a::,aln_all < reads.sam
+6  3X22M3I8M3D9M3D      10        20        30           40        50
+CAGGCTTAACGGTACCATGAGCTAG---CTAAGGTTCCATGCAATTCGAGG
+...||||||||||||x|||||||||~~~||||||||---|||||||||```
+CCAGCTTAACGGTACAATGAGCTAGTTTCTAAGGTT---TGCAATTCG---
+}
+
+\sec2{region-bound-tally}{The region-bound tally}
+
+\par{
+   The \v{rbt_} operators describe the alignment within a region of the reference: its
+   positions on reference and read, the read's sequence, the numbers of matches,
+   mismatches, insertions and deletions, and the alignment lines, all cut to the region
+   (\xr{pluk-ops}). They need \v{--sam/FILE}. The region is set for every row with \v{--sam-rbt-region=X,Y}, or in a compute with
+   \v{sam_rbt} (taking X and Y from the stack, so that they can come from columns), for the
+   rest of the row. A region is clipped to the matched part; \v{rbt_dx} and \v{rbt_dy} say how
+   much was cut off.}
+
+\console{
+$ pluk -q --sam/transgene.fa --sam-rbt-region=25,35 1 q::,rbt_qry m::,rbt_nmatch e::,rbt_nedit a::,rbt_alnaln @2/none/260 < align.sam
+read1  AGCTAGTTTCTAAG  11  3  ||||||~~~|||||
+read2  GCTAAA          6   1  |||||x
+$ pluk -q --sam/transgene.fa 1 z:=^40^45,sam_rbt x::,rbt_refx y::,rbt_refy dx::,rbt_dx dy::,rbt_dy @2/none/260 < align.sam
+read1  40  45  0  0
+read2  40  41  0  4
+}
 
 \sec{bio}{Bio operators}
 
-\par{Stub: section 11 of the manual. The general part of pluk is in \xr{pluk},
-   starting with \secref{intro}.}
+\par{
+   The bio operators work on sequences given as text: a column, a constant, or the result of
+   a SAM operator. They do not need \v{--sam} (\xr{pluk-ops} describes each).}
+
+\begin{itemize}{{{flow}{compact}}}
+\item
+   strand: \v{rc} (reverse complement, IUPAC codes included) and \v{forward} (a sequence or its
+   reverse complement, depending on a flag such as \v{isforward});
+\item
+   cleaning: \v{todna} (U to T, other letters to N, case kept);
+\item
+   content: \v{dnagc} (GC percentage) and \v{dnatl} (translation from an offset 0, 1 or 2);
+\item
+   records: \v{fasta} (\v{>ID} and the sequence), \v{fastq} (quality \v{Z} for every base) and
+   \v{fastQ} (with a quality string);
+\item
+   comparison: \v{strpair} (\v{|} where two sequences agree, \v{x} where not).
+\end{itemize}
+
+\console{
+$ printf 'id\\tseq\\nm1\\tauguuuggcuaa\\nm2\\tAUGRNNx\\n' > rna.txt
+$ pluk -A dna::seq,todna protein::dna^0,dnatl gc::dna^1,dnagc rc::dna,rc < rna.txt
+id  seq           dna           protein  gc    rc
+m1  auguuuggcuaa  atgtttggctaa  MFG*     33.3  ttagccaaacat
+m2  AUGRNNx       ATGNNNn       M?\{N\}    33.3  nNNNCAT
+}
+
+\sec2{sequences-from-sam}{Sequences from SAM}
+
+\par{
+   SAM stores a read on the reverse strand reverse-complemented. \v{forward} with \v{isforward}
+   gives the read as it was sequenced:}
+
+\console{
+$ pluk --sam 1 10 read::,isforward,qry_seq,forward @2/none/256 < align.sam
+read1  CCAGCTTAACGGTACAATGAGCTAGTTTCTAAGGTTTGCAATTCG  CCAGCTTAACGGTACAATGAGCTAGTTTCTAAGGTTTGCAATTCG
+read2  GGTTGCTAAAGTTCCACCC                            GGGTGGAACTTTAGCAACC
+read3  ACGTTGCAAGGT                                   ACGTTGCAAGGT
+}
+
+\sec2{writing-fasta-and-fastq}{Writing FASTA and FASTQ}
+
+\par{
+   \v{fasta}, \v{fastq} and \v{fastQ} give a whole record in one field, its lines separated by
+   newlines, so that the output is FASTA or FASTQ when that field is the only column. The
+   unmapped reads as FASTA:}
+
+\console{
+$ pluk --sam fa::1,qry_seq,fasta @2/all/4 < align.sam
+>read3
+ACGTTGCAAGGT
+}
+
+\par{
+   All primary reads as FASTQ, as sequenced: the quality is reversed where the sequence is
+   reverse-complemented (\v{ifelse} chooses), and a QUAL of \v{*} gives \v{Z} for every base.
+   Secondary and supplementary records (FLAG 0x100 and 0x800, together 2304) are left out:}
+
+\console{
+$ pluk --sam fq::1,isforward,qry_seq,forward,isforward,qry_qual,qry_qual,rev,ifelse,fastQ @2/none/2304 < align.sam
+@read1
+CCAGCTTAACGGTACAATGAGCTAGTTTCTAAGGTTTGCAATTCG
++
+ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ
+@read2
+GGGTGGAACTTTAGCAACC
++
+IIIIIIIIIIIIIIIIIII
+@read3
+ACGTTGCAAGGT
++
+ZZZZZZZZZZZZ
+}
+
+\sec2{comparing-sequences}{Comparing sequences}
+
+\par{
+   \v{strpair} lines up two sequences position by position. Over the matched part of an
+   alignment without indels, it shows the mismatches against the reference:}
+
+\console{
+$ pluk -q --sam/transgene.fa 1 ref::,ref_matched read::,qry_matched cmp::,ref_matched,qry_matched,strpair @1=read2 < align.sam
+read2  GCTAAGGTTCCA  GCTAAAGTTCCA  |||||x||||||
+}
 
 \sec{na}{NA in SAM processing}
 

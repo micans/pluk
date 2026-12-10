@@ -171,6 +171,7 @@ Items (to be confirmed with the user before the start)
 
 5. tools/md2azm.py and the conversion of PLUK-MANUAL.md and SAM-NA.md into the parts;
    the 151 references by name; the round trip against the present manual.
+   DONE (notes), awaiting review: tools/mdcompare.py, make roundtrip.
 
 6. The checks on the generated Markdown (make check in zoem/): doccheck, opscheck,
    optcheck; the update modes writing into the .azm (azmupdate.py extended to the
@@ -179,6 +180,8 @@ Items (to be confirmed with the user before the start)
    write into the .azm; opscheck checks that every operator has an entry (a new
    operator: \op{NAME} and a description added by hand; --skeleton could print
    that form).
+   DONE (notes), awaiting review: make check runs the three; optcheck reads the page
+   pluk-options(7); make update writes into the parts (azmupdate.py, several sources).
 
 7. The man pages through groff (and mandoc, by the user); the HTML pages with the
    stylesheet and data files beside them; review by the user of all outputs; what

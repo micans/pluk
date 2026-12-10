@@ -3,16 +3,20 @@
 #   make         all outputs in out/: the all-in-one manual (Markdown, HTML, roff),
 #                then the five man pages and their HTML pages
 #   make check   lint the sources for Markdown (tools/azmlint.py), check the links of
-#                the HTML pages, run the console examples of the manual's Markdown
-#                (tools/doccheck.py)
-#   make update  (to be extended to the parts, docstep3 item 6) write the actual
-#                output of failing examples back into the .azm (tools/azmupdate.py)
+#                the HTML pages; on the manual's Markdown: run the console examples
+#                (tools/doccheck.py), the operator and option references against
+#                pluk (tools/opscheck.py, tools/optcheck.py --strict)
+#   make update  write the actual output of failing examples back into the parts
+#                (tools/azmupdate.py)
 #   make smoke   test/*.azm as man pages through groff (no warnings allowed) and as
 #                HTML through tidy (no errors or warnings allowed)
 #   make oldnew  documents of another distribution built with the old macros (pud,
 #                aephea) and the new (pud2, aephea2), out of tree, and compared
 #                (tools/oldnew.sh; docstep2 item 2); e.g.
 #                make oldnew SRC=../mcl/mcl-22-282/doc NAMES="mcl mcxio"
+#   make roundtrip  the generated Markdown against doc/PLUK-MANUAL.md, word by word
+#                (tools/mdcompare.py; docstep3 item 5): the differences left are the
+#                intended ones, listed in plan/docstep3-notes.txt
 #   make clean   remove out/
 
 ZOEM     = zoem
@@ -36,7 +40,7 @@ export ZOEM
 # web page; its roff output only feeds the table.
 PAGES    = pluk.1 pluk-sam.7 pluk-pick.7 pluk-options.7 pluk-ops.7
 MANUAL   = $(OUT)/pluk-manual
-PARTS    = $(wildcard azm/parts/*.azm)
+PARTS    = $(patsubst %,azm/parts/%.azm,$(basename $(PAGES)))
 
 MAN      = $(PAGES:%=$(OUT)/%)
 HTML     = $(addprefix $(OUT)/,$(addsuffix .html,$(basename $(PAGES)))) $(MANUAL).html
@@ -49,7 +53,7 @@ CSS      = $(OUT)/pluk.css
 # generated from the pluk binary at build time (the user), remade when pluk is.
 OPS      = $(OUT)/ops.zmm
 
-.PHONY: all check smoke xref update oldnew clean data FORCE
+.PHONY: all check smoke xref update oldnew roundtrip clean data FORCE
 
 # A failed zoem run (e.g. a reference to an unknown id, item 9) leaves its output
 # file; make must not take that for up to date.
@@ -223,13 +227,22 @@ check: all
 	  echo "check: tidy clean ($(words $(HTML)) pages)"
 	$(PYTHON) tools/htmllinks.py $(HTML)
 	$(PYTHON) tools/doccheck.py $(PLUK) $(MD)
+	$(PYTHON) tools/opscheck.py $(PLUK) $(MD)
+	$(PYTHON) tools/optcheck.py --strict $(PLUK) $(MD)
+
+# The round trip of the conversion (docstep3 item 5): PLUK-MANUAL.md is the
+# Markdown manual before the conversion, until the generated one replaces it
+# (docstep4). Differences are listed, not an error.
+roundtrip: $(MD)
+	-$(PYTHON) tools/mdcompare.py $(DATA)/PLUK-MANUAL.md $(MD)
 
 # The update step (docstep1 item 7): the expected output of failing examples
 # rewritten in the .azm sources from pluk's actual output. azmupdate.py pairs the
-# examples of one Markdown with those of one .azm; the manual's Markdown comes from
-# five parts, so it is extended in docstep3 item 6. Until then, by hand.
-update:
-	@echo "make update: not yet for the parts (docstep3 item 6); edit azm/parts/*.azm" >&2; exit 1
+# examples of the manual's Markdown with those of the parts, taken in the order of
+# pluk-manual.azm (PARTS; docstep3 item 6). The Markdown is remade first, so that it
+# matches the parts; then make again for the outputs.
+update: $(MD)
+	$(PYTHON) tools/azmupdate.py $(PLUK) $(MD) $(PARTS)
 
 # Old against new macros, out of tree, into out/oldnew/<label>/{old,new}, with a
 # summary in out/oldnew/<label>/report (item 2 of docstep2; tools/oldnew.sh). SRC:

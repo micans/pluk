@@ -254,3 +254,108 @@ Known for item 5 (written at the end of the session of 2026-12-09, not yet discu
   - The manual's opening paragraph (italic, before section 1) has no place yet.
   - The stubs in azm/parts/ are replaced; the cross references of the stubs were
     only for testing.
+
+
+Item 5: tools/md2azm.py, the conversion
+
+  Design agreed with the user (2026-12-10):
+
+  - md2azm.py is a one-off, kept in tools/ as a record: PLUK-MANUAL.md into
+    parts/pluk, pluk-pick, pluk-options, pluk-ops (stubs replaced); in
+    parts/pluk-sam only sections 10 and 11 (the stub sections), the NA text kept.
+    Hand edits after the run.
+  - Blocks: paragraphs \par{} with the source line breaks; '-' lists itemize
+    compact; the numbered list itemize {type}{arabic}; console blocks \console
+    (<!-- notest --> as \notest); other code blocks \verbatim; tables as in
+    pluk-sam. Inline: `x` \v, **x** \bf, *x* \it, data files \file, SAM-NA.md
+    \secref{na}, http \aref, README.md \readme (below); \ { } escaped.
+  - Ids: a slug of the caption; the 7-pages' sections prefixed (opt-, pick-, ops-
+    for the categories; operators op-/filt- by \op), pluk(1) and pluk-sam plain.
+  - References: a whole section of pluk(1) \secref; 14, 15, 16 as a whole \xr of
+    the page; 10 and 11 as a whole \secref{sam}, \secref{bio} (the user: they are
+    sections of pluk-sam, not the page); N.M \secref; 'sections N and N' two.
+  - The references in section 14's headings ('Selecting columns (section 4)') go
+    out of the caption (it feeds the table of contents); the subsection starts with
+    'See \secref{..} in \xr{pluk}.' instead (the user).
+  - DESCRIPTION (the user: man convention): pluk(1)'s Introduction becomes
+    DESCRIPTION; the 7-pages' opening text under DESCRIPTION. Upper case for NAME,
+    DESCRIPTION, HISTORY, SEE ALSO only. The text itself is revisited after the
+    format migration (the user).
+  - The manual's opening paragraph: a HISTORY section near the end of pluk(1),
+    taken from README.md (the user updated it there).
+  - Round trip: tools/mdcompare.py (make roundtrip), word by word after
+    normalising both sides (old: heading numbers out, 'section N' as its caption;
+    new: links as their text, ' in name(N)' and page headings set aside).
+
+  Done (2026-12-10), awaiting the user's review:
+
+  - tools/md2azm.py run once on the stubs (git checkout azm/parts first if it is
+    ever rerun: it reads the stub headers and pluk-sam's NA ids). Parts: pluk 1805
+    lines, pluk-sam 644 (205 before), pluk-pick 520, pluk-options 229, pluk-ops
+    1740; every 'section N' a reference by name (\secref, \xr; none left for the
+    script to report). Hand edits after the run: none yet
+    apart from pluk-sam's header comment.
+  - Ids: slugs of up to five words; on a clash the parent's id in front:
+    concepts-na (section 3 'NA'; na is pluk-sam's NA text), sam-na (section 10
+    'NA'), joins-keys-that-are-not-found (the #### under Joins; the ### of
+    section 7 has keys-that-are-not-found). opt-joins as anticipated.
+  - 'section 3, Numbers' became \secref{numbers} (the subsection; the script
+    resolves 'section N, Caption' of a ### in N). The reports table of section 13:
+    its Section column holds references by name; all its columns lx.
+  - Tables: a line starting with | is a table only when the next is the |---|
+    rule (operator descriptions start with |x|).
+  - aephea2 (base.zmm, md): \v of code containing a backtick uses `` x `` (the
+    manual has `` ` `` four times; before, it gave ```). The comment said
+    unsupported; now supported for \v only.
+  - \readme (azm/pluk.zmm): README.md as an absolute link to the repository in
+    HTML and Markdown, like \plan (a relative ../README.md does not resolve in out/
+    nor on the site), the name in roff.
+  - Round trip (make roundtrip): 36 differences, all intended or explained:
+    Introduction and the 7-pages' ## captions as DESCRIPTION (4); the 9 'See ..'
+    sentences of section 14; 'section 3, Numbers' as one reference; the 17
+    numbers of the reports table's Section column as references; the numbered
+    list of section 10 as bullets in Markdown (aephea2's md itemize is always a
+    bullet; numbered in roff and HTML); and a fix: '(\# is a literal #)' in
+    sprintf's description lost its backslash in the old Markdown (it rendered as
+    '#'), the generated one keeps it. Markdown escapes (\_ \< \]) and table rules
+    are normalised away by mdcompare.
+  - Checks: make (no zoem errors), azmlint clean, tidy clean, htmllinks, doccheck
+    on pluk-manual.md (272 examples and links), make smoke, opscheck (219
+    operators, 0 missing). Open:
+    - groff -ww: 'cannot break line' at the reports table of pluk(1) (a long code
+      string, 'SAM reference lengths: header/fasta/shared/conflict', in the first
+      column), so make check stops at groff; for item 7 (man page layout).
+    - optcheck looks for '## N. Option reference': item 6.
+    - pluk-sam(7) has no DESCRIPTION (its first section is 'SAM and BAM'); the
+      text of the DESCRIPTION sections is revisited after the migration (the user).
+    - The numbered list in Markdown (above), if wanted: aephea2's md itemize.
+    - The user (after the commit): in pluk.1 the list under 'Rows and the header
+      line' does not stay compact; for item 7.
+
+
+Item 6: the checks on the generated Markdown, make update (2026-12-10)
+
+  - make check runs doccheck, opscheck and optcheck --strict on out/pluk-manual.md
+    (after azmlint, groff, tidy, htmllinks). All three pass: 272 examples and links,
+    219 operators, 69 options. make check as a whole still stops at the groff
+    warning of item 5 (item 7).
+  - optcheck.py: the option reference is '## N. Option reference' (the hand-written
+    manual) or the page '# pluk-options(7)' (the generated one), up to the next
+    heading of the same level; both manuals pass. To the carry-over list
+    (docstep1.txt): pluk/test/optcheck.py needs the same change.
+  - opscheck.py: unchanged, it reads the generated form already (item 3). Its
+    --update has nothing to write into the .azm (the signatures are generated);
+    a new operator gets \op{NAME} and a description by hand. No --skeleton: the
+    entry is two lines, and opscheck names the missing operator.
+  - azmupdate.py PLUK DOCUMENT.md SOURCE.azm ..: the console blocks of the
+    Markdown paired with those of the sources taken in sequence (the parts, in the
+    order of pluk-manual.azm; PARTS in the Makefile is now that order, from
+    PAGES, instead of a wildcard). The argument order changed (the .md before the
+    sources); no other caller. make update remakes the Markdown first, then
+    writes back; then make for the outputs.
+    Tested: one expected line in the first example of pluk-ops.azm (block 97, the
+    last part) changed by hand; make update wrote it back as it was, the file
+    otherwise unchanged.
+  - tools/opscheck.py and tools/optcheck.py were never committed in zoem/ (the
+    smoke target used opscheck.py since item 3): copies of pluk/test's, optcheck
+    now changed; to be committed with this item.

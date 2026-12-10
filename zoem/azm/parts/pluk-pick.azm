@@ -1,7 +1,520 @@
 \: The text of the man page pluk-pick(7), the differences from pick (docstep3 decision
 \: 2): section 14 of the manual. Input by the wrapper pluk-pick.azm and by the
-\: all-in-one pluk-manual.azm. A stub until docstep3 item 5.
+\: all-in-one pluk-manual.azm.
+\: Converted from doc/PLUK-MANUAL.md by tools/md2azm.py (item 5).
 
 \sec{pick-description}{DESCRIPTION}
 
-\par{Stub (docstep3 item 4): section 14 of the manual. Back to \secref{quickstart}.}
+\par{
+   This is the one place where pluk is compared with pick. The rest of the manual describes
+   pluk only. pluk takes over pick's interface: the same arguments, options and operators
+   mean the same thing, except where this section says otherwise. The differences are
+   recorded as they are decided, in \v{plan/guidelines.txt} and here.}
+
+\sec{pick-not-taken-over}{Not taken over}
+
+\par{
+   Operators:}
+
+\begin{itemize}{{{flow}{compact}}}
+\item
+   \v{sprintf} and \v{reqm} (quote a value for use as a regex): not implemented; \v{fmtall},
+   \v{dd}, \v{sn}, \v{zp}, \v{ppl}, \v{ppr} and the radix operators cover most uses of \v{sprintf}.
+\item
+   \v{tmap} and named table dictionaries (\v{--table-dict-NAME}): \v{--td} makes one dictionary
+   per column instead, used with \v{map} (\secref{dictionaries-joins-and-quantiles}).
+\item
+   \v{suv} and \v{input_cigar} (internal to pick's SAM processing), and \v{debug}.
+\item
+   The deprecated operator names that pick still accepts with a warning (\v{alnmatch},
+   \v{qrylen}, \v{refstart}, ...).
+\end{itemize}
+
+\par{
+   Options:}
+
+\begin{itemize}{{{flow}{compact}}}
+\item
+   \v{-W} (a header line whose names are not used), \v{-f} (allow equal input and output
+   names), \v{-v} and \v{-d} (verbosity, debugging), \v{-ll}, \v{-qq} and \v{-qqq} (\v{-q} has one
+   level).
+\item
+   \v{-P} and \v{-Z} (protection against division by zero, discarding such rows), \v{--inf}
+   and pick's \v{PICK_*} environment variables: pluk gives \v{inf}, \v{nan} or NA (\secref{concepts}).
+\item
+   \v{--fastq-dict-NAME} (sequences from a FASTQ file).
+\item
+   \v{--inames}, \v{--add-inames}, \v{--onames} (renaming input and output columns), for now.
+\item
+   \v{--remind-me} (the SAM field and FLAG tables).
+\end{itemize}
+
+\sec{pick-additions}{Additions}
+
+\par{
+   Options and arguments without a pick counterpart:}
+
+\begin{itemize}{{{flow}{compact}}}
+\item
+   \v{-u}, make repeated input column names unique (\secref{selecting-columns}).
+\item
+   \v{--demux-dir}, the directory for the \v{--demux} files (\secref{input-and-output}).
+\item
+   \v{--seed}, a seed for \v{rand}; \v{--num-perl}, numbers written as Perl writes them
+   (\secref{concepts} and \secref{computes}).
+\item
+   \v{@@assert@}, an assertion before the computes (\secref{filters-and-assertions}).
+\item
+   \v{--sam-seqmiss}, what to do with a SEQ \v{*} that cannot be filled (\secref{sam}).
+\item
+   BAM input, and \v{--threads} for its decompression (\secref{sam}).
+\item
+   \v{--list-ops-tsv}, the operator table for scripts (\secref{input-and-output}).
+\item
+   \v{--join}, \v{--join-inner} and \v{--join-missing}: columns from a keyed table appended to
+   each row (\secref{dictionaries-joins-and-quantiles}).
+\end{itemize}
+
+\par{
+   Filters:}
+
+\begin{itemize}{{{flow}{compact}}}
+\item
+   A filter on a list, a \v{+REGEX} or a \v{-k} range of columns: every column must pass
+   (\secref{filters-and-assertions}).
+\item
+   The predicates \v{/ISINT}, \v{/NOTINT}, \v{/ISNUM}, \v{/NOTNUM} (\xr{pluk-ops}).
+\item
+   \v{~notin~} and \v{~notval~}, synonyms of \v{~isnotin~} and \v{~hasnotval~}.
+\end{itemize}
+
+\par{
+   Computes:}
+
+\begin{itemize}{{{flow}{compact}}}
+\item
+   \v{P//SPEC//S}, renaming that keeps each original column (pick writes \v{P/SPEC//S},
+   \secref{computes}).
+\item
+   \v{strpair}, pick's experimental \v{_strpair} under a plain name (\secref{bio}).
+\item
+   \v{occno}, the occurrence number of a value, e.g. for removing duplicates (\secref{state-across-rows}).
+\end{itemize}
+
+\par{
+   Messages:}
+
+\begin{itemize}{{{flow}{compact}}}
+\item
+   Counts at the end of a run of what could not be computed or tested, such as values
+   that are not a number, NA in SAM processing, rows filled, groups (\secref{messages-and-reports}).
+\end{itemize}
+
+\par{
+   Building:}
+
+\begin{itemize}{{{flow}{compact}}}
+\item
+   A build with 128-bit integers (\secref{description}).
+\end{itemize}
+
+\sec{pick-changed-behaviour}{Changed behaviour}
+
+\par{
+   One list per topic, in the order of the manual. Each entry says what pick does and what
+   pluk does.}
+
+\sec2{pick-selecting-columns}{Selecting columns}
+
+\par{See \secref{selecting-columns}.}
+
+\begin{itemize}{{{flow}{compact}}}
+\item
+   Regular expressions: pick takes a name as a regex when it contains one of
+   \v{[ \{ ( \\ * ? ^ $ ,}, unanchored (and \v{-F} turns this off); pluk only when it starts with
+   \v{+}, and it must match the whole name. A name such as \v{log2(FC)} is then just a name,
+   and pick's \v{-F} is refused as not needed.
+\item
+   Repeated input column names: pluk refuses them unless \v{-u} makes them unique.
+\item
+   \v{-R} cannot be combined with \v{-k}.
+\item
+   \v{-k} ranges: a range that selects no column, or a multiplier 0 (\v{1-3*0}), is an
+   error (pick: an empty or repeated selection).
+\item
+   \v{-p} (pick: \v{-U}) orders the output columns by input position also with a header
+   line, computed columns after them in compute order (pick sorts the names numerically,
+   which is meaningful with \v{-k} and \v{-K} only, and puts computed columns first).
+\item
+   \v{--after=NAME} must name an input column (pick: any output column); \v{-A<N>} cannot be
+   combined with \v{-x}.
+\end{itemize}
+
+\sec2{pick-regular-expressions}{Regular expressions}
+
+\begin{itemize}{{{flow}{compact}}}
+\item
+   Every pluk regex (column names, \v{-/PAT}, filters, regex operators) uses the Rust regex
+   dialect and matches bytes: there are no backreferences and no look-around (\v{(?=},
+   \v{(?!}, \v{(?<=}, \v{(?<!}), and no \v{\\K}; capture groups usually do the same work.
+   \v{\\Q...\\E} quotes literal text in every pluk regex (pick: in filters and computes).
+\item
+   An empty pattern is refused. A lazy pattern that can match the empty string (\v{a*?})
+   iterates differently from Perl in the global operators (\v{delg}, \v{edg}).
+\end{itemize}
+
+\sec2{pick-filters-and-assertions}{Filters and assertions}
+
+\par{See \secref{filters-and-assertions}.}
+
+\begin{itemize}{{{flow}{compact}}}
+\item
+   A value that is not a number (empty, \v{fox}, \v{0x10}, \v{ 4}) fails a numeric filter and
+   is counted (pick: it counts as 0, with a Perl warning per value). A constant that is
+   not a number is an error before input is read.
+\item
+   In a filter value, a leading \v{:} or \v{^} is recognised before %-decoding (\v{%3Ax} is the
+   literal \v{:x}).
+\item
+   With \v{~:NAME} and \v{/~:NAME} the other column's value is matched as a fixed string, not
+   as a regex.
+\item
+   Dictionary filters: the value of \v{~hasval~} follows a \v{~}, and \v{/} and \v{~} in it are
+   written \v{%2F} and \v{%7E}; an unknown dictionary is an error.
+\item
+   \v{/ep/} and \v{/om/}: the band is optional, \v{/E} at least 0 and \v{/K} at least 1 (pick:
+   0 or empty means the default, and K below 1 selects nothing); E 0 is exact equality;
+   integers are compared exactly.
+\item
+   Bit filters: a value that is not an integer fails and is counted (pick truncates
+   floats); a negative constant mask is refused; a mask from a column is used as its
+   absolute value by all four operators (pick: \v{/all/} and \v{/notall/} use it as it is).
+\item
+   A failed assertion ends pluk with exit status 1 and the message \v{assertion A failed:
+   column C value [V] at line N} (pick: exit status 255). \v{--assert-failed} also covers
+   \v{@@assert@} and combines with \v{@} filters (pick refuses the combination).
+\end{itemize}
+
+\sec2{pick-computes-and-numbers}{Computes and numbers}
+
+\par{See \secref{concepts} and \secref{computes}.}
+
+\begin{itemize}{{{flow}{compact}}}
+\item
+   A value that is not a number gives NA in a numeric operator, written \v{NA} (pick: it
+   counts as 0).
+\item
+   Floats are written so that they read back as the same number: 0.1 + 0.2 gives
+   \v{0.30000000000000004} (pick: \v{0.3}, Perl's \v{%.15g}; \v{--num-perl} writes as pick).
+\item
+   An integer result that overflows becomes a float directly (Perl first uses unsigned
+   64-bit integers).
+\item
+   Unnamed computes are named \v{PLUKAAAAA}, \v{PLUKAAAAB}, ... (pick: \v{PICKAAAAA}).
+\item
+   A regex, dictionary or quantile operand must be a constant (pick: also a column).
+\item
+   \v{-i}: an input column can be redefined once (pick: any number of times); a list NAME
+   cannot create new columns.
+\item
+   Renaming: the form that keeps the originals is \v{P//SPEC//S} (pick: \v{P/SPEC//S}, which
+   pluk refuses with a hint); only \v{SPEC/S}, \v{P/SPEC/S} and \v{P//SPEC//S} are accepted; a
+   generated name that equals an existing column is an error, also with \v{-i}, as are two
+   equal generated names; a capture group that does not take part or matches empty is an
+   error.
+\item
+   A capture group names the new columns only in the renaming shapes: \v{/+num(\\d)/::..}
+   creates columns 1 2 4 (pick: also \v{+num(\\d)::..}, which in pluk is a plain map that
+   needs \v{-i}).
+\item
+   A row rejected by an \v{@@} filter has empty computed columns in \v{--rejected}.
+\end{itemize}
+
+\sec2{pick-operators}{Operators}
+
+\par{See \xr{pluk-ops}.}
+
+\begin{itemize}{{{flow}{compact}}}
+\item
+   Arithmetic: division by zero gives \v{inf} or \v{nan} with \v{div}, NA with \v{idiv} and \v{mod}
+   (pick dies); a float given to \v{idiv}, \v{mod} or \v{ipow} is NA (pick truncates); \v{ipow}
+   overflow is NA; the logarithm or square root of 0 or a negative number gives \v{-inf}
+   or \v{nan} (pick dies); \v{sign} of \v{nan} is \v{nan} (pick: 0); \v{log10}, \v{log2} and \v{tan}
+   are computed directly (pick: from \v{log} and \v{sin}/\v{cos}), so the last digit can
+   differ; \v{gmeanall} is computed from logarithms and cannot overflow.
+\item
+   The \v{*all} operators on an empty stack give NA (pick: 0, 0, 1, and the largest float
+   with either sign); \v{frac}, \v{pct} and \v{pml} divide by zero to \v{inf} or \v{nan} (pick
+   dies) and take N from 0 to 1000.
+\item
+   \v{rand} uses pluk's own generator, with \v{--seed} for reproducible output.
+\item
+   String operators: an NA operand gives NA; a count that is not an integer is NA (pick:
+   Perl converts); \v{substr} outside the string is empty; a negative padding width is NA
+   (Perl pads on the right); \v{nchar} counts occurrences of a substring (pick: of single
+   characters); \v{uie} treats NA as empty; a constant \v{fmtall} format whose \v{#} count does
+   not match is an error before input is read.
+\item
+   \v{test} gives NA where a filter would reject a value that is not a number (pick: 0 or
+   1 after Perl's conversion); \v{~hasval~} and the predicates cannot be used in \v{test};
+   \v{ifelse} with an NA condition gives NA; a \v{fetch} of a register that no earlier \v{save}
+   stores is an error before input is read (pick: an error per row).
+\item
+   Time: \v{ttu} needs exactly a number and a unit and gives NA otherwise (pick: it also
+   matches the end of a longer value, and gives 0 with a message); a constant that is not
+   a unit is an error before input is read; \v{rttu} rounds to the nearest second (pick
+   truncates); \v{todate} takes integers only.
+\item
+   Bit operators take the absolute value of both operands (pick: of y only, and Perl
+   treats a negative x as unsigned: \v{-1 bitor 0} is 18446744073709551615); a float,
+   \v{3.0} included, or a value that is not a number is NA (pick: Perl's conversion);
+   \v{bitlsh} gives NA when the result does not fit (pick: bits are lost).
+\item
+   Radix: \v{tobin}, \v{tohex}, \v{tooct} write a negative integer with a minus sign (\v{-ff};
+   pick: 64-bit two's complement) and give NA for a float; \v{binto}, \v{hexto}, \v{octto} read
+   the whole value strictly: an optional minus, an optional prefix matching the operator
+   (\v{0b}, \v{0x}, \v{0o}), digits with single \v{_} between them; anything else is NA (Perl
+   stops at the first invalid character).
+\end{itemize}
+
+\sec2{pick-dictionaries-joins-and-quantiles}{Dictionaries, joins and quantiles}
+
+\par{See \secref{dictionaries-joins-and-quantiles}.}
+
+\begin{itemize}{{{flow}{compact}}}
+\item
+   \v{--td^KEY/DEFAULT=FILE}: the key comes before the default (pick: \v{/DEFAULT^KEY}); a
+   \v{^} in DEFAULT is refused, which catches pick's order; a repeated column name in the
+   table's header is refused.
+\item
+   Defaults are %-decoded. A dictionary given more than once is merged, with a message;
+   \v{__EXIT__} stays once given.
+\item
+   \v{dord} numbers keys by first appearance over all merged sources (pick: by line number
+   per file, the last occurrence winning) and gives NA for an absent key (pick: a huge
+   number).
+\item
+   \v{map} with \v{__EXIT__} ends the run with the line number.
+\item
+   A fasta file with a \v{>} line without identifier, a repeated identifier, or data
+   before the first \v{>} is an error. \v{--cd} ignores empty pairs and refuses a pair with
+   more than one \v{:}.
+\item
+   \v{SAMFA} and \v{seqlen} are reserved names; only \v{--sam/FILE} sets the SAM reference
+   (pick: also the first fasta dictionary loaded).
+\item
+   \v{qnl} and \v{qnu} give NA for a value that is not a number (pick: 0); a repeated
+   \v{--quant-NAME} is an error (pick: the later replaces the earlier); a step file with an
+   empty line, \v{inf} or \v{nan} is an error naming the line.
+\end{itemize}
+
+\sec2{pick-state-across-rows}{State across rows}
+
+\par{See \secref{state-across-rows}.}
+
+\begin{itemize}{{{flow}{compact}}}
+\item
+   \v{--pstore}: a column without a LIST value or DEFAULT starts as NA (pick: the string
+   \v{00000000}, numerically 0), so a counter is written \v{--pstore//0}; DEFAULT is
+   %-decoded (pick: LIST only).
+\item
+   \v{groupi} and \v{groupno} without \v{--group} or \v{--group-first-ref} are an error (pick: 2
+   and 0); the two options cannot be combined; the number of groups is reported.
+\end{itemize}
+
+\sec2{pick-input-and-output}{Input and output}
+
+\par{See \secref{input-and-output} and \secref{messages-and-reports}.}
+
+\begin{itemize}{{{flow}{compact}}}
+\item
+   In \v{-/PAT} and \v{-//PAT} a literal \v{/} is written \v{%2F}, and an empty pattern is
+   refused. \v{--sam} and \v{--sam-header} keep skipping or passing the \v{@} lines when either is
+   given.
+\item
+   A repeated letter in a bundle of short options is accepted.
+\item
+   Output files (\v{--rejected}, \v{--assert-failed}, \v{--demux}) are never opened through a
+   shell. \v{--rejected} also receives the rows rejected by \v{@@} filters; the pass-through
+   lines of \v{-//PAT} before the header go to every output file; with \v{-c} the files keep
+   their header. \v{--demux} file names cannot be empty, absolute or contain \v{.} or \v{..}
+   parts; too many open files is an error; the tally has a title line and no LastFlush
+   column; \v{-c} with \v{--demux} is refused; pick's \v{--demux-buffer} is refused (pluk
+   buffers every file).
+\item
+   \v{-C<N>} counts the rows that pass the filters (written to standard output or to
+   \v{--demux} files), not those written to \v{--rejected} or \v{--assert-failed}.
+\item
+   \v{--progress} counts input rows, rejected or not, also with \v{-c} (pick counts output
+   rows).
+\item
+   \v{--idx-list}, \v{--name-list} and \v{--idx-map} cannot be combined with each other, with
+   \v{-c}, \v{--demux}, \v{--rejected} or \v{--assert-failed}.
+\item
+   \v{-q} has one level and silences every message that is not an error. Every message
+   starts with \v{pluk:}.
+\item
+   pluk without column arguments writes its usage note and exits with status 1 (pick:
+   0).
+\item
+   \v{-w} removes white space (pick: \v{-e}) and \v{-C<N>} checks the number of output rows
+   (pick: \v{-E<N>}); in pluk \v{-e} and \v{-E} are reserved.
+\item
+   \v{-H} outputs a header line, also with \v{-k} (pick: \v{-H} prints the help); help is
+   \v{--help} only.
+\item
+   \v{--after=NAME}, \v{--rejected=FILE} and \v{--assert-failed=FILE} are pick's \v{--A=NAME},
+   \v{--other=FILE} and \v{--assert-other=FILE}.
+\item
+   \v{--sam-aln-mark}, \v{--sam-aln-extend}, \v{--sam-aln-narrow} and \v{--sam-qual-simple} are
+   pick's \v{--sam-aln-mrk}, \v{--sam-aln-xy}, \v{--sam-narrow-xy} and \v{--sam-qlt-sim};
+   \v{--sam-header} and \v{--sam-rbt-region} are synonyms of pick's \v{--sam-h} (also with
+   \v{/FILE}) and \v{--sam-rbt}, and \v{--sam-keep-flanks} of \v{--sam-nonf}.
+\item
+   \v{-%} and \v{-%%} encode and decode (pick: \v{-z} and \v{-zz}; in pluk \v{-z} is reserved).
+   \v{-%} encodes only the characters that mean something in a pluk argument (\v{% : ^ , /
+   ~ = @ +}) and white space and control bytes (pick: everything but letters, digits and
+   \v{_}); \v{-%%} writes one value per line (pick: one line); the table of \v{-%} goes to
+   standard output (pick: standard error); \v{-%%%} is an error (pick: \v{-zzz} encodes).
+\item
+   \v{-l} lists by category in the order of \v{--help} (pick: alphabetically); a TERM is a
+   category or a fixed part of operator names (pick: a regex); the filter operators are
+   listed too; no match gives exit status 1.
+\end{itemize}
+
+\sec2{pick-sam-and-bam}{SAM and BAM}
+
+\par{See \secref{sam}.}
+
+\begin{itemize}{{{flow}{compact}}}
+\item
+   BAM input is read with \v{--sam} and \v{--sam-header} (pick has no BAM support). A BAM header
+   without \v{@SQ} lines gets them from the binary reference list; \v{@SQ} lines that differ
+   from it are an error.
+\item
+   \v{--sam-nonf}, \v{--sam-aln-mark}, \v{--sam-qual-simple} and \v{--sam-aln-prefix} require \v{--sam}
+   or \v{--sam-header}; SAM operators without them are an error before input is read.
+\item
+   The normal form is not applied where it would leave an empty CIGAR (pick turns a
+   CIGAR \v{5D} into an empty one and moves POS).
+\item
+   Values that cannot be computed are NA, the row is kept, and the NA is counted by
+   reason (pick discards the row silently or computes from missing data, for example
+   \v{ref_posx} 0 for an unmapped read); an unknown reference length is NA (pick: 0).
+\item
+   The reference comes only from \v{--sam/FILE}; an operator that needs it without that
+   option is an error before input is read (pick: rows are discarded silently). An RNAME
+   that is not in the fasta ends the run only when an operator needs its sequence. Parts
+   that cannot be computed are NA (pick: \v{*}), including a matched part that runs past
+   the reference end (pick: a partial sequence).
+\item
+   An \v{X} operation from the input is an aligned base, compared as \v{|} or \v{x} (pick
+   treats it as the context marker of \v{--sam-aln-context}); \v{P} draws nothing (pick stops
+   the alignment there); a CIGAR that runs past the reference end gives NA (pick: a
+   message and partial strings); only a QUAL of \v{*} is drawn as \v{!} (pick: any QUAL
+   shorter than 2), another QUAL that does not fit SEQ is NA; \v{--sam-qual-simple} leaves a
+   QUAL of \v{*} as it is.
+\item
+   \v{aln_posinfo} compares \v{=} and \v{X} as \v{M}, ignores case (U as T), walks past \v{P} and
+   skips added context (pick stops at the first of these); past the reference end, or
+   with an n that is not a non-negative integer, it is NA. \v{aln_nedit} with an NM value
+   that is not a non-negative integer is NA (pick: 0). \v{aln_nedit_pia} and
+   \v{aln_nedit_piu} count only \v{x}, \v{-}, \v{~} (and \v{=}), never the dangling and context
+   columns (pick counts \v{`} and \v{.}).
+\item
+   \v{patchiness} and \v{patchiness2} give NA for a character outside their table, a newline
+   included (pick dies or skips the newline), and for a window that is not a non-negative
+   integer. \v{cgsum}, \v{cgmax} and \v{cgcount} give NA for a CIGAR that does not parse, also
+   the empty string and lower-case operations (pick: a message and the partial result).
+\item
+   \v{--sam-aln-context} and \v{--sam-aln-extend}: without \v{--sam-aln-context} the context is 0
+   (pick: 10000); with both, the larger extension applies per side; a soft clip behind
+   a hard clip is used and H stays outermost (pick writes D before H); without a
+   reference length the right side is not extended, counted; unmapped records and
+   invalid CIGARs or POS are not rewritten. X and Y are positive integers, X at most Y.
+\item
+   \v{--sam-aln-narrow}: a record outside the region, or without an aligned operation left,
+   gets FLAG 0x4 added and CIGAR \v{*}, keeps RNAME, POS and its other FLAG bits, and is
+   kept and counted (pick: FLAG 4, POS 1, CIGAR \v{*}, the record then often discarded).
+\item
+   \v{--sam-ND-adjust}: the dictionary's values are checked before input is read; an empty
+   value means no intervals; unmapped records are not changed.
+\item
+   Region-bound tally: a region that does not overlap the matched part gives NA for every
+   \v{rbt_} value, counted (pick: \v{*}, \v{rbt_refx} 1, \v{rbt_refy} 0, counts 0 and \v{rbt_nedit}
+   the region length); \v{sam_rbt} operands that are not integers with 1 <= x <= y give
+   NA; an \v{X} operation is compared (pick: neither a match nor a mismatch).
+\item
+   The sequence fill: a SEQ \v{*} is filled from an earlier row of the same read and
+   segment whose part of the read contains the needed part, hard clips taken into
+   account, whatever rows lie between; a primary removed by an \v{@@} filter still
+   supplies its secondaries (pick: the previous row only, if it passed the \v{@@} filters,
+   no hard clips, no segments). A row that cannot be filled is skipped and counted, or
+   ends the run with \v{--sam-seqmiss=exit} (pick: discarded silently). A SEQ that does not
+   fit its CIGAR gives NA for \v{qry_seq} and \v{qry_qual} (pick: the SEQ).
+\item
+   \v{sam_put}: the tag is a constant (pick: also from a column); a tag already in the
+   record is replaced (pick adds a second one), counted; the same tag put twice in a row:
+   the last wins; a value that is NA, holds a TAB or newline, or does not fit the tag's
+   type is not put, counted; \v{sam_put} with an in-place compute on column 12 is refused.
+\end{itemize}
+
+\sec2{pick-bio-operators}{Bio operators}
+
+\par{See \secref{bio}.}
+
+\begin{itemize}{{{flow}{compact}}}
+\item
+   The bio operators form their own category (pick: \v{rc} and \v{forward} among the string
+   operators); an NA operand gives NA.
+\item
+   \v{rc} complements the IUPAC codes too (R and Y, K and M, B and V, D and H; pick: only
+   A C G T U).
+\item
+   \v{forward} decides as \v{ifelse}: a number is true if it is not zero, so \v{0.0} is false
+   (pick: Perl's truth, in which the string \v{0.0} is true).
+\item
+   \v{dnatl} reads U as T (pick: \v{?}) and takes the offset as a non-negative integer.
+\item
+   \v{dnagc} divides by the number of A, C, G, T and U only (pick: by the whole length, N
+   and gaps included) and gives NA when there are none (pick: 0).
+\item
+   \v{fastQ} with a quality of \v{*} writes \v{Z} for every base, as \v{fastq} (pick: the \v{*}),
+   and gives NA, counted, for a quality of another length (pick writes it).
+\end{itemize}
+
+\sec{pick-pick-s-corner-cases}{pick's corner cases}
+
+\par{
+   Some of pick's SAM behaviour is hard to specify or depends on circumstance; pluk settles
+   it as follows (the changes above that stem from these are not repeated).}
+
+\begin{itemize}{{{flow}{compact}}}
+\item
+   \v{--sam-aln-extend} extends pick's alignments to the reference ends in most cases, also
+   when X..Y lies within the alignment; pluk extends only as far as needed to include
+   X..Y and never reduces.
+\item
+   pick's \v{qry_qual} gives the empty string unless another operator that needs the
+   sequence is used in the same run; pluk's always gives the quality.
+\item
+   pick's \v{--sam-aln-narrow} drops hard clips and can write \v{0S} at either end, which also
+   keeps the normal form from removing a deletion cut by X or Y; narrowing followed by
+   context extension of a record made unmapped gives the CIGAR \v{*5D}. pluk keeps H
+   outermost, writes no \v{0S}, and does not extend unmapped records.
+\item
+   A CIGAR of only S, H, D, N and I has overlapping trails in pick, and its query length
+   is counted twice; in pluk the trails never overlap.
+\item
+   pick's \v{--sam-ND-adjust} tests the overlap against a shifted interval (in effect a-2
+   to b-1); pluk keeps an N that overlaps a..b exactly.
+\item
+   pick's region-bound tally checks the read's bases and exits with status 1 on lower
+   case or IUPAC codes; pluk does not.
+\item
+   In pick, rows that fail in SAM processing are dropped without a message; in pluk every
+   such row is kept or skipped with a count (\secref{messages-and-reports}).
+\item
+   pick's \v{sam_put} on a record without optional fields writes a leading TAB in column
+   12; pluk does not.
+\end{itemize}

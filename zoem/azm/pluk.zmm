@@ -176,3 +176,10 @@ $}{}{\1}\@{\+{1}\W\N```\P}
 \'${html}{\'def{plan#1}{\aref{\pluk_repo/blob/main/plan/\1}{\v{plan/\1}}}}
 \'${roff}{\'def{plan#1}{\v{plan/\1}}}
 \'${md}{\'def{plan#1}{\aref{\pluk_repo/blob/main/plan/\1}{plan/\1}}}
+
+\: README.md, the introduction (docstep3 item 5): as a plan file, an absolute link
+\: to the repository, for the same reasons; the name in roff.
+
+\'${html}{\'def{readme}{\aref{\pluk_repo/blob/main/README.md}{README.md}}}
+\'${roff}{\'def{readme}{README.md}}
+\'${md}{\'def{readme}{\aref{\pluk_repo/blob/main/README.md}{README.md}}}
