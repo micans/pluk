@@ -377,6 +377,7 @@ Item 7: the outputs (2026-12-10)
     roundtrip unchanged (36). The rendered man pages scanned for leftover markup
     (backslashes, braces): only content (D{x}, regex characters).
   - The HTML pages have pluk.css and the data files beside them in out/ (make data).
-  - For the user: review of all outputs (man pages with man -l out/<page>, also
-    through mandoc; HTML in a browser; out/pluk-manual.md). What remains for
-    docstep 4: listed in docstep4.txt (from docstep3 item 7).
+  - Reviewed by the user (2026-12-10): several .1, .7 and .html pages checked,
+    'they look splendid'. mandoc was not at hand; the user judged it not needed
+    now (a check for docstep 4, before publishing). What remains for docstep 4:
+    listed in docstep4.txt (from docstep3 item 7). Docstep 3 complete.

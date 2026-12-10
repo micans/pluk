@@ -29,6 +29,8 @@ From docstep3 item 7 (2026-12-10), what the move involves besides:
     numbered list of pluk-sam); the arabic mark in roff and HTML has no period.
   - The text of the DESCRIPTION sections, and a DESCRIPTION for pluk-sam(7), after
     the migration (the user).
+  - The man pages through mandoc, before publishing (not done in docstep 3; the
+    user: not needed then).
 
 
 To discuss, not decided (the user, 2026-12-09): doccheck.py reading the .azm source
