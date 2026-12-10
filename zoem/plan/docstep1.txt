@@ -97,6 +97,9 @@ Carry-over to pluk (changes pluk itself needs when this work moves there)
     (done in tools/doccheck.py, item 6). Needed before generated Markdown replaces
     doc/*.md.
 
+  - pluk/test/optcheck.py: the option reference also as the page '# pluk-options(7)'
+    of the generated manual (done in tools/optcheck.py, docstep3 item 6).
+
 Open, for later
 
   - Plan files are linked absolutely (GitHub, main) in HTML and Markdown, also where

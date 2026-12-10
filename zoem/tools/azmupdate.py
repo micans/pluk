@@ -2,15 +2,17 @@
 """Update the console examples of a zoem document from pluk's actual output
 (zoem/plan/docstep1.txt item 7, decision 3).
 
-    azmupdate.py PLUK DOCUMENT.azm DOCUMENT.md
+    azmupdate.py PLUK DOCUMENT.md SOURCE.azm ..
 
-DOCUMENT.md is the Markdown made from DOCUMENT.azm (make, in zoem/). It is copied
+DOCUMENT.md is the Markdown made from the SOURCE files (make, in zoem/): one document,
+or the parts of the manual in the order pluk-manual.azm inputs them (docstep3 item 6;
+the order of the arguments, before: one .azm, given before the .md). It is copied
 beside itself (so that its links and the data files resolve as in make check) and
 doccheck.py --update runs on the copy: the expected output of failing examples is
 rewritten there, and docalign.py aligns it. The k-th ```console block of the Markdown
-is the k-th \\console block of the .azm; each block whose content changed is written
-back into the .azm, its text escaped for zoem (\\ { } as \\\\ \\{ \\}). Blocks that did
-not change are left exactly as written.
+is the k-th \\console block of the sources taken in sequence; each block whose content
+changed is written back into its source, its text escaped for zoem (\\ { } as \\\\ \\{
+\\}). Blocks that did not change are left exactly as written.
 
 Before writing, each changed block is checked against the .azm: the .azm text,
 unescaped, must equal the block of DOCUMENT.md as it was. Otherwise the .md is stale
@@ -79,9 +81,9 @@ def escape(line):
 
 
 def main():
-    if len(sys.argv) != 4:
+    if len(sys.argv) < 4:
         sys.exit(__doc__)
-    pluk, azm, md = sys.argv[1:]
+    pluk, md, sources = sys.argv[1], sys.argv[2], sys.argv[3:]
     tools = os.path.dirname(os.path.abspath(__file__))
     copy = os.path.join(os.path.dirname(os.path.abspath(md)), '.update-' + os.path.basename(md))
     shutil.copyfile(md, copy)
@@ -91,25 +93,25 @@ def main():
     finally:
         os.remove(copy)
 
-    lines = open(azm, encoding='utf-8').read().split('\n')
-    spans = azm_blocks(lines)
+    texts = {azm: open(azm, encoding='utf-8').read().split('\n') for azm in sources}
+    spans = [(azm, first, end) for azm in sources for first, end in azm_blocks(texts[azm])]
     if not (len(spans) == len(old) == len(new)):
-        sys.exit('azmupdate.py: %s has %d \\console blocks, %s %d (%d after the update); '
-                 'remake the .md' % (azm, len(spans), md, len(old), len(new)))
+        sys.exit('azmupdate.py: %s have %d \\console blocks, %s %d (%d after the update); '
+                 'remake the .md' % (' '.join(sources), len(spans), md, len(old), len(new)))
 
     changed = [k for k in range(len(old)) if old[k] != new[k]]
     for k in changed:
-        first, end = spans[k]
-        if [unescape(line) for line in lines[first:end]] != old[k]:
+        azm, first, end = spans[k]
+        if [unescape(line) for line in texts[azm][first:end]] != old[k]:
             sys.exit('azmupdate.py: %s:%d: console block %d differs from %s; remake the .md '
                      '(nothing written)' % (azm, first, k + 1, md))
     for k in reversed(changed):
-        first, end = spans[k]
-        lines[first:end] = [escape(line) for line in new[k]]
-    if changed:
-        open(azm, 'w', encoding='utf-8').write('\n'.join(lines))
-        for k in changed:
-            print('%s:%d: console block %d updated' % (azm, spans[k][0], k + 1))
+        azm, first, end = spans[k]
+        texts[azm][first:end] = [escape(line) for line in new[k]]
+    for azm in sorted({spans[k][0] for k in changed}):
+        open(azm, 'w', encoding='utf-8').write('\n'.join(texts[azm]))
+    for k in changed:
+        print('%s:%d: console block %d updated' % (spans[k][0], spans[k][1], k + 1))
     return 1 if r.returncode else 0
 
 
