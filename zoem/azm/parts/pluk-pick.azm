@@ -16,7 +16,7 @@
 \par{
    Operators:}
 
-\begin{itemize}{{{flow}{compact}}}
+\begin{itemize}{{flow}{compact}}
 \item
    \v{sprintf} and \v{reqm} (quote a value for use as a regex): not implemented; \v{fmtall},
    \v{dd}, \v{sn}, \v{zp}, \v{ppl}, \v{ppr} and the radix operators cover most uses of \v{sprintf}.
@@ -33,7 +33,7 @@
 \par{
    Options:}
 
-\begin{itemize}{{{flow}{compact}}}
+\begin{itemize}{{flow}{compact}}
 \item
    \v{-W} (a header line whose names are not used), \v{-f} (allow equal input and output
    names), \v{-v} and \v{-d} (verbosity, debugging), \v{-ll}, \v{-qq} and \v{-qqq} (\v{-q} has one
@@ -54,7 +54,7 @@
 \par{
    Options and arguments without a pick counterpart:}
 
-\begin{itemize}{{{flow}{compact}}}
+\begin{itemize}{{flow}{compact}}
 \item
    \v{-u}, make repeated input column names unique (\secref{selecting-columns}).
 \item
@@ -78,7 +78,7 @@
 \par{
    Filters:}
 
-\begin{itemize}{{{flow}{compact}}}
+\begin{itemize}{{flow}{compact}}
 \item
    A filter on a list, a \v{+REGEX} or a \v{-k} range of columns: every column must pass
    (\secref{filters-and-assertions}).
@@ -91,7 +91,7 @@
 \par{
    Computes:}
 
-\begin{itemize}{{{flow}{compact}}}
+\begin{itemize}{{flow}{compact}}
 \item
    \v{P//SPEC//S}, renaming that keeps each original column (pick writes \v{P/SPEC//S},
    \secref{computes}).
@@ -104,7 +104,7 @@
 \par{
    Messages:}
 
-\begin{itemize}{{{flow}{compact}}}
+\begin{itemize}{{flow}{compact}}
 \item
    Counts at the end of a run of what could not be computed or tested, such as values
    that are not a number, NA in SAM processing, rows filled, groups (\secref{messages-and-reports}).
@@ -113,7 +113,7 @@
 \par{
    Building:}
 
-\begin{itemize}{{{flow}{compact}}}
+\begin{itemize}{{flow}{compact}}
 \item
    A build with 128-bit integers (\secref{description}).
 \end{itemize}
@@ -128,7 +128,7 @@
 
 \par{See \secref{selecting-columns}.}
 
-\begin{itemize}{{{flow}{compact}}}
+\begin{itemize}{{flow}{compact}}
 \item
    Regular expressions: pick takes a name as a regex when it contains one of
    \v{[ \{ ( \\ * ? ^ $ ,}, unanchored (and \v{-F} turns this off); pluk only when it starts with
@@ -152,7 +152,7 @@
 
 \sec2{pick-regular-expressions}{Regular expressions}
 
-\begin{itemize}{{{flow}{compact}}}
+\begin{itemize}{{flow}{compact}}
 \item
    Every pluk regex (column names, \v{-/PAT}, filters, regex operators) uses the Rust regex
    dialect and matches bytes: there are no backreferences and no look-around (\v{(?=},
@@ -167,7 +167,7 @@
 
 \par{See \secref{filters-and-assertions}.}
 
-\begin{itemize}{{{flow}{compact}}}
+\begin{itemize}{{flow}{compact}}
 \item
    A value that is not a number (empty, \v{fox}, \v{0x10}, \v{ 4}) fails a numeric filter and
    is counted (pick: it counts as 0, with a Perl warning per value). A constant that is
@@ -199,7 +199,7 @@
 
 \par{See \secref{concepts} and \secref{computes}.}
 
-\begin{itemize}{{{flow}{compact}}}
+\begin{itemize}{{flow}{compact}}
 \item
    A value that is not a number gives NA in a numeric operator, written \v{NA} (pick: it
    counts as 0).
@@ -234,7 +234,7 @@
 
 \par{See \xr{pluk-ops}.}
 
-\begin{itemize}{{{flow}{compact}}}
+\begin{itemize}{{flow}{compact}}
 \item
    Arithmetic: division by zero gives \v{inf} or \v{nan} with \v{div}, NA with \v{idiv} and \v{mod}
    (pick dies); a float given to \v{idiv}, \v{mod} or \v{ipow} is NA (pick truncates); \v{ipow}
@@ -281,7 +281,7 @@
 
 \par{See \secref{dictionaries-joins-and-quantiles}.}
 
-\begin{itemize}{{{flow}{compact}}}
+\begin{itemize}{{flow}{compact}}
 \item
    \v{--td^KEY/DEFAULT=FILE}: the key comes before the default (pick: \v{/DEFAULT^KEY}); a
    \v{^} in DEFAULT is refused, which catches pick's order; a repeated column name in the
@@ -312,7 +312,7 @@
 
 \par{See \secref{state-across-rows}.}
 
-\begin{itemize}{{{flow}{compact}}}
+\begin{itemize}{{flow}{compact}}
 \item
    \v{--pstore}: a column without a LIST value or DEFAULT starts as NA (pick: the string
    \v{00000000}, numerically 0), so a counter is written \v{--pstore//0}; DEFAULT is
@@ -326,7 +326,7 @@
 
 \par{See \secref{input-and-output} and \secref{messages-and-reports}.}
 
-\begin{itemize}{{{flow}{compact}}}
+\begin{itemize}{{flow}{compact}}
 \item
    In \v{-/PAT} and \v{-//PAT} a literal \v{/} is written \v{%2F}, and an empty pattern is
    refused. \v{--sam} and \v{--sam-header} keep skipping or passing the \v{@} lines when either is
@@ -386,7 +386,7 @@
 
 \par{See \secref{sam}.}
 
-\begin{itemize}{{{flow}{compact}}}
+\begin{itemize}{{flow}{compact}}
 \item
    BAM input is read with \v{--sam} and \v{--sam-header} (pick has no BAM support). A BAM header
    without \v{@SQ} lines gets them from the binary reference list; \v{@SQ} lines that differ
@@ -463,7 +463,7 @@
 
 \par{See \secref{bio}.}
 
-\begin{itemize}{{{flow}{compact}}}
+\begin{itemize}{{flow}{compact}}
 \item
    The bio operators form their own category (pick: \v{rc} and \v{forward} among the string
    operators); an NA operand gives NA.
@@ -489,7 +489,7 @@
    Some of pick's SAM behaviour is hard to specify or depends on circumstance; pluk settles
    it as follows (the changes above that stem from these are not repeated).}
 
-\begin{itemize}{{{flow}{compact}}}
+\begin{itemize}{{flow}{compact}}
 \item
    \v{--sam-aln-extend} extends pick's alignments to the reference ends in most cases, also
    when X..Y lies within the alignment; pluk extends only as far as needed to include

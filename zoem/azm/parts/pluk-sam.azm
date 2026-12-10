@@ -149,7 +149,7 @@ pluk: [a::,aln_ref]: operator aln_ref needs the reference sequence (--sam/FILE o
    record, that is along the reference, for reads on either strand. Each part can be had as
    CIGAR text, as a length on the reference or the read, and as sequence:}
 
-\begin{itemize}{{{flow}{compact}}}
+\begin{itemize}{{flow}{compact}}
 \item
    positions: \v{ref_posx} \v{ref_posy} (the matched part on the reference), \v{qry_posx}
    \v{qry_posy} (on the read, as SEQ is written), \v{qry_len}, \v{ref_len};
@@ -277,7 +277,7 @@ read2  |||||x||||||                                   2
 \par{
    The options that change the drawing:}
 
-\begin{itemize}{{{flow}{compact}}}
+\begin{itemize}{{flow}{compact}}
 \item
    \v{--sam-aln-prefix=STR} puts STR before every line of \v{aln_all}, \v{aln_allq} and
    \v{aln_all_pack} (the lines joined by byte 0x01, for further processing), so that the
@@ -308,7 +308,7 @@ read2  dddddddddddd
    output columns 4 and 6 and every operator see the rewritten POS and CIGAR. They are
    applied in this order:}
 
-\begin{itemize}{{{type}{arabic}}}
+\begin{itemize}{{type}{arabic}{flow}{compact}}
 \item
    \v{--sam-ND-adjust=NAME}: dictionary NAME gives, per reference name, intervals
    \v{a-b,c-d} (write the comma as \v{%2C} in \v{--cd}); an \v{N} that overlaps none of them
@@ -372,7 +372,7 @@ read2  40  41  0  4
    The bio operators work on sequences given as text: a column, a constant, or the result of
    a SAM operator. They do not need \v{--sam} (\xr{pluk-ops} describes each).}
 
-\begin{itemize}{{{flow}{compact}}}
+\begin{itemize}{{flow}{compact}}
 \item
    strand: \v{rc} (reverse complement, IUPAC codes included) and \v{forward} (a sequence or its
    reverse complement, depending on a flag such as \v{isforward});

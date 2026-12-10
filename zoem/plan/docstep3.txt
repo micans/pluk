@@ -186,3 +186,6 @@ Items (to be confirmed with the user before the start)
 7. The man pages through groff (and mandoc, by the user); the HTML pages with the
    stylesheet and data files beside them; review by the user of all outputs; what
    remains for docstep 4 (the move into pluk, publishing, the aephea release).
+   Checks and fixes DONE (notes): compact lists, the groff warning (\wbr{}), make
+   check clean; what remains is in docstep4.txt. Open: the user's review of all
+   outputs (and mandoc).

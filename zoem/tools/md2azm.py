@@ -212,7 +212,8 @@ def convert_blocks(lines, start):
                 else:
                     items[-1].append(lines[i].strip())
                 i += 1
-            opts = '{{type}{arabic}}' if numbered else '{{flow}{compact}}'
+            # (fixed in item 7: these had one brace pair too many, which dropped them)
+            opts = '{type}{arabic}{flow}{compact}' if numbered else '{flow}{compact}'
             body = '\n'.join('\\item\n' + indent(inline('\n'.join(it))) for it in items)
             out.append('\\begin{itemize}{%s}\n%s\n\\end{itemize}' % (opts, body))
             continue

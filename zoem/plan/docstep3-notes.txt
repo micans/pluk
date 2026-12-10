@@ -359,3 +359,24 @@ Item 6: the checks on the generated Markdown, make update (2026-12-10)
   - tools/opscheck.py and tools/optcheck.py were never committed in zoem/ (the
     smoke target used opscheck.py since item 3): copies of pluk/test's, optcheck
     now changed; to be committed with this item.
+
+
+Item 7: the outputs (2026-12-10)
+
+  - The list under 'Rows and the header line' not compact (the user): md2azm.py
+    wrote \begin{itemize}{{{flow}{compact}}}, one brace pair too many, so the
+    options of all 45 converted lists were dropped (the round trip could not see it:
+    Markdown lists look the same either way). Fixed in the parts and in the script;
+    the numbered list now {type}{arabic}{flow}{compact}.
+  - groff 'cannot break line' (pluk(1), the reports table): \wbr{} in pluk.zmm, a
+    break opportunity (roff \:, HTML <wbr>, nothing in Markdown), in
+    header/fasta/shared/conflict. Written with {}: zoem reads \wbr{} as a call with
+    one argument, so the macro is wbr#1.
+  - make check passes as a whole: groff -ww clean (5 man pages), tidy clean (6
+    pages), links, doccheck 272, opscheck 219, optcheck 69; make smoke passes; make
+    roundtrip unchanged (36). The rendered man pages scanned for leftover markup
+    (backslashes, braces): only content (D{x}, regex characters).
+  - The HTML pages have pluk.css and the data files beside them in out/ (make data).
+  - For the user: review of all outputs (man pages with man -l out/<page>, also
+    through mandoc; HTML in a browser; out/pluk-manual.md). What remains for
+    docstep 4: listed in docstep4.txt (from docstep3 item 7).

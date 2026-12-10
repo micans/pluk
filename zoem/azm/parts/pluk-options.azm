@@ -12,7 +12,7 @@
 
 \sec{opt-input-header-and-columns}{Input, header and columns}
 
-\begin{itemize}{{{flow}{compact}}}
+\begin{itemize}{{flow}{compact}}
 \item
    \v{-k}: the input has no header line; columns are named 1 2 .. N and can be given as
    ranges (\secref{selecting-columns}).
@@ -34,7 +34,7 @@
 
 \sec{opt-ragged-input-and-combining-filters}{Ragged input and combining filters}
 
-\begin{itemize}{{{flow}{compact}}}
+\begin{itemize}{{flow}{compact}}
 \item
    \v{-O<N>}: ragged input with N columns, the rest merged into column N; requires \v{-k}
    (\secref{selecting-columns}).
@@ -46,7 +46,7 @@
 
 \sec{opt-header-and-column-variants}{Header and column variants}
 
-\begin{itemize}{{{flow}{compact}}}
+\begin{itemize}{{flow}{compact}}
 \item
    \v{-K}: as \v{-k}, and output a header line with the output column names, e.g. \v{-K
    name::1 len::2} (\secref{concepts}).
@@ -63,7 +63,7 @@
 
 \sec{opt-input-lines}{Input lines}
 
-\begin{itemize}{{{flow}{compact}}}
+\begin{itemize}{{flow}{compact}}
 \item
    \v{-/<pat>}: skip input lines that match the regular expression (\secref{input-and-output}).
 \item
@@ -72,7 +72,7 @@
 
 \sec{opt-messages-and-checks}{Messages and checks}
 
-\begin{itemize}{{{flow}{compact}}}
+\begin{itemize}{{flow}{compact}}
 \item
    \v{-q}: quiet; no messages other than errors (\secref{messages-and-reports}).
 \item
@@ -83,7 +83,7 @@
 
 \sec{opt-other-output-files}{Other output files}
 
-\begin{itemize}{{{flow}{compact}}}
+\begin{itemize}{{flow}{compact}}
 \item
    \v{--rejected=FILE}: write the rows rejected by \v{@} and \v{@@} filters to FILE (\secref{filters-and-assertions}).
 \item
@@ -98,7 +98,7 @@
 
 \sec{opt-state-quantiles-progress-column-lists}{State, quantiles, progress, column lists}
 
-\begin{itemize}{{{flow}{compact}}}
+\begin{itemize}{{flow}{compact}}
 \item
    \v{--pstore}: keep the columns of each row for the next, read with \v{pload}; also
    \v{--pstore/LIST/DEFAULT} (\secref{state-across-rows}).
@@ -121,7 +121,7 @@
 
 \sec{opt-sam-and-bam}{SAM and BAM}
 
-\begin{itemize}{{{flow}{compact}}}
+\begin{itemize}{{flow}{compact}}
 \item
    \v{--sam}: SAM or BAM input; implies \v{-k} and \v{-O12}, skips the header lines
    (\secref{sam}).
@@ -165,7 +165,7 @@
 
 \sec{opt-computes}{Computes}
 
-\begin{itemize}{{{flow}{compact}}}
+\begin{itemize}{{flow}{compact}}
 \item
    \v{--num-perl}: write numbers as Perl and pick do (\secref{concepts}).
 \item
@@ -176,7 +176,7 @@
 
 \sec{opt-dictionaries}{Dictionaries}
 
-\begin{itemize}{{{flow}{compact}}}
+\begin{itemize}{{flow}{compact}}
 \item
    \v{--kdict-NAME=FILE}: keys from the first column of FILE, all values 1 (\secref{dictionaries-joins-and-quantiles}).
 \item
@@ -195,7 +195,7 @@
 
 \sec{opt-joins}{Joins}
 
-\begin{itemize}{{{flow}{compact}}}
+\begin{itemize}{{flow}{compact}}
 \item
    \v{--join^KEY=FILE}: append the columns of table FILE to each row, looking up input
    column KEY in the table's first column; a key not found gives NA (\secref{dictionaries-joins-and-quantiles}).
@@ -212,7 +212,7 @@
 
 \sec{opt-listings-and-help}{Listings and help}
 
-\begin{itemize}{{{flow}{compact}}}
+\begin{itemize}{{flow}{compact}}
 \item
    \v{-l TERM..}: list the operators, all or by category or name (\secref{input-and-output}).
 \item

@@ -183,3 +183,13 @@ $}{}{\1}\@{\+{1}\W\N```\P}
 \'${html}{\'def{readme}{\aref{\pluk_repo/blob/main/README.md}{README.md}}}
 \'${roff}{\'def{readme}{README.md}}
 \'${md}{\'def{readme}{\aref{\pluk_repo/blob/main/README.md}{README.md}}}
+
+\: __o__o__o__O  a line break opportunity
+
+\: \wbr{}: where a long word (in code) may break, for narrow table columns
+\: (docstep3 item 7: groff -ww 'cannot break line'); nothing in Markdown. Written
+\: with {} so that the next word can follow it directly. A candidate for aephea2.
+
+\'${roff}{\'def{wbr#1}{\@{\\:}}}
+\'${html}{\'def{wbr#1}{\@{<wbr>}}}
+\'${md}{\'def{wbr#1}{}}

@@ -17,6 +17,19 @@ From docstep3 (decision 7): the move of the manual's sources into pluk is this s
 first item (pluk/doc/*.azm, the generated doc/*.md committed so that pluk's make test
 needs no zoem), with the carry-over list of docstep1.txt.
 
+From docstep3 item 7 (2026-12-10), what the move involves besides:
+  - doc/PLUK-MANUAL.md replaced by the generated manual; doc/SAM-NA.md retired (its
+    text is in pluk-sam(7)): README.md's two links (lines 234, 236) and
+    pluk/test/Makefile (DOCS, opscheck, optcheck lines) follow.
+  - tools/md2azm.py and mdcompare.py (make roundtrip) retire with the hand-written
+    manual; the round trip's 36 differences are listed in docstep3-notes.txt.
+  - The data files beside the HTML pages (make data copies them into out/ now).
+  - Smaller, for the aephea release: \wbr (pluk.zmm) as an aephea2 macro;
+    aephea2's Markdown itemize gives bullets also for {type}{arabic} (the one
+    numbered list of pluk-sam); the arabic mark in roff and HTML has no period.
+  - The text of the DESCRIPTION sections, and a DESCRIPTION for pluk-sam(7), after
+    the migration (the user).
+
 
 To discuss, not decided (the user, 2026-12-09): doccheck.py reading the .azm source
 

@@ -148,7 +148,7 @@ read1   9   3S22M3I8M3D9M
    The fields of the input and the output are separated by TABs. In this manual the output
    of the examples is shown aligned in columns, with spaces.}
 
-\begin{itemize}{{{flow}{compact}}}
+\begin{itemize}{{flow}{compact}}
 \item
    \v{-k} the input has no header line; the columns are named 1, 2, ... .
 \item
@@ -317,7 +317,7 @@ Chen    apple  A07   5        0.88
 
 \sec2{names-lists-and-patterns}{Names, lists and patterns}
 
-\begin{itemize}{{{flow}{compact}}}
+\begin{itemize}{{flow}{compact}}
 \item
    A plain argument is a column name. A name that contains one of pluk's special
    characters is written %-encoded (\secref{concepts}).
@@ -377,7 +377,7 @@ Dora   11  0.99
 
 \sec2{all-columns-all-but-some}{All columns, all but some, and where new columns go}
 
-\begin{itemize}{{{flow}{compact}}}
+\begin{itemize}{{flow}{compact}}
 \item
    \v{-A} outputs every input column, in input order; this is the usual way to keep whole
    rows while filtering them (\secref{filters-and-assertions}). New computed columns follow at the end, or with
@@ -472,7 +472,7 @@ Dora    6.4
 \par{
    The operators, each described in \xr{pluk-ops}:}
 
-\begin{itemize}{{{flow}{compact}}}
+\begin{itemize}{{flow}{compact}}
 \item
    numeric comparisons \v{/lt/ /le/ /eq/ /ge/ /gt/ /ne/}: a value that is not a number
    fails the test, and such values are counted at the end;
@@ -640,7 +640,7 @@ Chen    45.2
 \par{
    SPEC is read from left to right and works on a stack:}
 
-\begin{itemize}{{{flow}{compact}}}
+\begin{itemize}{{flow}{compact}}
 \item
    \v{^VALUE} pushes a constant;
 \item
@@ -881,7 +881,7 @@ Hilde   plum
 
 \sec2{loading-dictionary}{Loading a dictionary}
 
-\begin{itemize}{{{flow}{compact}}}
+\begin{itemize}{{flow}{compact}}
 \item
    \v{--kdict-NAME=FILE} keys from the first column of FILE, each with value 1;
 \item
@@ -1325,7 +1325,7 @@ Bert
 
 \sec2{what-is-written}{What is written}
 
-\begin{itemize}{{{flow}{compact}}}
+\begin{itemize}{{flow}{compact}}
 \item
    \v{-h} leaves out the header line, and \v{-H} asks for one also with \v{-k};
 \item
@@ -1437,7 +1437,7 @@ $ pluk --progress=2/3 -c < harvest.txt 2>&1 > /dev/null
 
 \sec2{help-and-listings}{Help and listings}
 
-\begin{itemize}{{{flow}{compact}}}
+\begin{itemize}{{flow}{compact}}
 \item
    \v{--help} prints a summary of the options, the stack language and the filters;
 \item
@@ -1473,7 +1473,7 @@ kg net
 
 \sec2{recipes-in-sections}{Recipes in the sections}
 
-\begin{itemize}{{{flow}{compact}}}
+\begin{itemize}{{flow}{compact}}
 \item
    A few common tasks, one line each: \secref{quick-start}.
 \item
@@ -1626,7 +1626,7 @@ pluk: (Output) handle [nosuch] in output does not reference a known entity among
    (\xr{pluk-ops} says which are checked), in a dictionary or quantile file. Some can only
    happen while rows are read, and then the rows before have been written:}
 
-\begin{itemize}{{{flow}{compact}}}
+\begin{itemize}{{flow}{compact}}
 \item
    a failed assertion (\secref{filters-and-assertions}), unless \v{--assert-failed} is given;
 \item
@@ -1668,7 +1668,7 @@ pluk: [s::kg,nosuch]: unknown operator [nosuch]
    A warning points at something that is allowed but probably not meant; the run goes on.
    Some are written when they occur, before or during the reading of the input:}
 
-\begin{itemize}{{{flow}{compact}}}
+\begin{itemize}{{flow}{compact}}
 \item
    a filter constant that is the name of a column (\v{@fruit=tree}, where \v{:tree} names the column);
 \item
@@ -1725,7 +1725,7 @@ pluk: @fruit=tree: [tree] is a column name used as a constant; for the column wr
    {\v{--idx-list}, \v{--idx-map} with computes}
    {\secref{input-and-output}}}
 \trow{
-   {\v{SAM reference lengths: header/fasta/shared/conflict}}
+   {\v{SAM reference lengths: header/\wbr{}fasta/\wbr{}shared/\wbr{}conflict}}
    {references in the \v{@SQ} lines, in the fasta, in both, and with lengths that differ (written when the fasta is loaded)}
    {\secref{sam}}}
 \trow{
