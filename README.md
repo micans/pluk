@@ -8,14 +8,14 @@
 | *This software is a Rust rewrite of `pick`, a Perl utility I wrote and relied on for years for wrangling tabular data including SAM format. This Rust port was implemented in tightly scoped, documented sessions with Claude, preserving the syntax and behaviour of the original script while gaining standalone binary distribution and Rust's performance.* |
 
 Everything is specified on the command line.
-The DSL naturally read from left to right, using a stack-based syntax for new columns.
-This syntax is idiosyncratic but simple and effective, or possibly simple and effective but idiosyncratic.
+The DSL naturally types and reads from left to right, using a stack-based syntax for new columns.
+The syntax is idiosyncratic but simple and effective, or possibly simple and effective but idiosyncratic.
 
 
 ## Examples
 
-These examples illustrate the interface. See [a quick tour below](a-quick-tour) for fully worked examples,
-the files for the ones below are in [doc](/doc).
+These examples illustrate the interface, omitting output. See [a quick tour below](a-quick-tour) for fully worked examples,
+files for all examples are in [directory doc](/doc).
 
 Select columns
 ```
@@ -46,7 +46,7 @@ Use a dictionary for membership test
 
 ## Features
 
-A non-exhaustive list of features:
+A non-exhaustive list:
 
 -  Short options set often-used modalities, e.g. `-A` (select all), `-k` (headerless input).
 -  Short options combine, e.g. `-Ak/^#` (as above, skip lines starting with `#`).
