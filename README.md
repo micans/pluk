@@ -2,20 +2,50 @@
 
 | **Pluk in a nutshell** |
 | :--- |
-| `pluk` is akin to a **column-name** and **column-type aware** `grep` married with `cut`.  Using column names as variables it can update existing columns, compute new columns or construct formatted output from the rows like `sed`. |
+| `pluk` is akin to a **column-name** and **column-type aware** `grep` married with `cut` and `sed`. |
+| Using column names as variables `pluk` filters rows, updates and computes new columns or constructs formatted output from the rows. |
+| The `pluk` domain specific language (DSL) is command-line only and designed for brevity and expressiveness. |
+| *This software is a Rust rewrite of `pick`, a Perl utility I wrote and relied on for years for wrangling tabular data including SAM format. This Rust port was implemented in tightly scoped, documented sessions with Claude, preserving the syntax and behaviour of the original script while gaining standalone binary distribution and Rust's performance.* |
 
-*This software is a Rust reimplementation of [pick](http://github.com/micans/pick),
-a Perl program by [Stijn van Dongen](http://github.com/micans). All code was written by Claude (Anthropic) in
-dialogue with Stijn.  The work was staged into steps, each a set of related items.  Every step was discussed and its
-decisions written down, then implemented item by item, tested against pick and committed by
-Stijn over a period of about four days. The `plan/` directory retains that history.  Corner cases in pick
-were settled and sometimes fixed, syntax was made cleaner in a few places, tests and features were added.
-Some rarely-used pick options were renamed in pluk to improve interface consistency.
-Nearly all pick command lines are also valid pluk invocations.*
+Everything is specified on the command line.
+The DSL naturally read from left to right, using a stack-based syntax for new columns.
+This syntax is idiosyncratic but simple and effective, or possibly simple and effective but idiosyncratic.
 
-Everything is specified on the command line. Pluk aims for expressive and concise invocations
-that naturally read from left to right, using a stack-based syntax for new columns.
-This syntax is perhaps idiosyncratic but simple and effective, or possibly simple and effective but idiosyncratic.
+
+## Examples
+
+These examples illustrate the interface. See [a quick tour below](a-quick-tour) for fully worked examples.
+
+Select columns
+```
+   pluk -Ah     < data.txt      # all columns, drop headers
+   pluk -k 2 3  < data.txt      # columns 2 and 3 from input without headers
+   pluk foo bar < data.txt      # columns foo and bar, with headers
+```
+
+Filter rows on columns bar (great than zero) and zut (matching 'Used', not selected)
+```
+   pluk foo bar @bar/gt/0 @zut~Used < data.txt
+```
+
+Join a table using the values in column foo, output joined columns annot1 and annot2
+```
+   pluk --tdict^foo=annot.txt foo annot1 annot2    < data.txt
+```
+
+Compute a new column and select rows by its value
+```
+   pluk bar tim ratio::bar:tim,div @ratio/gt/1.0   < data.txt
+```
+
+Use a dictionary for membership test
+```
+   pluk --kdict-SET=list.txt foo bar @zut~isin~SET < data.txt
+```
+
+## Features
+
+A non-exhaustive list of features:
 
 -  Short options set often-used modalities, e.g. `-A` (select all), `-k` (headerless input).
 -  Short options combine, e.g. `-Ak/^#` (as above, skip lines starting with `#`).
@@ -24,9 +54,7 @@ This syntax is perhaps idiosyncratic but simple and effective, or possibly simpl
 -  A new column looks like this: `gram::kg^1000,mul`, or `fahrenheit::^9^5,div:celcius,mul^32,add`.
 -  Row filtering, column selection and new computes all combine.
 
-`pluk` streams a table, i.e. a file with a header line and tab-separated columns. In the absence of a header line
-column indexes are used as identifier.
-It distinguishes strings, integer and floats, infers types from operators and filters, and issues appropriate conversions
+`pluk` distinguishes strings, integer and floats, infers types from operators and filters, and issues appropriate conversions
 and warnings as necessary.  Errors propagate to `NA` and are summarised in diagnostic messages.
 It processes the input line by line and **munches through large data fast using almost no memory**.  In addition to
 the above `pluk` supports
@@ -38,6 +66,7 @@ the above `pluk` supports
 -  SAM/BAM input with compute operators to extract alignment information
 -  spliting a table into files
 -  a large set of data operations and and further conveniences
+
 
 ## Install
 
@@ -227,6 +256,17 @@ three inserted bases):
 $ pluk -q --sam/doc/transgene.fa --sam-rbt-region=20,35 e::,rbt_nedit < doc/reads.sam
 4
 ```
+
+## Implementation notes
+
+This software is a Rust reimplementation of [pick](http://github.com/micans/pick),
+a Perl program by [Stijn van Dongen](http://github.com/micans). All code was written by Claude from Anthropic in
+dialogue with Stijn.  The work was staged into steps, each a set of related items.  Every step was discussed and its
+decisions written down, then implemented item by item, tested against pick and committed by
+Stijn over a period of about four days. The `plan/` directory retains that history.  Corner cases in pick
+were settled and sometimes fixed, syntax was made cleaner in a few places, tests and features were added.
+Some rarely-used pick options were renamed in pluk to improve interface consistency.
+Nearly all pick command lines are also valid pluk invocations.
 
 
 ## Where next
