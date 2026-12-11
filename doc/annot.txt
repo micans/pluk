@@ -1,0 +1,9 @@
+key	annot1	annot2
+a	Alpha	Amsterdam
+b	Bravo	Barcelona
+c	Charlie	Chicago
+d	Delta	Dublin
+e	Echo	Esfahan
+f	Foxtrot	Fez
+g	Golf	Giza
+h	Hotel	Havana

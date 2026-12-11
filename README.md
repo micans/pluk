@@ -14,7 +14,8 @@ This syntax is idiosyncratic but simple and effective, or possibly simple and ef
 
 ## Examples
 
-These examples illustrate the interface. See [a quick tour below](a-quick-tour) for fully worked examples.
+These examples illustrate the interface. See [a quick tour below](a-quick-tour) for fully worked examples,
+the files for the ones below are in [doc](/doc).
 
 Select columns
 ```
@@ -25,12 +26,12 @@ Select columns
 
 Filter rows on columns bar (great than zero) and zut (matching 'Used', not selected)
 ```
-   pluk foo bar @bar/gt/0 @zut~Used < data.txt
+   pluk foo bar @bar/gt/10 @zut~done < data.txt
 ```
 
 Join a table using the values in column foo, output joined columns annot1 and annot2
 ```
-   pluk --tdict^foo=annot.txt foo annot1 annot2    < data.txt
+   pluk --join^foo=annot.txt foo annot1 annot2     < data.txt
 ```
 
 Compute a new column and select rows by its value
