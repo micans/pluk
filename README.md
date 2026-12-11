@@ -24,7 +24,7 @@ Select columns
    pluk foo bar < data.txt      # columns foo and bar, with headers
 ```
 
-Filter rows on columns bar (great than ten) and zut (matching 'done', not selected)
+Filter rows on columns bar (greater than ten) and zut (matching 'done', column zut not output)
 ```
    pluk foo bar @bar/gt/10 @zut~done < data.txt
 ```
