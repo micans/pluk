@@ -3,14 +3,20 @@
 \: all-in-one pluk-manual.azm. The NA sections are doc/SAM-NA.md of docstep1 (was
 \: azm/SAM-NA.azm), perl-style since docstep3 item 4; the other two are sections 10
 \: and 11 of doc/PLUK-MANUAL.md, converted by tools/md2azm.py (item 5).
+\: DESCRIPTION (docstep4 item 4): the first paragraph of 'SAM and BAM', and a sentence
+\: each from the openings of 'Bio operators' and 'NA in SAM processing'.
 
-\sec{sam}{SAM and BAM}
+\sec{sam-description}{DESCRIPTION}
 
 \par{
    With \v{--sam} pluk reads SAM or BAM: the alignment records are rows, the fields are
    columns 1 to 12, and the operators of the \v{sam} category (\xr{pluk-ops}) compute from the
    CIGAR string, the sequence and the reference. A column is named by its number, as with
-   \v{-k}; filters work as on any table.}
+   \v{-k}; filters work as on any table. The bio operators work on sequences given as
+   text, with or without \v{--sam} (\secref{bio}). Where a SAM value cannot be computed,
+   pluk keeps the row, writes NA and counts the reasons (\secref{na}).}
+
+\sec{sam}{SAM and BAM}
 
 \console{
 $ pluk --sam 1 4 6 end::,ref_posy < align.sam
@@ -456,7 +462,7 @@ read2  GCTAAGGTTCCA  GCTAAAGTTCCA  |||||x||||||
 \sec{na}{NA in SAM processing}
 
 \par{
-   This note describes the most likely ways in which a SAM value becomes NA in pluk, how an
+   This section describes the most likely ways in which a SAM value becomes NA in pluk, how an
    NA travels on through computes, filters and output, and what pluk reports about it. It
    does not try to cover every unusual record. The reasons and their exact scope are in
    \plan{SAMVIEW.design.txt} section 6.}

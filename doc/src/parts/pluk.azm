@@ -13,7 +13,8 @@
    operators that take alignments apart, count their edits and draw them. pluk reads its
    input once, line by line, and keeps little more than the current row, so the size of the
    input does not matter. \readme gives a short tour; this manual
-   describes everything.}
+   describes everything. The files the examples use are in \datadir of the
+   repository, and the examples run there as written.}
 
 \sec2{building-pluk}{Building pluk}
 
@@ -1725,8 +1726,8 @@ pluk: @fruit=tree: [tree] is a column name used as a constant; for the column wr
    {\v{--idx-list}, \v{--idx-map} with computes}
    {\secref{input-and-output}}}
 \trow{
-   {\v{SAM reference lengths: header/\wbr{}fasta/\wbr{}shared/\wbr{}conflict}}
-   {references in the \v{@SQ} lines, in the fasta, in both, and with lengths that differ (written when the fasta is loaded)}
+   {\v{SAM reference lengths: H/F/S/C}}
+   {the numbers of references in the \v{@SQ} lines (H), in the fasta (F), in both (S), and with lengths that differ (C) (written when the fasta is loaded)}
    {\secref{sam}}}
 \trow{
    {\v{SAM values not available (NA) for N rows: REASON}}

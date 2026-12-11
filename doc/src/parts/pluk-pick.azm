@@ -8,7 +8,7 @@
 \par{
    This is the one place where pluk is compared with pick. The rest of the manual describes
    pluk only. pluk takes over pick's interface: the same arguments, options and operators
-   mean the same thing, except where this section says otherwise. The differences are
+   mean the same thing, except where this page says otherwise. The differences are
    recorded as they are decided, in \v{plan/guidelines.txt} and here.}
 
 \sec{pick-not-taken-over}{Not taken over}

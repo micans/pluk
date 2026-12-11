@@ -15,7 +15,8 @@ checks assertions about the data. It also reads SAM and BAM alignment files, wit
 operators that take alignments apart, count their edits and draw them. pluk reads its
 input once, line by line, and keeps little more than the current row, so the size of the
 input does not matter. [README.md](https://github.com/micans/pluk/blob/main/README.md) gives a short tour; this manual
-describes everything.
+describes everything. The files the examples use are in [doc/data](https://github.com/micans/pluk/tree/main/doc/data) of the
+repository, and the examples run there as written.
 
 ### Building pluk <a id="building-pluk"></a>
 
@@ -1526,7 +1527,7 @@ count is not zero:
 | `--group: N groups` | groups of `--group` and `--group-first-ref` | [State across rows](#state-across-rows) |
 | `--demux: rows written and filtered per file` | the `--demux` tally: a table follows, one line per file with the rows written and the rows rejected by `@` filters | [Input and output](#input-and-output) |
 | `the list contains computed columns` | `--idx-list`, `--idx-map` with computes | [Input and output](#input-and-output) |
-| `SAM reference lengths: header/fasta/shared/conflict` | references in the `@SQ` lines, in the fasta, in both, and with lengths that differ (written when the fasta is loaded) | [SAM and BAM](#sam) in pluk-sam(7) |
+| `SAM reference lengths: H/F/S/C` | the numbers of references in the `@SQ` lines (H), in the fasta (F), in both (S), and with lengths that differ (C) (written when the fasta is loaded) | [SAM and BAM](#sam) in pluk-sam(7) |
 | `SAM values not available (NA) for N rows: REASON` | rows for which SAM operators gave NA, per reason | [SAM and BAM](#sam) in pluk-sam(7), [NA in SAM processing](#na) in pluk-sam(7) |
 | `SEQ '*' filled from another row of the read` | rows whose sequence was filled | [SAM and BAM](#sam) in pluk-sam(7) |
 | `SEQ '*' not filled, row skipped: N rows: REASON` | rows skipped by `--sam-seqmiss=skip`, per reason (each also reported when it occurs) | [SAM and BAM](#sam) in pluk-sam(7) |
@@ -1577,12 +1578,16 @@ Nearly all pick command lines are also valid pluk invocations.
 
 pluk-sam — pluk on SAM and BAM: fields, bio operators, NA
 
-## SAM and BAM <a id="sam"></a>
+## DESCRIPTION <a id="sam-description"></a>
 
 With `--sam` pluk reads SAM or BAM: the alignment records are rows, the fields are
 columns 1 to 12, and the operators of the `sam` category ([pluk-ops(7)](#pluk-ops)) compute from the
 CIGAR string, the sequence and the reference. A column is named by its number, as with
-`-k`; filters work as on any table.
+`-k`; filters work as on any table. The bio operators work on sequences given as
+text, with or without `--sam` ([Bio operators](#bio)). Where a SAM value cannot be computed,
+pluk keeps the row, writes NA and counts the reasons ([NA in SAM processing](#na)).
+
+## SAM and BAM <a id="sam"></a>
 
 ```console
 $ pluk --sam 1 4 6 end::,ref_posy < align.sam
@@ -1976,7 +1981,7 @@ read2  GCTAAGGTTCCA  GCTAAAGTTCCA  |||||x||||||
 
 ## NA in SAM processing <a id="na"></a>
 
-This note describes the most likely ways in which a SAM value becomes NA in pluk, how an
+This section describes the most likely ways in which a SAM value becomes NA in pluk, how an
 NA travels on through computes, filters and output, and what pluk reports about it. It
 does not try to cover every unusual record. The reasons and their exact scope are in
 [plan/SAMVIEW.design.txt](https://github.com/micans/pluk/blob/main/plan/SAMVIEW.design.txt) section 6.
@@ -2115,7 +2120,7 @@ pluk-pick — differences between pluk and pick
 
 This is the one place where pluk is compared with pick. The rest of the manual describes
 pluk only. pluk takes over pick's interface: the same arguments, options and operators
-mean the same thing, except where this section says otherwise. The differences are
+mean the same thing, except where this page says otherwise. The differences are
 recorded as they are decided, in `plan/guidelines.txt` and here.
 
 ## Not taken over <a id="pick-not-taken-over"></a>

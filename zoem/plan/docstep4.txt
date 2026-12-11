@@ -80,8 +80,12 @@ Layout after the move (decided 2026-12-11):
    'where this section says otherwise' -> page). Also (from item 1b): a sentence in
    pluk(1) saying where the example files are (doc/data/ of the repository) and that
    the examples run there as written. Commit.
+   DONE 2026-12-11 (notes): the other four DESCRIPTIONs unchanged (reviewed); .TH
+   titles stay lower case (the user); the overflowing table cell now
+   'SAM reference lengths: H/F/S/C' (the user), which leaves \wbr unused.
 
-5. For the aephea release: \wbr (pluk.zmm) as an aephea2 macro; aephea2's Markdown
+5. For the aephea release: \wbr (pluk.zmm) as an aephea2 macro (unused in the pluk
+   text since item 4: to decide whether it moves anyway); aephea2's Markdown
    itemize numbered for {type}{arabic} (the one numbered list of pluk-sam); the arabic
    mark in roff and HTML with a period. Commit.
 

@@ -10,6 +10,8 @@
 \:  \console{..}              a console example (decision 3; see below)
 \:  \file{name}               a data file in data/ beside the document (decision 4)
 \:  \plan{name}               a file in the repository's plan/ directory (decision 4)
+\:  \datadir                  the repository's doc/data, where the data files are
+\:                            (docstep4 item 4)
 \:  \pluk_version             the version, from the stamp file (decision 9)
 \:  \pluk_date                the date of the man pages (docstep4 item 3)
 \:  \op{NAME}                 an operator entry: heading and generated signature
@@ -190,6 +192,13 @@ $}{}{\1}\@{\+{1}\W\N```\P}
 \'${html}{\'def{readme}{\aref{\pluk_repo/blob/main/README.md}{README.md}}}
 \'${roff}{\'def{readme}{README.md}}
 \'${md}{\'def{readme}{\aref{\pluk_repo/blob/main/README.md}{README.md}}}
+
+\: \datadir: the directory of the data files in the repository (docstep4 item 4), as
+\: a plan file: a link to the repository's tree, the name in roff.
+
+\'${html}{\'def{datadir}{\aref{\pluk_repo/tree/main/doc/data}{\v{doc/data}}}}
+\'${roff}{\'def{datadir}{\v{doc/data}}}
+\'${md}{\'def{datadir}{\aref{\pluk_repo/tree/main/doc/data}{doc/data}}}
 
 \: __o__o__o__O  a line break opportunity
 

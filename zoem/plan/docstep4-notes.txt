@@ -131,3 +131,28 @@ Item 3: the man pages through mandoc (2026-12-11)
     change in the header date only. doc make check clean (groff, mandoc, tidy, links,
     272 examples, 219 operators, 69 options); zoem make smoke passes; pluk make test
     passes, cargo test passes.
+
+
+Item 4: the DESCRIPTION sections (2026-12-11)
+
+  - pluk-sam(7): DESCRIPTION (id sam-description) before 'SAM and BAM': that section's
+    first paragraph, moved, plus two sentences written from the openings of 'Bio
+    operators' and 'NA in SAM processing' (which keep their own openings), with
+    \secref to both. 'SAM and BAM' now opens with its example, as planned (a lead-in
+    line there was offered to the user as an option).
+  - pluk(1): 'The files the examples use are in doc/data of the repository, and the
+    examples run there as written.' at the end of DESCRIPTION. \datadir (pluk.zmm), as
+    \plan and \readme: a link to the repository's tree in HTML and Markdown, the name
+    in roff.
+  - Leftovers of the single manual: pluk-pick 'where this section says otherwise' ->
+    'this page'; pluk-sam's NA section 'This note describes' -> 'This section' (from
+    SAM-NA.md). A search for 'this section/manual/note/document' found no others
+    ('this manual' in pluk(1) means the set of pages).
+  - The other four DESCRIPTIONs reviewed by the user, unchanged.
+  - From item 3: .TH titles stay lower case (the user: as typed, man pluk-sam). The
+    table cell of the message 'SAM reference lengths: header/fasta/shared/conflict'
+    (Messages and reports) now reads 'SAM reference lengths: H/F/S/C', placeholders
+    as in the other rows, the four named in the description (the user): no overflow
+    under mandoc. It was the one use of \wbr{} (item 5).
+  - Results: doc make check clean (groff, mandoc, tidy, links, 272 examples, 219
+    operators, 69 options); pluk make test passes.
