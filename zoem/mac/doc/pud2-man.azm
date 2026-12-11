@@ -431,7 +431,15 @@
    \v{t}: the first line of the man page is \v{'\\" t}, so that \v{man} runs tbl,
    for tables); \v{rulers} (default 0; 1 draws a line above and below each
    verbatim block in the man page); \v{source} (field 4 of \v{.TH}; empty gives
-   the old \v{name tag}).}
+   the old \v{name tag}); \v{date} (field 3 of \v{.TH} and the date of the \html
+   header, e.g. \v{2026-12-11}, a form mandoc parses; empty gives the old
+   \v{day month year}).}
+
+\item{\bf{Page names in troff}}
+\car{
+   A page name (\v{\\xr}, \v{\\secref} to another page) is written in bold with
+   its hyphens as \v{\\-}, so that neither groff nor mandoc breaks a line there;
+   the old \v{\\%} before the name worked for groff only.}
 
 \item{\bf{Pages}}
 \car{

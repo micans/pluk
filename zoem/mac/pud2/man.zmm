@@ -13,11 +13,16 @@
 \:------------------------------------------------------------------------+
 \: \env{pud::man}                                                         |
 \:------------------------------------------------------------------------+
-\: \$year \$month \$day \$name \$html_title                               |
+\: \$year \$month \$day \$date \$name \$html_title                        |
 \: \$author \$section \$tag \$synstyle \$defstyle                         |
 \:------------------------------------------------------------------------+
 
 \'import{aephea2/base.zmm}
+
+\: The date of .TH and the HTML header: $date if given (pluk docstep4 item 3: mandoc
+\: parses e.g. 2026-12-11 and warns about what it cannot parse), otherwise
+\: '$day $month $year' as before.
+\'def{_pud_man_date}{\'if{\'cmp{eq}{\get{pud::man}{$date}}{}}{\get{pud::man}{$day} \get{pud::man}{$month} \get{pud::man}{$year}}{\get{pud::man}{$date}}}
 
                \'switch{\__device__}{
 {html}{}
@@ -35,6 +40,8 @@
    {$year}         {y*e*a*r}
    {$month}        {m*o*n*t*h}
    {$day}          {0}
+   {$date}         {}          \: .TH field 3 as is (e.g. 2026-12-11, which mandoc
+                               \: parses); empty: '$day $month $year'
    {$name}         {n*a*m*e}
    {$html_title}   {t*i*t*l*e}
    {$html_keywords} {manual}
@@ -76,7 +83,7 @@
    \: The document's keys, its title and first page, for \page: it begins the
    \: environment again on a new page with these (pluk docstep2 item 4).
    \'setx{_pud_man_keys}{
-      {year}{\$year}{month}{\$month}{day}{\$day}{name}{\$name}
+      {year}{\$year}{month}{\$month}{day}{\$day}{date}{\$date}{name}{\$name}
       {html_title}{\$html_title}{html_keywords}{\$html_keywords}{author}{\$author}
       {tag}{\$tag}{source}{\$source}{synstyle}{\$synstyle}{defstyle}{\$defstyle}
       {section}{\$section}{css_link}{\$css_link}{tocnum}{\$tocnum}
@@ -194,7 +201,7 @@
 \@{.\\" Copyright (c) } \get{pud::man}{$year} \get{pud::man}{$author}
 \@{\N.TH\S} \@{\"\+{2}}\get{pud::man}{$name}\@{\+{1}\"} \:/ <------------------
 \get{pud::man}{$section} \:/ <-------------------------------------------------
-"\get{pud::man}{$day} \get{pud::man}{$month} \get{pud::man}{$year}" \:/ <------
+"\_pud_man_date" \:/ <---------------------------------------------------------
 "\'if{\'cmp{eq}{\get{pud::man}{$source}}{}}{\get{pud::man}{$name} \get{pud::man}{$tag}}{\get{pud::man}{$source}}" \:/ <---
 "\"_pud_man_makecat" " \: <----------------------------------------------------
 \"generic::troff-defs"
@@ -259,7 +266,7 @@
 
    \: header and main (pluk docstep1 item 8).
    \<header class="docheader">{\<p>{
-      \get{pud::man}{$day} \get{pud::man}{$month} \get{pud::man}{$year}\~\~\~
+      \_pud_man_date\~\~\~
       \bf{\get{pud::man}{$name}}  \: no link to a .ps file: none is made (pluk docstep1)
       \get{pud::man}{$tag}
    }}
@@ -621,8 +628,11 @@
    }
    {roff}{
       \'def{_pud_man_seccap#1}{\@{\\(lq}\ref{\1}{cap}\@{\\(rq}}
-      \: \%: no line break at the hyphen of a name (xref-\na(1)).
-      \'def{_pud_man_pagename#2}{\@{\\%}\bf{\1}(\2)}
+      \: The name in the third filter layer (code, as \v), which writes its hyphens
+      \: as \- (pluk docstep4 item 3): no line break there in groff or mandoc. The
+      \: \% before the name did that for groff only, and as '(\%name' it allowed a
+      \: break after the parenthesis, with a hyphen.
+      \'def{_pud_man_pagename#2}{\@{\\fB\+{3}}\1\@{\+{1}\\fP}(\2)}
    }
    {md}{
       \'def{_pud_man_seccap#1}{\iref{\1}{\ref{\1}{cap}}}

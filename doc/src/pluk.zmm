@@ -11,6 +11,7 @@
 \:  \file{name}               a data file in data/ beside the document (decision 4)
 \:  \plan{name}               a file in the repository's plan/ directory (decision 4)
 \:  \pluk_version             the version, from the stamp file (decision 9)
+\:  \pluk_date                the date of the man pages (docstep4 item 3)
 \:  \op{NAME}                 an operator entry: heading and generated signature
 \:                            (docstep3 item 3)
 \:  \notest                   Markdown: the next console block is not run
@@ -20,6 +21,11 @@
 \: build/stamp.version is written by the Makefile from pluk/Cargo.toml.
 
 \'setx{pluk_version}{\'tr{{delete}{[:space:]}}{\'zinsert{stamp.version}}}
+
+\: The date of the man pages (.TH; docstep4 item 3), set by hand, so that a build
+\: gives the same pages on any day; update it with the version or the text.
+
+\'set{pluk_date}{2026-12-11}
 
 \'set{pluk_repo}{https://github.com/micans/pluk}
 

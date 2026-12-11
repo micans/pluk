@@ -77,3 +77,57 @@ Item 1b: the data files into doc/data/ (2026-12-11)
   - Results: pluk-manual.md changes in its 12 data links only; doc make check clean
     (272 examples), make update a no-op; pluk make test passes (448, 288 examples);
     zoem make smoke passes.
+
+
+Item 3: the man pages through mandoc (2026-12-11)
+
+  - Survey: mandoc -T lint -W all on the five pages gave 1631 messages: 334 x 3 from
+    the verbatim block (.di unsupported; the \f[CR] and \fR arguments of .nf and .fi
+    skipped), 3 unknown .ZV, 50 .br after .sp or .SS, 5 unparsable .TH dates, 5 lower
+    case titles and 571 lines over 80 bytes (style). Renderings compared word by word
+    (groff -k -Tutf8 against mandoc -T utf8, indentation and spacing normalised).
+  - Verbatim: mandoc has no diversions (by design: it does no page layout), printed
+    the block in place and both rulers after it, and the code lost its font. The
+    diversion only kept a block on one page in paged output. Now .ne with the line
+    count from zoem, \length{\tr{{delete}{^~n}}{\1}} (the user's idea: count the
+    newlines of the source, an estimate, +2 for the rulers), then .nf, .ft CR, .ZR,
+    the block, .ZR, .ft R, .fi. mandoc ignores .ne silently. The old definition stays
+    as verbatim_diversion (the user: working code as documentation; not used). The
+    PostScript of pluk-ops(7) has one page more (36): the estimate is more cautious
+    than the measured diversion. verbatix: .ft CR / .ft R instead of the font escape
+    arguments of .nf and .fi.
+  - Itemize: the column offset under mandoc came from the escaped newline that ends
+    .ZI and .ZJ (mandoc put a space there inside a macro; the same lines outside a
+    macro rendered right): now \c. Their .br became .sp 0 (a break in both; mandoc
+    warned about .br after a blank line). The itemize logic itself is untouched.
+  - \% before page names: mandoc ignores it and broke pluk-ops(7) at the hyphen;
+    groff, given '(\%\fBpluk-ops', could break after the parenthesis and printed '(-'
+    at the end of a line (pluk-sam(7), twice at 78 columns). The name is now written
+    in the third filter layer (as \v), which gives \- for its hyphens: no break in
+    either formatter.
+  - .TH date: pud2 key {date} (field 3 as is; empty: the old '$day $month $year'),
+    also in the HTML header, which now shows it. pluk.zmm sets \pluk_date by hand
+    (2026-12-11): a build gives the same pages on any day; the user updates it with a
+    version. ISO form, which mandoc parses.
+  - make check: mandoc -T lint -W warning, if mandoc is installed (macOS has it), with
+    'skipping paragraph macro' left out: 7 x .sp 0 of .ZI right after .SS, and 2 x the
+    .br of the level-3 heading before a blank line; mandoc drops them, the output is
+    right but for the next point.
+  - Left (docstep4.txt item 3): lower case titles and the table cell (item 4), long
+    roff lines (item 6). Found while doing it:
+    - the ruler is - under mandoc: mandoc does not expand \*[.T] in a condition (in
+      text it gives utf8), and an unconditional \[u2500] gives <?> under mandoc -T
+      ascii and warnings in groff -Tps, -Tpdf, -Tlatin1;
+    - the level-3 heading (.PP, bold line, .br, .ns) is followed by a blank line under
+      mandoc, which ignores .ns (2 places in pluk(1)); acceptable;
+    - raw UTF-8 in the roff (the middle dot of e.g. i·M) is right with man-db (preconv)
+      and mandoc; zoem's \special maps bytes, so \[pc] is not a one-line change.
+  - Docs: aephea2-base.azm (verbatim, itemize in troff), pud2-man.azm (the date key,
+    page names).
+  - Results: mandoc lint clean at warning level; groff's rendering (-k -Tutf8, 78
+    columns) identical before and after but for the date in the footer and the two
+    '(-' breaks; mandoc and groff renderings equal word for word but for table-cell
+    hyphenation and the known overflow; pluk-manual.md unchanged; the HTML pages
+    change in the header date only. doc make check clean (groff, mandoc, tidy, links,
+    272 examples, 219 operators, 69 options); zoem make smoke passes; pluk make test
+    passes, cargo test passes.

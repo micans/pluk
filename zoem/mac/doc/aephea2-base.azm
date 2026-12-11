@@ -508,7 +508,17 @@
 \car{
    A newline right after the opening brace of \v{\\verbatim} is removed, so that
    the block can start on a line of its own without an empty first line. The old
-   idiom \v{\\verbatim\{\\:} works as before.}
+   idiom \v{\\verbatim\{\\:} works as before.
+   In troff the block is kept on one page with \v{.ne} and its number of lines,
+   counted by zoem, instead of a diversion: mandoc (the \v{man} of macOS and the
+   BSDs) implements no diversions. The old version stays in the source as
+   \v{\\verbatim_diversion}, as documentation of the technique.}
+
+\item{\bf{Itemize in troff}}
+\car{
+   The item macros \v{.ZI} and \v{.ZJ} break with \v{.sp 0} rather than \v{.br}
+   and join the mark to the item text with \v{\\c}, so that mandoc renders them
+   as groff does.}
 
 \item{\bf{Code in troff}}
 \car{

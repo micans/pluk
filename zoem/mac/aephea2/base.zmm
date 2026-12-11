@@ -684,22 +684,27 @@
 [[:space:]]*}{ }{\1}}
 
 
+\: .ZI and .ZJ (pluk docstep4 item 3, for mandoc): they break with .sp 0 rather than
+\: .br (the same in groff; mandoc warns about a .br after a blank line or a heading),
+\: and join the mark to the item text with \c rather than an escaped newline (mandoc
+\: put a space there, one column too many).
+
 \'${roff}{
    \'def{"generic::troff-defs"}{
 \@{\N
 .po 2m
 .de ZI
 .\\" Zoem Indent/Itemize macro I.
-.br
+.sp 0
 'in +\\\\$1
 .nr xa 0
 .nr xa -\\\\$1
 .nr xb \\\\$1
 .nr xb -\\\\w'\\\\$2'
-\\h'|\\\\n(xau'\\\\$2\\h'\\\\n(xbu'\\\\
+\\h'|\\\\n(xau'\\\\$2\\h'\\\\n(xbu'\\\\c
 ..
 .de ZJ
-.br
+.sp 0
 .\\" Zoem Indent/Itemize macro II.
 'in +\\\\$1
 'in +\\\\$2
@@ -707,7 +712,7 @@
 .nr xa -\\\\$2
 .nr xa -\\\\w'\\\\$3'
 .nr xb \\\\$2
-\\h'|\\\\n(xau'\\\\$3\\h'\\\\n(xbu'\\\\
+\\h'|\\\\n(xau'\\\\$3\\h'\\\\n(xbu'\\\\c
 ..
 .de ZR
 .\\" Zoem verbatim Ruler: called before and after a verbatim block; empty here.
@@ -822,24 +827,44 @@
          \: the non-non-breaking variant of verbatim
 
          \def{verbatix#1}{
-            \@{\P.nf \\f[CR]\N\w\+{3}}
+            \@{\P.nf\N.ft CR\N\w\+{3}}
             \_verbatim_lead{\1}
-            \@{\+{1}\W\N.fi \\fR\P}
+            \@{\+{1}\W\N.ft R\N.fi\P}
          }
 
          \def{recipe#1}{\verbatim{\1}}       \: see html
 
+         \: verbatim keeps the block on one page (paged output: groff -Tps, -Tpdf,
+         \: man -t) with .ne and the number of lines of the block, counted by zoem
+         \: (the newlines of the source; an estimate is enough). It replaced the
+         \: diversion of verbatim_diversion below (pluk docstep4 item 3): mandoc
+         \: (the man of macOS and the BSDs) implements no diversions, printed the
+         \: block in place and both rulers after it, and skipped the arguments of
+         \: .nf and .fi, so that the code lost its font. mandoc ignores .ne.
+
          \def{verbatim#1}{
-            \@{\P.di ZV\N.in 0\N.nf \\f[CR]\N\w\+{3}}
+            \setx{_verbatim_ne}{\let{\length{\tr{{delete}{^~n}}{\1}}+2}}
+            \@{\P.ne }\_verbatim_ne\@{v\N.nf\N.ft CR\N.ZR\N\w\+{3}}
             \_verbatim_lead{\1}
-            \@{\+{1}\W\N.fi \\fR\N.in\N.di\N.ne \\n(dnu+2v\N}
-            \@{\N.nf \\f[CR]\N.ZR\N.ZV\N.ZR\N.fi \\fR\P}
+            \@{\+{1}\W\N.ZR\N.ft R\N.fi\P}
          }
 
          \: .ZR before and after the block: a hook, empty by default (troff-defs),
          \: redefined by pud2/man.zmm for {rulers}{1} (lines around code; pluk
          \: docstep1 item 5, docstep2 item 4).
          \: .ne counts two lines for them.
+
+         \: verbatim_diversion: the verbatim of aephea up to 12-248, kept as
+         \: documentation of the diversion technique (groff only; not used).
+         \: .nf and .fi carry a font escape as an argument: groff interprets it,
+         \: mandoc skips it.
+
+         \def{verbatim_diversion#1}{
+            \@{\P.di ZV\N.in 0\N.nf \\f[CR]\N\w\+{3}}
+            \_verbatim_lead{\1}
+            \@{\+{1}\W\N.fi \\fR\N.in\N.di\N.ne \\n(dnu+2v\N}
+            \@{\N.nf \\f[CR]\N.ZR\N.ZV\N.ZR\N.fi \\fR\P}
+         }
 
          \: Jan van der Steen is to blame for this :)
 

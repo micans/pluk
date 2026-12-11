@@ -6,7 +6,7 @@
 #                stylesheet beside them and the data files in html/data; man/, man1/pluk.1 and
 #                man7/pluk-*.7 (man -M doc/man pluk-sam)
 #   make check   lint the sources for Markdown (tools/azmlint.py), the man pages
-#                through groff, the HTML pages through tidy and their links
+#                through groff and mandoc, the HTML pages through tidy and their links
 #                (tools/htmllinks.py); on pluk-manual.md: the console examples, the
 #                operator and option references against pluk (pluk/test's doccheck.py,
 #                opscheck.py, optcheck.py --strict, as pluk's make test runs them)
@@ -129,12 +129,21 @@ man/man7/%.7: $(BUILD)/%.7 | man/man7
 
 # azmlint.py: prose lines of the sources that would start Markdown syntax.
 # htmllinks.py: the relative links of the pages resolve to files and ids.
+# mandoc (the man of macOS and the BSDs; docstep4 item 3), if installed: lint at
+# warning level, its 'skipping paragraph macro' left out (a break or space next to a
+# heading or a blank line that mandoc drops; the output is right).
 check: all
 	$(PYTHON) tools/azmlint.py $(PARTS)
 	@for f in $(MAN); do \
 	  w=$$(groff -t -ww -z -Tutf8 -man $$f 2>&1); \
 	  if [ -n "$$w" ]; then echo "$$f: $$w"; exit 1; fi; \
 	done; echo "check: groff clean ($(words $(MAN)) man pages)"
+	@if command -v mandoc >/dev/null; then \
+	  for f in $(MAN); do \
+	    w=$$(mandoc -T lint -W warning $$f 2>&1 | grep -v 'skipping paragraph macro'); \
+	    if [ -n "$$w" ]; then echo "$$w"; exit 1; fi; \
+	  done; echo "check: mandoc clean ($(words $(MAN)) man pages)"; \
+	else echo "check: no mandoc, skipped"; fi
 	@for f in $(HTML); do tidy -q -e $$f || exit 1; done; \
 	  echo "check: tidy clean ($(words $(HTML)) pages)"
 	$(PYTHON) tools/htmllinks.py $(HTML)

@@ -56,6 +56,22 @@ Layout after the move (decided 2026-12-11):
 
 3. The man pages through mandoc (now on this machine): mandoc -T lint on the six roff
    pages, the rendering compared with groff's; fixes in pud2. Commit.
+   Agreed 2026-12-11 after the survey (notes): verbatim without the diversion (mandoc
+   has none): .ne with a line count from zoem, the diversion version kept as
+   verbatim_diversion (documentation); .ZI/.ZJ end in \c (mandoc added a space);
+   page names \fBpluk\-ops\fP(7) without \%; redundant .br; a date in .TH; the
+   ruler character under mandoc if cheap; make check runs mandoc -T lint -W warning.
+   Left, with where they come into view:
+   - the lower case .TH titles (mandoc style level): the user decides, item 4;
+   - the table cell header/fasta/shared/conflict overflows under mandoc (no break at
+     \:): a text change, item 4;
+   - roff source lines over 80 bytes: only if the roff is read or committed, item 6;
+   - found while doing it (notes): the ruler is - under mandoc (not cheap); a blank
+     line after a level-3 heading under mandoc (no .ns); raw UTF-8 (the middle dot)
+     stays in the roff.
+   DONE 2026-12-11 (notes): mandoc lint clean at warning level (from 1631 messages);
+   groff's rendering unchanged but for the date and the '(-' break; make check runs
+   mandoc.
 
 4. The DESCRIPTION sections. pluk-sam(7) gets one, largely from its own text: the first
    paragraph of 'SAM and BAM' moves into it (that section then opens with its example),

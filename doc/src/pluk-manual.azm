@@ -16,6 +16,7 @@
    {year}{}
    {month}{}
    {day}{}
+   {date}{\pluk_date}
    {tag}{\pluk_version}
    {source}{pluk \pluk_version}
    {css_link}{pluk.css}
