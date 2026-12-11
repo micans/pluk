@@ -272,6 +272,7 @@ Nearly all pick command lines are also valid pluk invocations.
 
 ## Where next
 
-- [The pluk manual](doc/PLUK-MANUAL.md): everything above in detail, and the rest.
+- [The pluk manual](doc/pluk-manual.md): everything above in detail, and the rest.
 - `pluk --help` for the options, `pluk -l` for the operators.
-- [SAM-NA.md](doc/SAM-NA.md): what happens when a SAM value cannot be computed.
+- [NA in SAM processing](doc/pluk-manual.md#na): what happens when a SAM value cannot be
+  computed.

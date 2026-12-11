@@ -15,29 +15,33 @@ p=../target/release/pluk
 test: runpluk runtestopt rundiff rundoc
 	@echo "--- All tests passed ---"
 
-# The console examples of the documents in ../../doc and ../../README.md, run and compared, and the
+# The console examples of the manual and of ../../README.md, run and compared, and the
 # operator reference of the manual checked against pluk --list-ops-tsv
-# (plan/MANUAL.design.txt sections 3 and 4; Python 3). After a change to an operator:
-# python3 opscheck.py --update $(p) ../../doc/PLUK-MANUAL.md
-# optcheck.py --strict: the option reference of the manual (section 15) and pluk --help
-# must name the same options (plan/step34.txt decision 6).
+# (plan/MANUAL.design.txt sections 3 and 4; Python 3).
+# optcheck.py --strict: the option reference of the manual (the page pluk-options(7))
+# and pluk --help must name the same options (plan/step34.txt decision 6).
+# The manual, ../../doc/pluk-manual.md, is generated from the zoem sources in
+# ../../doc/src and committed (zoem/plan/docstep4.txt): checking it needs no zoem.
 # README.md (the introduction) names its files doc/..: it runs with --copy.
-DOCS = ../../doc/SAM-NA.md ../../doc/PLUK-MANUAL.md --copy ../../doc ../../README.md
+MANUAL = ../../doc/pluk-manual.md
+DOCS = $(MANUAL) --copy ../../doc ../../README.md
 
 rundoc:
-	@python3 doccheck.py $(p) $(DOCS)
-	@python3 opscheck.py $(p) ../../doc/PLUK-MANUAL.md
-	@python3 -B optcheck.py --strict $(p) ../../doc/PLUK-MANUAL.md
+	@python3 -B doccheck.py $(p) $(DOCS)
+	@python3 -B opscheck.py $(p) $(MANUAL)
+	@python3 -B optcheck.py --strict $(p) $(MANUAL)
 
-# Changing an example in a document (plan/step34.txt decision 5):
+# Changing an example (plan/step34.txt decision 5):
 #   a. edit the command in the document;
 #   b. make docupdate in pluk/ (builds pluk; rewrites the output shown for each example
-#      that no longer matches, keeping '...' and 'pluk:' lines, then aligns it; a 'pluk:'
-#      line that no longer matches is reported, to be fixed by hand);
-#   c. git diff doc README.md, to review the new output;
+#      of README.md that no longer matches, keeping '...' and 'pluk:' lines, then aligns
+#      it; a 'pluk:' line that no longer matches is reported, to be fixed by hand);
+#      for the manual: make update, then make, in ../../doc (needs zoem), which writes
+#      into the sources ../../doc/src/parts and regenerates pluk-manual.md;
+#   c. git diff ../../doc ../../README.md, to review the new output;
 #   d. make test.
 docupdate:
-	@python3 -B doccheck.py --update $(p) $(DOCS)
+	@python3 -B doccheck.py --update $(p) --copy ../../doc ../../README.md
 
 # A failing invocation does not stop the others; its output is compared as usual.
 .IGNORE: runpluk runtestopt

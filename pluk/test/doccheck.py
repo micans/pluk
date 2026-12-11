@@ -115,7 +115,9 @@ def examples(path):
 
 LINK = re.compile(r'\]\(([^)\s]+)\)')
 NUM = r'\d+(?:\.\d+)?'
-SECTION = re.compile(r'(\S+\.(?:txt|md)\s+)?\b[Ss]ections?\s+(' + NUM + r'(?:(?:,\s*|\s+and\s+|\s+to\s+)' + NUM + r')*)')
+# The file name may end a link, [plan/X.txt](URL) section 6, hence the optional ')'
+# (zoem docstep1 item 6).
+SECTION = re.compile(r'(\S+\.(?:txt|md)\)?\s+)?\b[Ss]ections?\s+(' + NUM + r'(?:(?:,\s*|\s+and\s+|\s+to\s+)' + NUM + r')*)')
 HEADING = re.compile(r'^#{2,4}\s+(' + NUM + r')\.?\s')
 
 
@@ -198,6 +200,12 @@ def refill(expected, actual, merged):
     return result + new[taken:]
 
 
+def subdirs(directory, names):
+    """For copytree: the files of a directory only. doc/ holds the sources and outputs of
+    the zoem build in subdirectories (zoem/plan/docstep4.txt), which no example uses."""
+    return [n for n in names if os.path.isdir(os.path.join(directory, n))]
+
+
 def check(pluk, document, copy=None, update=False):
     """Run the examples of one document; the number run, the list of failures (text) and,
     with update, the replacements (start, end, indent, lines). With copy (a directory) the
@@ -207,10 +215,11 @@ def check(pluk, document, copy=None, update=False):
     try:
         if copy is None:
             here = os.path.join(work, 'doc')
-            shutil.copytree(os.path.dirname(os.path.abspath(document)), here)
+            shutil.copytree(os.path.dirname(os.path.abspath(document)), here, ignore=subdirs)
         else:
             here = work
-            shutil.copytree(copy, os.path.join(work, os.path.basename(os.path.normpath(copy))))
+            shutil.copytree(copy, os.path.join(work, os.path.basename(os.path.normpath(copy))),
+                            ignore=subdirs)
         env = dict(os.environ)
         env['PATH'] = os.path.dirname(os.path.abspath(pluk)) + os.pathsep + env.get('PATH', '')
         runs = examples(document)

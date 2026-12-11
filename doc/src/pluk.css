@@ -1,0 +1,264 @@
+/* START aephea2/base.css
+ *
+ * The stylesheet of aephea2/pud2: embedded in each page by pud2/man.zmm, or linked
+ * (pud::man key css_link) and shipped beside the pages. Made for the pluk
+ * documentation (pluk/zoem/plan/docstep1.txt, items 4 and 8) and made aephea2's
+ * default in docstep2 item 4. It covers the markup of aephea2/pud2: lists and their
+ * labels, paragraph classes, pre.verbatim, the table of contents, tables, the faq
+ * section headers. System fonts only, no external resources. Colours are variables,
+ * so that dark mode and print only redefine them.
+ */
+
+:root {
+   --fg:          #1f2328;
+   --muted:       #59636e;
+   --bg:          #ffffff;
+   --link:        #0b5cad;
+   --link-seen:   #5a3d9e;
+   --code-bg:     #f6f8fa;
+   --code-border: #d6dce2;
+   --rule:        #d6dce2;
+   --head-bg:     #f6f8fa;
+}
+
+@media (prefers-color-scheme: dark) {
+   :root {
+      --fg:          #e2e8ee;
+      --muted:       #9aa3ad;
+      --bg:          #12161c;
+      --link:        #6cb2ff;
+      --link-seen:   #b79cff;
+      --code-bg:     #1a2029;
+      --code-border: #343c47;
+      --rule:        #343c47;
+      --head-bg:     #1a2029;
+   }
+}
+
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* A prose column of limited width, centred; ragged right. */
+body {
+   max-width: 46rem;
+   margin: 0 auto;
+   padding: 1rem 1.25rem 4rem;
+   font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+                "Noto Sans", "Liberation Sans", Arial, sans-serif;
+   font-size: 1rem;
+   line-height: 1.6;
+   color: var(--fg);
+   background: var(--bg);
+   text-align: left;
+}
+
+/* The line with name and version above the title. */
+.docheader {
+   margin: 0 0 1.5rem;
+   font-size: 0.85rem;
+   color: var(--muted);
+}
+.docheader b { font-weight: 600; }
+
+/* Headings: quiet, a thin rule under the section headings. */
+h1, h2, h3, h4 { line-height: 1.25; font-weight: 600; }
+h1 { font-size: 1.9rem; margin: 0 0 1rem; }
+h2 {
+   font-size: 1.35rem;
+   margin: 2.2rem 0 0.8rem;
+   padding-bottom: 0.3rem;
+   border-bottom: 1px solid var(--rule);
+}
+h3 { font-size: 1.1rem; margin: 1.8rem 0 0.6rem; }
+h4 { font-size: 1rem; margin: 1.4rem 0 0.4rem; }
+
+p { margin-top: 0.85em; }
+
+/* Links: coloured, underlined only on hover. */
+a:link     { color: var(--link);      text-decoration: none; }
+a:visited  { color: var(--link-seen); text-decoration: none; }
+a:hover    { text-decoration: underline; }
+
+/* Code. */
+tt, code, kbd, pre {
+   font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+                "DejaVu Sans Mono", "Liberation Mono", monospace;
+}
+tt, code {
+   font-size: 0.875em;
+   padding: 0.1em 0.3em;
+   background: var(--code-bg);
+   border-radius: 4px;
+}
+a tt, a code { background: none; padding: 0; }
+
+/* Console blocks: shaded, bordered, scrolling sideways rather than wrapping. */
+pre {
+   margin: 1em 0;
+   padding: 0.75em 1em;
+   font-size: 0.85rem;
+   line-height: 1.45;
+   white-space: pre;
+   overflow-x: auto;
+   background: var(--code-bg);
+   border: 1px solid var(--code-border);
+   border-radius: 6px;
+}
+
+/* Paragraphs (base.zmm: par, car, cpar, ccar). A carry-on paragraph continues the
+ * text after a block, e.g. inside a list item after a console block. */
+p.car, p.ccar { margin-top: 0; margin-bottom: 0; }
+
+/* Lists: ul.itemize; items <li> with classes flow-compact or flow-cascade and
+ * align-left or align-right, and the variables --indent (itemize's textindent)
+ * and --itemmargin (itemmargin), in em; all per item, since a list may change them
+ * between its items (docstep2 item 4b). Bullet items: an ordinary list, with a
+ * little space below each. An item with a label (class labelled, the label in
+ * span.itemlabel) is laid out as aephea always did: its text a block indented by
+ * --indent, the label in the margin on the first line (flow compact) or on a line
+ * of its own above the text (flow cascade); the space between such items is
+ * itemize's interitem alone (a top margin set per item). The space above a list is
+ * itemize's margintop (set on the <ul>); none below, as in the old aephea. */
+ul.itemize       { margin: 0; padding-left: 1.5em; }
+ul.itemize > li:not(.labelled) { margin-bottom: 0.35em; }
+li::marker       { color: var(--muted); }
+li.labelled, li.intermezzo { list-style: none; }
+li.labelled {
+   position: relative;
+   margin-left: calc(var(--indent, 2em) - 1.5em);
+}
+.itemlabel       { white-space: nowrap; }
+/* Child selectors (>), not descendant ones: a list nested in an item of another
+ * list must not get the outer list's rules (a compact list inside a cascade item
+ * got both and its labels moved out of the text; docstep2 item 4b).
+ * Compact, left-aligned: the label floats in the margin, starting at the list's
+ * edge, with at least the margin's width (less a gap); a label that fits leaves the
+ * text where it is, a wider one pushes the first line of the text along, the
+ * following lines stay at the indent. Each item starts below the previous label.
+ * Compact, right-aligned: the label ends at --itemmargin from the list's edge, as
+ * in troff (.ZJ), and a wider one sticks out to the left of that edge. */
+ul.itemize > li.labelled.flow-compact { clear: left; }
+ul.itemize > li.labelled.flow-compact.align-left > .itemlabel {
+   float: left;
+   margin-left: calc(-1 * var(--indent, 2em));
+   min-width: calc(var(--indent, 2em) - 0.3em);
+   padding-right: 0.3em;
+}
+ul.itemize > li.labelled.flow-compact.align-right > .itemlabel {
+   position: absolute;
+   right: calc(100% + var(--indent, 2em) - var(--itemmargin, 1em));
+}
+ul.itemize > li.labelled.flow-cascade > .itemlabel {
+   display: block;
+   margin-left: calc(-1 * var(--indent, 2em));
+}
+/* Cascade, right-aligned: the label on its own line ends at --itemmargin from the
+ * list's edge, as in troff (.ZJ) and the old HTML; flex-end alignment lets a wider
+ * label stick out to the left. */
+ul.itemize > li.labelled.flow-cascade.align-right > .itemlabel {
+   display: flex;
+   justify-content: flex-end;
+   width: var(--itemmargin, 1em);
+}
+li.intermezzo    { margin-left: -1.5em; }
+
+/* Header line and table of contents. On narrow screens the contents follow the
+ * title; from 78rem on they sit fixed to the left of the text column (column
+ * 46rem centred, a gap of 2rem, the contents 13rem: 50% - 23rem - 2rem - 13rem). */
+.docheader p { margin: 0; }
+nav.toc {
+   margin: 0 0 1.5rem;
+   padding: 0.2rem 0 0.2rem 1rem;
+   border-left: 3px solid var(--rule);
+   font-size: 0.9rem;
+   line-height: 1.4;
+}
+nav.toc ul      { list-style: none; margin: 0; padding: 0; }
+nav.toc li      { margin: 0.3em 0; }
+nav.toc a:link, nav.toc a:visited { color: var(--fg); }
+nav.toc a:hover { color: var(--link); }
+/* The sections of the current page (a document split into pages, item 9). */
+nav.toc li.here { border-left: 2px solid var(--link); margin-left: calc(-1rem - 3px);
+                  padding-left: calc(1rem + 1px); }
+/* Subsections (pud2 sec2, sec3) nest, indented 1rem a level. The mark of the
+ * current page reaches the left edge from any depth; inside a marked entry its
+ * marked subsections need none of their own. */
+nav.toc ul ul   { padding-left: 1rem; }
+nav.toc li li.here    { margin-left: calc(-2rem - 3px); padding-left: calc(2rem + 1px); }
+nav.toc li li li.here { margin-left: calc(-3rem - 3px); padding-left: calc(3rem + 1px); }
+nav.toc li.here li.here { border-left: none; margin-left: 0; padding-left: 0; }
+
+/* On the further pages of a split document: the document title, linking to its
+ * first page. */
+.docup { margin: 0 0 1rem; font-size: 1.1rem; font-weight: 600; }
+.toctitle {
+   margin: 0 0 0.4em;
+   font-size: 0.75rem;
+   font-weight: 600;
+   letter-spacing: 0.06em;
+   text-transform: uppercase;
+   color: var(--muted);
+}
+@media (min-width: 78rem) {
+   nav.toc {
+      position: fixed;
+      top: 5rem;
+      left: calc(50% - 38rem);
+      width: 13rem;
+      max-height: calc(100vh - 7rem);
+      overflow-y: auto;
+      margin: 0;
+   }
+}
+
+/* Tables: header row, rules between rows, scrolling when wider than the column. */
+table {
+   display: block;
+   max-width: 100%;
+   overflow-x: auto;
+   margin: 1.2em 0;
+   border-collapse: collapse;
+   font-size: 0.9rem;
+   line-height: 1.45;
+}
+th, td {
+   padding: 0.45em 0.8em;
+   text-align: left;
+   vertical-align: top;
+   border-bottom: 1px solid var(--rule);
+}
+th {
+   font-weight: 600;
+   background: var(--head-bg);
+   border-bottom: 2px solid var(--rule);
+}
+
+.right  { text-align: right; }
+.center { text-align: center; }
+/* Tables (base.zmm, item 10): rowsep none, no rules between the body rows. */
+table.rowsep-none td { border-bottom: none; }
+.left   { text-align: left; }
+.nowrap { white-space: nowrap; }
+.smallcaps { font-size: smaller; text-transform: uppercase; }
+
+/* From aephea's base.css: the spacing environment, and links that do not stand out
+ * (iref_quiet, lref_quiet: the faq numbers). */
+div.indent { margin-left: 8%; margin-right: 0%; }
+a.quiet:link, a.quiet:visited { color: inherit; }
+
+/* The section headers of pud2/faq.zmm (were <div align=center>). */
+h3.faqsec { text-align: center; }
+
+/* Print: black on white, full width, code wrapped rather than cut off. */
+@media print {
+   :root {
+      --fg: #000; --muted: #444; --bg: #fff; --link: #000; --link-seen: #000;
+      --code-bg: #fff; --code-border: #999; --rule: #999; --head-bg: #fff;
+   }
+   body { max-width: none; padding: 0; font-size: 10.5pt; }
+   pre { white-space: pre-wrap; overflow: visible; break-inside: avoid; }
+   nav.toc { position: static; }
+   h2, h3 { break-after: avoid; }
+   table { display: table; }
+}
+
+/* END aephea2/base.css */

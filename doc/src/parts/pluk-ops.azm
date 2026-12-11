@@ -1,0 +1,1738 @@
+\: The text of the man page pluk-ops(7), the operator reference (docstep3 decision 2):
+\: section 16 of the manual. Input by the wrapper pluk-ops.azm and by the all-in-one
+\: pluk-manual.azm.
+\: Converted from doc/PLUK-MANUAL.md by tools/md2azm.py (item 5).
+
+\sec{ops-description}{DESCRIPTION}
+
+\par{
+   Every operator, by category, in the order of \v{pluk -l}. The line under each name (operands, result, short description) is generated from \v{pluk --list-ops-tsv} and checked by the test suite; the text below it is the description.}
+
+\sec{ops-stack}{stack}
+
+\op{dup}
+
+\par{
+   Pushes a second copy of the top value. \v{pop} removes the top value and \v{xch} exchanges the top two; with them a value can be reused or put in place without computing it again.}
+
+\console{
+$ pluk picker d::fruit,dup,cat p::^a^b,pop x::^a^b,xch < harvest.txt
+picker  d           p  x
+Annie   appleapple  a  ba
+Bert    pearpear    a  ba
+...
+}
+
+\op{pop}
+
+\par{
+   Removes the top value of the stack. Example under \v{dup}.}
+
+\op{xch}
+
+\par{
+   Exchanges the top two values of the stack. Example under \v{dup}.}
+
+\sec{ops-string}{string}
+
+\op{cat}
+
+\par{
+   Concatenates x and y. A number is written as text first, as it would be in the output (with \v{--num-perl} as Perl writes it). \v{len} gives the length in bytes, so the length of a computed number depends on how it is written: 0.1 + 0.2 is written 0.30000000000000004.}
+
+\console{
+$ pluk picker c::picker:fruit,cat n::picker,len l::^0.1^0.2,add,len < harvest.txt
+picker  c           n  l
+Annie   Annieapple  5  19
+Bert    Bertpear    4  19
+...
+}
+
+\op{len}
+
+\par{
+   The length of x in bytes (a multi-byte character counts all its bytes). Example under \v{cat}.}
+
+\op{lc}
+
+\par{
+   Changes the ASCII letters of x to lower case (\v{lc}) or upper case (\v{uc}); other bytes are unchanged. \v{rev} reverses x byte by byte; \v{rot13} rotates the ASCII letters by 13 places (applied twice it gives x back).}
+
+\console{
+$ pluk picker l::picker,lc u::picker,uc r::picker,rev t::picker,rot13 < harvest.txt
+picker  l      u      r      t
+Annie   annie  ANNIE  einnA  Naavr
+Bert    bert   BERT   treB   Oreg
+...
+}
+
+\op{uc}
+
+\par{
+   Upper case of the ASCII letters of x. Example under \v{lc}.}
+
+\op{rev}
+
+\par{
+   Reverses x byte by byte (a multi-byte character is reversed too, and no longer valid). Example under \v{lc}.}
+
+\op{rot13}
+
+\par{
+   Rotates the ASCII letters of x by 13 places. Example under \v{lc}.}
+
+\op{substr}
+
+\par{
+   The part of x that starts at offset i (counting from 0) and is k bytes long, as Perl's substr: a negative i counts from the end of x, a negative k leaves that many bytes off the end. A part that lies outside x is empty. i and k must be integers, otherwise the result is NA.}
+
+\console{
+$ pluk tree a::tree^1^2,substr b::tree^-2^9,substr c::tree^0^-1,substr d::tree^7^1,substr < harvest.txt
+tree  a   b   c   d
+A12   12  12  A1
+P03   03  03  P0
+...
+}
+
+\op{head}
+
+\par{
+   \v{head} keeps the first k bytes of x, \v{tail} the last k; \v{skip} drops the first k, \v{shed} the last k. k is clamped to the length of x (a k beyond it takes or drops everything, a negative k counts as 0); a k that is not an integer gives NA.}
+
+\console{
+$ pluk picker h::picker^2,head t::picker^2,tail s::picker^2,skip d::picker^2,shed a::picker^99,head < harvest.txt
+picker  h   t   s    d    a
+Annie   An  ie  nie  Ann  Annie
+Bert    Be  rt  rt   Be   Bert
+...
+}
+
+\op{tail}
+
+\par{
+   The last k bytes of x. Example under \v{head}.}
+
+\op{skip}
+
+\par{
+   x without its first k bytes. Example under \v{head}.}
+
+\op{shed}
+
+\par{
+   x without its last k bytes. Example under \v{head}.}
+
+\op{strim}
+
+\par{
+   Removes nx bytes from the start and ny bytes from the end of s. A negative count is 0; a count that is not an integer gives NA.}
+
+\console{
+$ pluk tree s::tree^1^1,strim p::picker^0^2,strim < harvest.txt
+tree  s  p
+A12   1  Ann
+P03   0  Be
+...
+}
+
+\op{ppl}
+
+\par{
+   Pads x with spaces to a width of N bytes: \v{ppl} adds them on the right (left-aligned), \v{ppr} on the left (right-aligned); \v{zp} pads on the left with zeroes. An x that is already N bytes or longer is unchanged. A negative width, or one that is not an integer, gives NA. \v{zp} pads the text as it is, so -2 to width 4 is 00-2. (Below the padded values are put between brackets, to show the spaces.)}
+
+\console{
+$ pluk picker 'l::^[:fruit^7,ppl,cat^],cat' 'r::^[:fruit^7,ppr,cat^],cat' z::bruised^3,zp n::^-2^4,zp < harvest.txt
+picker  l          r          z    n
+Annie   [apple  ]  [  apple]  002  00-2
+Bert    [pear   ]  [   pear]  000  00-2
+...
+}
+
+\op{ppr}
+
+\par{
+   x left-padded with spaces to width N (right-aligned). Example under \v{ppl}.}
+
+\op{zp}
+
+\par{
+   x left-padded with zeroes to width N. Example under \v{ppl}.}
+
+\op{nchar}
+
+\par{
+   The number of non-overlapping occurrences of the string c in x; c may be longer than one byte. An empty c counts 0.}
+
+\console{
+$ pluk picker n::picker^n,nchar e::fruit^pp,nchar < harvest.txt
+picker  n  e
+Annie   2  1
+Bert    0  0
+...
+}
+
+\op{catall}
+
+\par{
+   Concatenates all values on the stack, from the bottom up; \v{joinall} joins them with the top value as separator; \v{join} joins just x and y with j. An empty stack gives an empty string; joining an NA gives NA.}
+
+\console{
+$ pluk a::picker:fruit:tree,catall j::picker:fruit:tree^-,joinall 'k::picker:fruit^%20&%20,join' < harvest.txt
+a              j                k
+AnnieappleA12  Annie-apple-A12  Annie & apple
+BertpearP03    Bert-pear-P03    Bert & pear
+...
+}
+
+\op{joinall}
+
+\par{
+   All values on the stack below the top, joined with the top value as separator. Example under \v{catall}.}
+
+\op{join}
+
+\par{
+   x and y joined with separator j. Example under \v{catall}.}
+
+\op{uie}
+
+\par{
+   x, unless x is empty or NA; then y. Useful for a default value.}
+
+\console{
+$ pluk id x v::x^none,uie '@id~[EFG]' < numbers.txt
+id  x    v
+E   nan  nan
+F        none
+G   fox  fox
+}
+
+\op{urlec}
+
+\par{
+   \v{urlec} encodes every byte of x except A-Z a-z 0-9 and _ as %XX (upper-case hexadecimal); \v{urldc} decodes %XX (either case) and leaves everything else, including +, as it is.}
+
+\console{
+$ echo 'Annie & Bert' | pluk -k 1 e::1,urlec d::1,urlec,urldc
+Annie & Bert  Annie%20%26%20Bert  Annie & Bert
+}
+
+\op{urldc}
+
+\par{
+   Decodes %XX in x. Example under \v{urlec}.}
+
+\op{cgsum}
+
+\par{
+   Take a CIGAR string c (a value, not necessarily from SAM input) and a set of operation letters s: \v{cgsum} adds up the lengths of the operations in s, \v{cgmax} gives the largest length (0 if there is none), \v{cgcount} the number of such operations. A CIGAR \v{*} gives 0; a CIGAR that does not parse (also the empty string and lower-case operations) gives NA. Letters in s that are not CIGAR operations count nothing.}
+
+\console{
+$ pluk -q --sam 1 6 m::6^M,cgsum i::6^ID,cgsum x::6^MID,cgmax n::6^ID,cgcount < reads.sam
+read1  3S22M3I8M3D9M  39  6  22  2
+}
+
+\op{cgmax}
+
+\par{
+   The largest length of an operation of s in the CIGAR c. Example under \v{cgsum}.}
+
+\op{cgcount}
+
+\par{
+   The number of operations of s in the CIGAR c. Example under \v{cgsum}.}
+
+\op{md5}
+
+\par{
+   The MD5 digest of the bytes of x, as 32 lower-case hexadecimal digits.}
+
+\console{
+$ pluk picker m::picker,md5 < harvest.txt
+picker  m
+Annie   0a420beb77b963b9a14066f08b7865e8
+Bert    bddfdb28870c5800d938fa0993c46d65
+...
+}
+
+\op{fmtall}
+
+\par{
+   Fills in a format: f is the bottom value of the stack, and each # in it is replaced by the next value, in order (\\# is a literal #). The number of # must equal the number of values: for a constant f a mismatch is an error before input is read, for an f from a column it gives NA for that row.}
+
+\console{
+$ pluk 'f::^#%20picked%20#%20kg:picker:kg,fmtall' < harvest.txt
+f
+Annie picked 14.5 kg
+Bert picked 9.0 kg
+...
+}
+
+\sec{ops-arithmetic}{arithmetic}
+
+\op{add}
+
+\par{
+   The four arithmetic operations and integer division. Integers stay integers as long as the result fits; otherwise the result is a floating-point number. \v{div} always gives a float (written 3.5, or 2 for 6/3); division by zero gives inf, -inf or nan. \v{idiv} and \v{mod} are floored, so that x = y·idiv(x,y) + mod(x,y) and \v{mod} has the sign of y; they need integers, and give NA for a float or a divisor of 0. A value that is not a number gives NA.}
+
+\console{
+$ pluk id x y a::x:y,add s::x:y,sub m::x:y,mul d::x:y,div i::x:y,idiv r::x:y,mod '@id~[ABD]' < numbers.txt
+id  x    y    a                    s     m                     d      i   r
+A   7    2    9                    5     14                    3.5    3   1
+B   -3   4    1                    -7    -12                   -0.75  -1  1
+D   0.1  0.2  0.30000000000000004  -0.1  0.020000000000000004  0.5    NA  NA
+$ pluk d::^7^0,div n::^-7^0,div z::^0^0,div i::^7^0,idiv @picker=Annie < harvest.txt
+d    n     z    i
+inf  -inf  nan  NA
+}
+
+\op{sub}
+
+\par{
+   x minus y. Example under \v{add}.}
+
+\op{mul}
+
+\par{
+   x times y. Example under \v{add}.}
+
+\op{div}
+
+\par{
+   x divided by y, always a float; by zero inf, -inf or nan. Examples under \v{add}.}
+
+\op{idiv}
+
+\par{
+   x divided by y, rounded down (floored); integers only, NA by zero. Examples under \v{add}.}
+
+\op{mod}
+
+\par{
+   x modulo y, with the sign of y; integers only, NA by zero. Example under \v{add}.}
+
+\op{pow}
+
+\par{
+   \v{pow} raises x to the power y and always gives a float. \v{ipow} works in integers: it gives an integer, NA when the result does not fit or when x or y is a float, and a negative y behaves as with \v{pow}.}
+
+\console{
+$ pluk p::^2^10,pow q::^2^10,ipow r::^2^-1,ipow s::^2^70,ipow t::^2.5^2,ipow @picker=Annie < harvest.txt
+p     q     r    s   t
+1024  1024  0.5  NA  NA
+}
+
+\op{ipow}
+
+\par{
+   x to the power y in integers (overflow or a float: NA). Example under \v{pow}.}
+
+\op{max}
+
+\par{
+   The larger (\v{max}) or smaller (\v{min}) of x and y, as it is: an integer stays an integer.}
+
+\console{
+$ pluk id x y a::x:y,max b::x:y,min '@id~[ABG]' < numbers.txt
+id  x    y  a   b
+A   7    2  7   2
+B   -3   4  4   -3
+G   fox  5  NA  NA
+}
+
+\op{min}
+
+\par{
+   The smaller of x and y. Example under \v{max}.}
+
+\op{neg}
+
+\par{
+   Operations on one number: \v{neg} changes the sign, \v{abs} takes the absolute value, \v{sign} gives -1, 0 or 1, \v{sq} squares, \v{incr} and \v{decr} add or subtract 1. Integers stay integers while the result fits.}
+
+\console{
+$ pluk id x n::x,neg a::x,abs s::x,sign q::x,sq i::x,incr d::x,decr '@id~[ABD]' < numbers.txt
+id  x    n     a    s   q                     i    d
+A   7    -7    7    1   49                    8    6
+B   -3   3     3    -1  9                     -2   -4
+D   0.1  -0.1  0.1  1   0.010000000000000002  1.1  -0.9
+}
+
+\op{abs}
+
+\par{
+   The absolute value of x. Example under \v{neg}.}
+
+\op{sign}
+
+\par{
+   -1, 0 or 1, as x is negative, zero or positive (nan for nan). Example under \v{neg}.}
+
+\op{sq}
+
+\par{
+   x squared. Example under \v{neg}.}
+
+\op{incr}
+
+\par{
+   x plus 1. Example under \v{neg}.}
+
+\op{decr}
+
+\par{
+   x minus 1. Example under \v{neg}.}
+
+\op{rand}
+
+\par{
+   A random number in [0, x); for x = 0 in [0, 1). The generator is seeded from the clock, or with \v{--seed=N}, which makes the output reproducible.}
+
+\console{
+$ pluk --seed=42 picker r::^10,rand^2,dd < harvest.txt
+picker  r
+Annie   7.42
+Bert    1.60
+...
+}
+
+\op{addall}
+
+\par{
+   Operators that take every value on the stack. \v{addall} adds them, \v{mulall} multiplies, \v{maxall} and \v{minall} give the largest and smallest (the value itself, as \v{max}), \v{meanall} the mean, \v{hmeanall} the harmonic and \v{gmeanall} the geometric mean of the absolute values (the latter computed from logarithms, so it cannot overflow). NA among the values gives NA. On an empty stack \v{addall} gives 0 and \v{mulall} 1; the others give NA.}
+
+\console{
+$ pluk picker a::kg:bruised:ripeness,addall m::kg:bruised:ripeness,mulall x::kg:bruised:ripeness,maxall n::kg:bruised:ripeness,minall < harvest.txt
+picker  a      m      x     n
+Annie   17.42  26.68  14.5  0.92
+Bert    9.75   0      9.0   0
+...
+$ pluk picker m::kg:ripeness,meanall^2,dd h::kg:ripeness,hmeanall^2,dd g::kg:ripeness,gmeanall^2,dd < harvest.txt
+picker  m     h     g
+Annie   7.71  1.73  3.65
+Bert    4.88  1.38  2.60
+...
+}
+
+\op{mulall}
+
+\par{
+   The product of all values on the stack (1 for an empty stack). Example under \v{addall}.}
+
+\op{maxall}
+
+\par{
+   The largest value on the stack (NA for an empty stack). Example under \v{addall}.}
+
+\op{minall}
+
+\par{
+   The smallest value on the stack (NA for an empty stack). Example under \v{addall}.}
+
+\op{meanall}
+
+\par{
+   The mean of the values on the stack (NA for an empty stack). Example under \v{addall}.}
+
+\op{hmeanall}
+
+\par{
+   The harmonic mean of the absolute values on the stack. Example under \v{addall}.}
+
+\op{gmeanall}
+
+\par{
+   The geometric mean of the absolute values on the stack. Example under \v{addall}.}
+
+\sec{ops-math}{math}
+
+\op{int}
+
+\par{
+   Conversions to a whole number: \v{int} cuts off the fraction (towards zero), \v{floor} rounds down, \v{ceil} rounds up, \v{round} rounds to the nearest integer with halves to the even neighbour (2.5 becomes 2, 3.5 becomes 4). An integer is returned unchanged; a float beyond the integer range stays the whole float it is.}
+
+\console{
+$ printf '2.5\\n3.5\\n-2.5\\n-1.7\\n' | pluk -k 1 i::1,int f::1,floor c::1,ceil r::1,round
+2.5   2   2   3   2
+3.5   3   3   4   4
+-2.5  -2  -3  -2  -2
+-1.7  -1  -2  -1  -2
+}
+
+\op{floor}
+
+\par{
+   x rounded down. Example under \v{int}.}
+
+\op{ceil}
+
+\par{
+   x rounded up. Example under \v{int}.}
+
+\op{round}
+
+\par{
+   x rounded to the nearest integer, halves to even. Example under \v{int}.}
+
+\op{qnl}
+
+\par{
+   Where x falls among the quantile steps of \v{--quant-Q=FILE} (a file of numbers in non-decreasing order, one per line), normalised to (0, 1]: with n steps, \v{qnl} is (the number of steps <= x, plus 1)/(n+1) and \v{qnu} (the number of steps >= x, plus 1)/(n+1). Q must be a constant naming a \v{--quant}; x that is not a number gives NA.}
+
+\console{
+$ printf '5\\n10\\n15\\n' > steps.txt
+$ pluk --quant-Q=steps.txt picker kg l::kg^Q,qnl u::kg^Q,qnu < harvest.txt
+picker  kg    l     u
+Annie   14.5  0.75  0.5
+Bert    9.0   0.5   0.75
+...
+}
+
+\op{qnu}
+
+\par{
+   The normalised quantile of x, upper tail. Example under \v{qnl}.}
+
+\op{sqrt}
+
+\par{
+   Square root, exponentials and logarithms. They give floats; outside their domain the result follows IEEE: the logarithm of 0 is -inf, of a negative number nan, as is the square root of a negative number. \v{log10} and \v{log2} are computed directly (not as log(x)/log(10)).}
+
+\console{
+$ printf '1\\n100\\n0\\n-1\\n' | pluk -k 1 s::1,sqrt e::1,log10 l::1,log2 x::1,exp10
+1    1    0     0                  10
+100  10   2     6.643856189774724  1e+100
+0    0    -inf  -inf               1
+-1   nan  nan   nan                0.1
+}
+
+\op{exp}
+
+\par{
+   e to the power x. Example under \v{sqrt}.}
+
+\op{exp2}
+
+\par{
+   2 to the power x. Example under \v{sqrt}.}
+
+\op{exp10}
+
+\par{
+   10 to the power x. Example under \v{sqrt}.}
+
+\op{log}
+
+\par{
+   The natural logarithm of x. Example under \v{sqrt}.}
+
+\op{log2}
+
+\par{
+   The logarithm of x in base 2. Example under \v{sqrt}.}
+
+\op{log10}
+
+\par{
+   The logarithm of x in base 10. Example under \v{sqrt}.}
+
+\op{sin}
+
+\par{
+   Sine, cosine and tangent of x, in radians.}
+
+\console{
+$ printf '0\\n1\\n' | pluk -k 1 s::1,sin^3,dd c::1,cos^3,dd t::1,tan^3,dd
+0  0.000  1.000  0.000
+1  0.841  0.540  1.557
+}
+
+\op{cos}
+
+\par{
+   The cosine of x (radians). Example under \v{sin}.}
+
+\op{tan}
+
+\par{
+   The tangent of x (radians). Example under \v{sin}.}
+
+\sec{ops-precision}{precision}
+
+\op{dd}
+
+\par{
+   Numbers written with a fixed number of decimals N (an integer from 0 to 1000, otherwise NA): \v{dd} writes x, \v{sn} writes x in scientific notation; \v{frac}, \v{pct} and \v{pml} write x/y, 100·x/y and 1000·x/y. A division by zero gives inf or nan.}
+
+\console{
+$ pluk picker d::ripeness^1,dd s::kg^2,sn f::bruised:kg^3,frac p::bruised:kg^1,pct m::bruised:kg^0,pml < harvest.txt
+picker  d    s         f      p     m
+Annie   0.9  1.45e+01  0.138  13.8  138
+Bert    0.8  9.00e+00  0.000  0.0   0
+...
+}
+
+\op{sn}
+
+\par{
+   x in scientific notation with N decimals. Example under \v{dd}.}
+
+\op{frac}
+
+\par{
+   x/y with N decimals. Example under \v{dd}.}
+
+\op{pct}
+
+\par{
+   x/y as a percentage, with N decimals. Example under \v{dd}.}
+
+\op{pml}
+
+\par{
+   x/y per mille, with N decimals. Example under \v{dd}.}
+
+\sec{ops-dictionary}{dictionary}
+
+\op{map}
+
+\par{
+   \v{map} gives the value of key x in dictionary D; for a key that is not in D it gives D's not-found result: the key itself, the default given with the dictionary (\v{--cd-NAME/DEFAULT=...}), or, with the default \v{__EXIT__}, an error that ends the run with the line number. \v{dord} gives the position (1-based) at which x first appeared in D, counted over everything merged into D in command-line order, and NA for a key that is not in D. D must be a constant naming a dictionary; an NA x gives NA.}
+
+\console{
+$ pluk --cd-PRICE/none=apple:2.10,pear:2.50,cherry:9.00 picker fruit p::fruit^PRICE,map o::fruit^PRICE,dord '@picker~[ABD]' < harvest.txt
+picker  fruit  p     o
+Annie   apple  2.10  1
+Bert    pear   2.50  2
+Dora    plum   none  NA
+}
+
+\op{dord}
+
+\par{
+   The order of key x in dictionary D (NA if absent). Example under \v{map}.}
+
+\sec{ops-branch}{branch}
+
+\op{ifelse}
+
+\par{
+   \v{ifelse} gives x if B is true and y otherwise: a number is true if it is not zero, anything else if it is not empty; an NA B gives NA. \v{test} applies a filter operator T (any of \secref{filters-and-assertions}: \v{/gt/}, \v{~eq~}, \v{=}, \v{~}, \v{~isin~}, \v{/ep/}, \v{/all/}, ...) to x and y and gives 1 or 0; T must be a constant, as must the pattern of \v{~} and the dictionary of \v{~isin~}; where a filter would fail on a value that is not a number, \v{test} gives NA. \v{~hasval~}, \v{~hasnotval~} and the predicates such as \v{/ISNUM} cannot be used in \v{test}.}
+
+\console{
+$ pluk picker kg h::kg^15^/gt/,test w::kg^15^/gt/,test^heavy^light,ifelse 'a::picker^%5E[A-D]^~,test' < harvest.txt
+picker  kg    h  w      a
+Annie   14.5  0  light  1
+Bert    9.0   0  light  1
+...
+}
+
+\op{test}
+
+\par{
+   Filter operator T applied to x and y: 1 or 0. Example under \v{ifelse}.}
+
+\sec{ops-state}{state}
+
+\op{save}
+
+\par{
+   \v{save} stores x in register n and leaves x on the stack; \v{fetch} gives the value stored in register n. Registers hold for one row and are shared by all computes of that row: a later compute can fetch what an earlier one saved, and every row starts without them. A constant register name is checked before input is read: a \v{fetch} that no earlier \v{save} (in compute order) stores is an error. A name taken from a column is looked up per row; a register that was not stored gives NA.}
+
+\console{
+$ pluk picker r::bruised:kg,div^r,save^r,fetch,mul^4,dd s::^r,fetch < harvest.txt
+picker  r       s
+Annie   0.0190  0.13793103448275862
+Bert    0.0000  0
+...
+}
+
+\op{fetch}
+
+\par{
+   The value stored in register n in this row. Example under \v{save}.}
+
+\op{pload}
+
+\par{
+   Column c of the previous row, with \v{--pstore} (or \v{--group}): the value it had after the computes of that row, so that a column can build on its own previous value. c must be a constant naming an input or computed column. Before the first row the value is NA, unless \v{--pstore/LIST/DEFAULT} gives one (\v{--pstore//0}: 0 for every column). \secref{state-across-rows} describes \v{--pstore} and \v{--group}.}
+
+\console{
+$ pluk --pstore//0 picker kg total::^total,pload:kg,add < harvest.txt
+picker  kg    total
+Annie   14.5  14.5
+Bert    9.0   23.5
+...
+}
+
+\op{groupi}
+
+\par{
+   With \v{--group=COL} or \v{--group-first-ref=COL}, rows with the same value in COL follow one another as a group, and the first row of each group is not output (it is the reference for \v{pload}). \v{groupi} is the position of the row in its group (2 for the first row output), \v{groupno} the number of the group. Without \v{--group} they are an error.}
+
+\console{
+$ \{ head -n 1 harvest.txt; tail -n +2 harvest.txt | sort -k2,2; \} | pluk -q --group=fruit fruit picker i::,groupi g::,groupno
+fruit  picker  i  g
+apple  Chen    2  1
+apple  Fenna   3  1
+...
+}
+
+\op{groupno}
+
+\par{
+   The number of the row's group (1-based). Example under \v{groupi}.}
+
+\op{rowno}
+
+\par{
+   \v{rowno} is the number of the data row (1 for the first row after the header; with \v{-k} the first line is row 1), \v{r0wno} the same counted from 0, \v{lineno} the line number in the input. Rows that a filter rejects later still count, so the numbers are those of the input.}
+
+\console{
+$ pluk picker r::,rowno z::,r0wno l::,lineno @fruit=apple < harvest.txt
+picker  r  z  l
+Annie   1  0  2
+Chen    3  2  4
+Fenna   6  5  7
+}
+
+\op{r0wno}
+
+\par{
+   The data row number counted from 0. Example under \v{rowno}.}
+
+\op{lineno}
+
+\par{
+   The line number in the input. Example under \v{rowno}.}
+
+\op{occno}
+
+\par{
+   A running count per value: the first row with a value gets 1, the next row with the same value 2, and so on, over the whole input. Values are compared as text. Each \v{occno} keeps its own count, so two computes with \v{occno} do not influence each other. Only rows that are computed are counted: a row rejected by an \v{@@} filter is not, a row rejected by an \v{@} filter is. An NA operand gives NA and is not counted. With \v{@n/eq/1} it keeps the first row per value (\secref{state-across-rows}).}
+
+\console{
+$ pluk picker fruit n::fruit,occno < harvest.txt
+picker  fruit   n
+Annie   apple   1
+Bert    pear    1
+Chen    apple   2
+Dora    plum    1
+Eamon   cherry  1
+Fenna   apple   3
+Gus     pear    2
+Hilde   plum    2
+}
+
+\sec{ops-time}{time}
+
+\op{now}
+
+\par{
+   The current time in seconds since 1970-01-01 (the epoch), the same for every row of a run only to the second. The example tests that it is past 2001.}
+
+\console{
+$ pluk picker n::,now^1000000000^/gt/,test @picker=Annie < harvest.txt
+picker  n
+Annie   1
+}
+
+\op{ttu}
+
+\par{
+   \v{ttu} reads a time unit, a number followed by one of s m h d w y (a year is 31556952 seconds), and gives seconds; anything else is NA (a constant that is not a time unit is an error before input is read). \v{rttu} writes seconds as days, hours, minutes and seconds (1d,2h,3m,4s; 0 as 0s; a negative number with a minus sign); a float is rounded to the nearest second.}
+
+\console{
+$ pluk a::^1.5d,ttu b::^90061,rttu c::^1.11m,ttu,rttu @picker=Annie < harvest.txt
+a       b            c
+129600  1d,1h,1m,1s  1m,7s
+}
+
+\op{rttu}
+
+\par{
+   Seconds written as 1d,2h,3m,4s. Example under \v{ttu}.}
+
+\op{todate}
+
+\par{
+   An epoch (seconds since 1970-01-01) as the local date and time, year-month-day-hour-minute-second. The time zone is the system's, or the one in the environment variable TZ. A float is NA.}
+
+\console{
+$ TZ=UTC pluk d::^0,todate e::^1700000000,todate @picker=Annie < harvest.txt
+d                    e
+1970-01-01-00-00-00  2023-11-14-22-13-20
+}
+
+\sec{ops-bit}{bit}
+
+\op{bitand}
+
+\par{
+   Bitwise operations on the absolute values of integers: \v{bitand}, \v{bitor}, \v{bitxor}, \v{bitoff} (the bits of |x| without those of |y|), \v{bitlsh} and \v{bitrsh} (shift |x| left or right by |y| bits). A float, even 3.0, or a value that is not a number gives NA. A left shift whose result does not fit gives NA; a right shift by the integer width or more gives 0.}
+
+\console{
+$ printf '12\\t10\\n-12\\t3\\n5\\t1.5\\n' | pluk -k 1 2 a::1:2,bitand o::1:2,bitor x::1:2,bitxor f::1:2,bitoff l::1:2,bitlsh r::1:2,bitrsh
+12   10   8   14  6   4   12288  0
+-12  3    0   15  15  12  96     1
+5    1.5  NA  NA  NA  NA  NA     NA
+}
+
+\op{bitor}
+
+\par{
+   Bitwise or of |x| and |y|. Example under \v{bitand}.}
+
+\op{bitxor}
+
+\par{
+   Bitwise exclusive or of |x| and |y|. Example under \v{bitand}.}
+
+\op{bitoff}
+
+\par{
+   The bits of |x| without those of |y|. Example under \v{bitand}.}
+
+\op{bitlsh}
+
+\par{
+   |x| shifted left by |y| bits (NA if the result does not fit). Example under \v{bitand}.}
+
+\op{bitrsh}
+
+\par{
+   |x| shifted right by |y| bits. Example under \v{bitand}.}
+
+\sec{ops-radix}{radix}
+
+\op{tobin}
+
+\par{
+   \v{tobin}, \v{tohex} and \v{tooct} write an integer in base 2, 16 or 8; a negative integer as a minus sign and its magnitude (-ff). A float gives NA. \v{binto}, \v{hexto} and \v{octto} read such a representation back: an optional minus, an optional prefix matching the base (0b, 0x, 0o, either case), and digits with at most single underscores between them. Anything else (a plus, spaces, other characters, an empty value, a number beyond the integer range) gives NA.}
+
+\console{
+$ printf '255\\n-255\\n2.5\\n' | pluk -k 1 b::1,tobin h::1,tohex o::1,tooct
+255   11111111   ff   377
+-255  -11111111  -ff  -377
+2.5   NA         NA   NA
+$ printf '0xff\\n-FF\\n1_000\\nff \\n' | pluk -k 1 h::1,hexto
+0xff   255
+-FF    -255
+1_000  4096
+ff     NA
+}
+
+\op{tohex}
+
+\par{
+   x in hexadecimal (negative: -ff). Example under \v{tobin}.}
+
+\op{tooct}
+
+\par{
+   x in octal (negative: -17). Example under \v{tobin}.}
+
+\op{binto}
+
+\par{
+   Reads a binary representation (optional - and 0b). Example under \v{tobin}.}
+
+\op{hexto}
+
+\par{
+   Reads a hexadecimal representation (optional - and 0x). Example under \v{tobin}.}
+
+\op{octto}
+
+\par{
+   Reads an octal representation (optional - and 0o). Example under \v{tobin}.}
+
+\sec{ops-regex}{regex}
+
+\op{del}
+
+\par{
+   \v{del} deletes the first match of the pattern p in x, \v{delg} every match. As for all regex operators, p must be a constant (\v{^PATTERN}), written in the syntax of Rust's regex crate (no backreferences or look-around), matched on bytes; \v{\\Q...\\E} quotes literal text; an empty pattern is an error.}
+
+\console{
+$ pluk picker 'd::picker^[aeiou],del' 'g::picker^[aeiou],delg' < harvest.txt
+picker  d     g
+Annie   Anne  Ann
+Bert    Brt   Brt
+...
+}
+
+\op{delg}
+
+\par{
+   Deletes every match of p in x. Example under \v{del}.}
+
+\op{ed}
+
+\par{
+   \v{ed} replaces the first match of p in x by s, \v{edg} every match. s is literal text: \v{$} has no special meaning here (see \v{edbr} for groups).}
+
+\console{
+$ pluk picker e::picker^n^N,ed g::picker^n^N,edg < harvest.txt
+picker  e      g
+Annie   ANnie  ANNie
+Bert    Bert   Bert
+...
+}
+
+\op{edg}
+
+\par{
+   Replaces every match of p in x by the literal s. Example under \v{ed}.}
+
+\op{get}
+
+\par{
+   \v{get} gives group 1 of the first match of p in x if p has a group, otherwise the whole match; empty if p does not match. \v{npat} counts the non-overlapping matches of p in x.}
+
+\console{
+$ pluk tree 'n::tree^\\d+,get' 'l::tree^([A-Z])\\d,get' 'v::picker^[aeiou],npat' < harvest.txt
+tree  n   l  v
+A12   12  A  2
+P03   03  P  1
+...
+}
+
+\op{npat}
+
+\par{
+   The number of non-overlapping matches of p in x. Example under \v{get}.}
+
+\op{edbr}
+
+\par{
+   As \v{ed} and \v{edg}, but in s \v{$1}, \v{$2}, ... stand for the groups of the match and \v{$0} for the whole match; a \v{$} that is not followed by a digit is a literal \v{$}.}
+
+\console{
+$ pluk tree 'b::tree^([A-Z])(\\d+)^$2-$1,edbr' 'g::picker^([aeiou])^<$1>,edgbr' < harvest.txt
+tree  b     g
+A12   12-A  Ann<i><e>
+P03   03-P  B<e>rt
+...
+}
+
+\op{edgbr}
+
+\par{
+   As \v{edg}, with \v{$1} \v{$2} .. and \v{$0} in s. Example under \v{edbr}.}
+
+\sec{ops-sam}{sam}
+
+\op{isforward}
+
+\par{
+   1 if the alignment is on the forward strand, 0 if it is on the reverse strand (FLAG bit 0x10); NA if FLAG is not a number. Like \v{sam_get}, it works for every record, unmapped ones included. All SAM operators need \v{--sam} or \v{--sam-header} (\secref{sam}).}
+
+\console{
+$ pluk -q --sam 1 2 f::,isforward < align.sam
+read1  0    1
+read1  256  1
+read2  16   0
+read3  4    1
+}
+
+\op{ref_len}
+
+\par{
+   Positions and lengths of the alignment, 1-based and in the orientation of the reference (as SAM's POS), whatever the strand. \v{ref_len} is the length of the reference sequence, from the \v{@SQ} header lines or from the fasta of \v{--sam/FILE}. \v{ref_posx} and \v{ref_posy} are the first and last reference positions of the matched part; \v{qry_len} is the length of the read as the CIGAR gives it (M I S = X), and \v{qry_posx} \v{qry_posy} the first and last positions of the matched part in the read. The matched part of a CIGAR is what lies between its 5' trail (the leading run of S H D N I operations) and its 3' trail (the trailing run); it starts and ends with an aligned operation. For an unmapped record, or a CIGAR or POS that is not valid, these values are NA; without a reference length \v{ref_len} is NA (\secref{na}).}
+
+\console{
+$ pluk -q --sam 1 6 rl::,ref_len rx::,ref_posx ry::,ref_posy ql::,qry_len qx::,qry_posx qy::,qry_posy < align.sam
+read1  3S22M3I8M3D9M  53  9   50  45  4   45
+read1  20S25M         53  20  44  45  21  45
+read2  2H4S12M3S      53  30  41  19  5   16
+read3  *              NA  NA  NA  NA  NA  NA
+}
+
+\op{ref_posx}
+
+\par{
+   The first reference position of the matched part. Example under \v{ref_len}.}
+
+\op{ref_posy}
+
+\par{
+   The last reference position of the matched part. Example under \v{ref_len}.}
+
+\op{qry_len}
+
+\par{
+   The length of the read according to the CIGAR (M I S = X; H not counted). Example under \v{ref_len}.}
+
+\op{qry_posx}
+
+\par{
+   The first position of the matched part in the read. Example under \v{ref_len}.}
+
+\op{qry_posy}
+
+\par{
+   The last position of the matched part in the read. Example under \v{ref_len}.}
+
+\op{ref_trail5p_N}
+
+\par{
+   How the reference and the read divide into the 5' trail, the matched part and the 3' trail. On the reference: \v{ref_trail5p_N} is everything before the matched part (POS - 1 plus the reference length of the 5' trail), \v{ref_matched_N} the matched part, \v{ref_trail3p_N} the rest of the reference (it needs the reference length); \v{ref_trail5p_V} and \v{ref_trail3p_V} are the reference lengths of the trails of the CIGAR alone (what an alignment display shows). On the read: \v{qry_trail5p_N}, \v{qry_matched_N} and \v{qry_trail3p_N} (I S M = X; H not counted).}
+
+\console{
+$ pluk -q --sam 1 6 r5::,ref_trail5p_N rm::,ref_matched_N r3::,ref_trail3p_N v5::,ref_trail5p_V v3::,ref_trail3p_V < align.sam
+read1  3S22M3I8M3D9M  8   42  3   0   0
+read1  20S25M         19  25  9   0   0
+read2  2H4S12M3S      29  12  12  0   0
+read3  *              NA  NA  NA  NA  NA
+$ pluk -q --sam 1 6 q5::,qry_trail5p_N qm::,qry_matched_N q3::,qry_trail3p_N < align.sam
+read1  3S22M3I8M3D9M  3   42  0
+read1  20S25M         20  25  0
+read2  2H4S12M3S      4   12  3
+read3  *              NA  NA  NA
+}
+
+\op{ref_matched_N}
+
+\par{
+   The reference length of the matched part. Example under \v{ref_trail5p_N}.}
+
+\op{ref_trail3p_N}
+
+\par{
+   The reference after the matched part (needs the reference length). Example under \v{ref_trail5p_N}.}
+
+\op{ref_trail5p_V}
+
+\par{
+   The reference length of the CIGAR's 5' trail. Example under \v{ref_trail5p_N}.}
+
+\op{ref_trail3p_V}
+
+\par{
+   The reference length of the CIGAR's 3' trail. Example under \v{ref_trail5p_N}.}
+
+\op{qry_trail5p_N}
+
+\par{
+   The read length of the 5' trail. Example under \v{ref_trail5p_N}.}
+
+\op{qry_matched_N}
+
+\par{
+   The read length of the matched part. Example under \v{ref_trail5p_N}.}
+
+\op{qry_trail3p_N}
+
+\par{
+   The read length of the 3' trail. Example under \v{ref_trail5p_N}.}
+
+\op{aln_trail5p_cgr}
+
+\par{
+   The three parts of the CIGAR as CIGAR strings: the 5' trail, the matched part and the 3' trail (substrings of the CIGAR as written).}
+
+\console{
+$ pluk -q --sam 1 6 t5::,aln_trail5p_cgr m::,aln_matched_cgr t3::,aln_trail3p_cgr < align.sam
+read1  3S22M3I8M3D9M  3S    22M3I8M3D9M
+read1  20S25M         20S   25M
+read2  2H4S12M3S      2H4S  12M          3S
+read3  *              NA    NA           NA
+}
+
+\op{aln_matched_cgr}
+
+\par{
+   The matched part of the CIGAR. Example under \v{aln_trail5p_cgr}.}
+
+\op{aln_trail3p_cgr}
+
+\par{
+   The 3' trail of the CIGAR. Example under \v{aln_trail5p_cgr}.}
+
+\op{aln_nmatch}
+
+\par{
+   \v{aln_nmatch} is the number of aligned bases in the matched part (M = X); \v{aln_nedit} the edit distance from the NM:i tag (0 without one, NA for a value that is not a non-negative integer; it works for every record); \v{aln_nmatchx} the mismatches, NM minus the deleted and inserted bases of the matched part.}
+
+\console{
+$ pluk -q --sam 1 6 n::,aln_nmatch e::,aln_nedit x::,aln_nmatchx < align.sam
+read1  3S22M3I8M3D9M  39  7   1
+read1  20S25M         25  12  12
+read2  2H4S12M3S      12  1   1
+read3  *              NA  0   NA
+}
+
+\op{aln_nedit}
+
+\par{
+   The edit distance from NM:i. Example under \v{aln_nmatch}.}
+
+\op{aln_nmatchx}
+
+\par{
+   The number of mismatches: NM minus the D and I of the matched part. Example under \v{aln_nmatch}.}
+
+\op{qry_seq}
+
+\par{
+   The read's sequence and quality, as stored in SEQ and QUAL (in the orientation of the reference). A SEQ \v{*}, as aligners write for secondary alignments, is filled from an earlier record of the same read whose part of the read covers it (reverse-complemented when the strands differ, hard clips taken into account); the quality is filled with it. A record that cannot be filled is skipped, or ends the run with \v{--sam-seqmiss=exit} (\secref{sam}). A SEQ or QUAL whose length does not fit the CIGAR gives NA.}
+
+\console{
+$ pluk -q --sam 1 2 6 s::,qry_seq q::,qry_qual < align.sam
+read1  0    3S22M3I8M3D9M  CCAGCTTAACGGTACAATGAGCTAGTTTCTAAGGTTTGCAATTCG  *
+read1  256  20S25M         CCAGCTTAACGGTACAATGAGCTAGTTTCTAAGGTTTGCAATTCG  *
+read2  16   2H4S12M3S      GGTTGCTAAAGTTCCACCC                            IIIIIIIIIIIIIIIIIII
+read3  4    *              ACGTTGCAAGGT                                   *
+}
+
+\op{qry_qual}
+
+\par{
+   The read's quality (QUAL, or filled with the sequence; \v{*} if absent; with \v{--sam-qual-simple} simplified, \secref{sam}). Example under \v{qry_seq}.}
+
+\op{aln_ref}
+
+\par{
+   The alignment drawn as strings, from POS, the CIGAR, the read and the reference (which comes from the fasta of \v{--sam/FILE}; a compile-time error without it). \v{aln_ref} is the reference line, \v{aln_aln} the line between, \v{aln_qry} the read, \v{aln_rlr} a ruler with the reference position written at every multiple of 10, \v{aln_qlt} the quality under the read (\v{!} for every base when QUAL is \v{*}). In \v{aln_aln}: \v{|} match and \v{x} mismatch (upper and lower case compare equal), \v{~} insertion and \v{-} deletion, \v{=} an N (an intron); at either end a run of insertions is drawn \v{_} and a run of deletions \v{`} (dangling), and context added with \v{--sam-aln-context} is drawn \v{.} (\secref{sam}). Soft clips are not drawn, hard clips and padding are ignored. An unmapped record, or a CIGAR that runs past the end of the reference, gives NA.}
+
+\console{
+$ pluk -q --sam/transgene.fa 1 r::,aln_ref a::,aln_aln q::,aln_qry l::,aln_qlt @1=read2 < align.sam
+read2  GCTAAGGTTCCA  |||||x||||||  GCTAAAGTTCCA  IIIIIIIIIIII
+}
+
+\op{aln_aln}
+
+\par{
+   The alignment line (| x ~ - = _ \v{ .). Example under }aln_ref`.}
+
+\op{aln_qry}
+
+\par{
+   The read line of the alignment. Example under \v{aln_ref}.}
+
+\op{aln_rlr}
+
+\par{
+   The ruler of the alignment. Examples under \v{aln_ref} and \v{aln_all}.}
+
+\op{aln_qlt}
+
+\par{
+   The quality line of the alignment (with \v{--sam-qual-simple} simplified, \secref{sam}). Example under \v{aln_ref}.}
+
+\op{aln_all}
+
+\par{
+   \v{aln_all} joins the ruler, the reference, the alignment and the read line with newlines, so that the output shows the alignment as a picture (the field then contains newlines); \v{aln_allq} adds the quality line; \v{aln_all_pack} joins with the byte 0x01 instead of newlines (one line per record, for further processing). Every line begins with the text of \v{--sam-aln-prefix=STR} (for example \v{'++ '}); \v{--sam-aln-mark} adds markers and the part lengths to the reference and read lines (\secref{sam}).}
+
+\console{
+$ pluk -q --sam/transgene.fa '--sam-aln-prefix=++ ' a::,aln_allq @1=read2 < align.sam
+++ 30        40
+++ GCTAAGGTTCCA
+++ |||||x||||||
+++ GCTAAAGTTCCA
+++ IIIIIIIIIIII
+$ pluk -q --sam/transgene.fa 1 p::,aln_all_pack @1=read2 < align.sam | tr '\\001' '#'
+read2  30        40#GCTAAGGTTCCA#|||||x||||||#GCTAAAGTTCCA
+}
+
+\op{aln_allq}
+
+\par{
+   As \v{aln_all}, with the quality line. Example under \v{aln_all}.}
+
+\op{aln_all_pack}
+
+\par{
+   As \v{aln_all}, the lines joined by the byte 0x01. Example under \v{aln_all}.}
+
+\op{aln_nedit_pia}
+
+\par{
+   The number of edits in the alignment line: \v{aln_nedit_pia} counts the columns \v{x}, \v{-} and \v{~} (an N, \v{=}, is an intron and not an edit), \v{aln_nedit_piu} counts \v{=} as well. Dangling columns (\v{`} \v{_} \v{.}) are never edits.}
+
+\console{
+$ pluk -q --sam/transgene.fa 1 6 a::,aln_nedit_pia u::,aln_nedit_piu @@2/none/260 < align.sam
+read1  3S22M3I8M3D9M  7  7
+read2  2H4S12M3S      1  1
+}
+
+\op{aln_nedit_piu}
+
+\par{
+   The number of edits, introns (=) included. Example under \v{aln_nedit_pia}.}
+
+\op{aln_posinfo}
+
+\par{
+   The differences between read and reference, in CIGAR order, joined by \v{:}: \v{x=P,c=RQ} for a mismatch at reference position P (R the reference base, Q the read's, upper case), \v{i=P,n=L} for an insertion of L bases before position P, \v{d=P,n=L} for a deletion and \v{e=P,n=L} for an N starting at P. For an insertion, deletion or N the bases are added as \v{,s=SEQ} when n is 0 or L is at most n; n must be a non-negative integer, else NA. Context is not reported. The empty string means no difference.}
+
+\console{
+$ pluk -q --sam/transgene.fa 1 a::^0,aln_posinfo b::^2,aln_posinfo @@2/none/260 < align.sam
+read1  x=21,c=CA:i=31,n=3,s=TTT:d=39,n=3,s=CCA  x=21,c=CA:i=31,n=3:d=39,n=3
+read2  x=35,c=GA                                x=35,c=GA
+}
+
+\op{patchiness}
+
+\par{
+   A score for how clustered the differences in an alignment line s are, over a sliding window of d columns: s is read as runs of one symbol, each run counting once with a penalty (\v{|} \v{=} \v{.} \v{`} \v{_} 0, \v{-} \v{~} \v{+} 1, \v{x} 2; \v{(} and \v{)} count as \v{|}, a space as \v{x}), and the result is the largest sum of the penalties of the runs that start within d columns of each other. \v{patchiness2} measures the window in aligned columns only (the dangling, deletion and insertion columns do not count). A symbol outside these, or a d that is not a non-negative integer, gives NA. Like the other SAM operators they need \v{--sam} (also for an alignment string from elsewhere, here a constant).}
+
+\console{
+$ pluk -q --sam/transgene.fa 1 a::,aln_aln p::,aln_aln^10,patchiness q::,aln_aln^10,patchiness2 @1=read1 @@2=0 < align.sam
+read1  ||||||||||||x|||||||||~~~||||||||---|||||||||  3  3
+$ pluk -q --sam 'a::^xx|x||||||x-x^1,patchiness' 'b::^xx|x||||||x-x^3,patchiness' 'c::^xx|x||||||x-x^3,patchiness2' @1=read2 < align.sam
+3  5  5
+}
+
+\op{patchiness2}
+
+\par{
+   As \v{patchiness}, the window counting aligned columns only. Example under \v{patchiness}.}
+
+\op{sam_rbt}
+
+\par{
+   The region-bound tally looks at the part of an alignment that lies within a region of the reference, positions x to y. The region is set for the rest of the row by \v{sam_rbt} (it takes x and y, pushes nothing, and is normally written as a hidden compute: \v{r:=^20^35,sam_rbt}; x and y may come from columns), or for every row by \v{--sam-rbt-region=X,Y}; the later \v{sam_rbt} in a row wins. An rbt_ operator without either is a compile-time error; operands that are not integers 1 <= x <= y give NA.}
+
+\console{
+$ pluk -q --sam/transgene.fa 1 r:=^20^35,sam_rbt e::,rbt_nedit s:=^1^5,sam_rbt f::,rbt_nedit @1=read1 @@2=0 < align.sam
+read1  4  NA
+}
+
+\op{rbt_refx}
+
+\par{
+   The region is clipped to the matched part of the alignment. \v{rbt_refx} and \v{rbt_refy} are the clipped region on the reference, \v{rbt_dx} and \v{rbt_dy} the positions cut off at the start and at the end; \v{rbt_qryx}, \v{rbt_qryy} and \v{rbt_qrylen} the corresponding part of the read (1-based, in SEQ orientation, soft clips counted; a region that lies within a deletion has \v{rbt_qrylen} 0), and \v{rbt_qry} its sequence. A region that does not overlap the matched part gives NA for every rbt_ value (counted at the end).}
+
+\console{
+$ pluk -q --sam/transgene.fa --sam-rbt-region=5,30 1 rx::,rbt_refx ry::,rbt_refy dx::,rbt_dx dy::,rbt_dy qx::,rbt_qryx qy::,rbt_qryy ql::,rbt_qrylen q::,rbt_qry @@2/none/260 < align.sam
+read1  9   30  4   0  4  25  22  GCTTAACGGTACAATGAGCTAG
+read2  30  30  25  0  5  5   1   G
+}
+
+\op{rbt_refy}
+
+\par{
+   The last reference position of the clipped region. Example under \v{rbt_refx}.}
+
+\op{rbt_dx}
+
+\par{
+   The positions cut off the region at the start (rbt_refx - x). Example under \v{rbt_refx}.}
+
+\op{rbt_dy}
+
+\par{
+   The positions cut off the region at the end (y - rbt_refy). Example under \v{rbt_refx}.}
+
+\op{rbt_qryx}
+
+\par{
+   The first read position of the region. Example under \v{rbt_refx}.}
+
+\op{rbt_qryy}
+
+\par{
+   The last read position of the region. Example under \v{rbt_refx}.}
+
+\op{rbt_qrylen}
+
+\par{
+   The number of read bases in the region. Example under \v{rbt_refx}.}
+
+\op{rbt_qry}
+
+\par{
+   The read's sequence in the region. Example under \v{rbt_refx}.}
+
+\op{rbt_nmatch}
+
+\par{
+   Counts over the columns of \v{aln_aln} within the region: \v{rbt_nmatch} the aligned bases (\v{|} and \v{x}), \v{rbt_nmatchx} the mismatches (\v{x}), \v{rbt_ndel} the deleted bases (\v{-}), \v{rbt_nins} the inserted ones (\v{~}), and \v{rbt_nedit} their total of edits (\v{x} \v{-} \v{~}; an N, \v{=}, counts in none). An insertion counts only when it lies between two positions of the region.}
+
+\console{
+$ pluk -q --sam/transgene.fa --sam-rbt-region=20,35 1 n::,rbt_nmatch x::,rbt_nmatchx d::,rbt_ndel i::,rbt_nins e::,rbt_nedit @@2/none/260 < align.sam
+read1  16  1  0  3  4
+read2  6   1  0  0  1
+}
+
+\op{rbt_nmatchx}
+
+\par{
+   The mismatches in the region. Example under \v{rbt_nmatch}.}
+
+\op{rbt_ndel}
+
+\par{
+   The deleted bases in the region. Example under \v{rbt_nmatch}.}
+
+\op{rbt_nins}
+
+\par{
+   The inserted bases in the region. Example under \v{rbt_nmatch}.}
+
+\op{rbt_nedit}
+
+\par{
+   The edits in the region. Examples under \v{rbt_nmatch} and \v{sam_rbt}.}
+
+\op{rbt_alnref}
+
+\par{
+   The columns of the alignment strings that lie within the region: \v{rbt_alnref}, \v{rbt_alnaln}, \v{rbt_alnqry}, \v{rbt_alnrlr} and \v{rbt_alnqlt} cut \v{aln_ref} and the others; \v{rbt_alnall} joins the region's ruler, reference, alignment, read and quality lines with newlines, each line beginning with \v{--sam-aln-prefix} (a ruler number that begins before the region shows only its last digits).}
+
+\console{
+$ pluk -q --sam/transgene.fa --sam-rbt-region=20,35 a::,rbt_alnall @1=read1 @@2=0 < align.sam
+20        30       
+CCATGAGCTAG---CTAAG
+|x|||||||||~~~|||||
+CAATGAGCTAGTTTCTAAG
+!!!!!!!!!!!!!!!!!!!
+$ pluk -q --sam/transgene.fa --sam-rbt-region=20,35 1 r::,rbt_alnref a::,rbt_alnaln q::,rbt_alnqry @1=read1 @@2=0 < align.sam
+read1  CCATGAGCTAG---CTAAG  |x|||||||||~~~|||||  CAATGAGCTAGTTTCTAAG
+}
+
+\op{rbt_alnaln}
+
+\par{
+   The region's columns of \v{aln_aln}. Example under \v{rbt_alnref}.}
+
+\op{rbt_alnqry}
+
+\par{
+   The region's columns of \v{aln_qry}. Example under \v{rbt_alnref}.}
+
+\op{rbt_alnrlr}
+
+\par{
+   The region's columns of \v{aln_rlr}. Example under \v{rbt_alnref}.}
+
+\op{rbt_alnqlt}
+
+\par{
+   The region's columns of \v{aln_qlt}. Example under \v{rbt_alnref}.}
+
+\op{rbt_alnall}
+
+\par{
+   The region's ruler, reference, alignment, read and quality lines. Example under \v{rbt_alnref}.}
+
+\op{ref_trail5p}
+
+\par{
+   The sequences of the three parts. \v{ref_trail5p}, \v{ref_matched} and \v{ref_trail3p} cut the reference (from the fasta of \v{--sam/FILE}, which they need; a compile-time error without it); \v{qry_trail5p}, \v{qry_matched} and \v{qry_trail3p} cut the read (SEQ, or the filled sequence). A record that is unmapped, or whose matched part runs past the end of the reference, gives NA.}
+
+\console{
+$ pluk -q --sam/transgene.fa 1 a::,ref_trail5p b::,ref_matched c::,ref_trail3p @@2/none/4 < align.sam
+read1  GATTACAG                       GCTTAACGGTACCATGAGCTAGCTAAGGTTCCATGCAATTCG  AGG
+read1  GATTACAGGCTTAACGGTA            CCATGAGCTAGCTAAGGTTCCATGC                   AATTCGAGG
+read2  GATTACAGGCTTAACGGTACCATGAGCTA  GCTAAGGTTCCA                                TGCAATTCGAGG
+$ pluk -q --sam 1 a::,qry_trail5p b::,qry_matched c::,qry_trail3p @@2/none/4 < align.sam
+read1  CCA                   GCTTAACGGTACAATGAGCTAGTTTCTAAGGTTTGCAATTCG
+read1  CCAGCTTAACGGTACAATGA  GCTAGTTTCTAAGGTTTGCAATTCG
+read2  GGTT                  GCTAAAGTTCCA                                CCC
+}
+
+\op{ref_matched}
+
+\par{
+   The reference sequence of the matched part. Example under \v{ref_trail5p}.}
+
+\op{ref_trail3p}
+
+\par{
+   The reference after the matched part. Example under \v{ref_trail5p}.}
+
+\op{qry_trail5p}
+
+\par{
+   The read's sequence of the 5' trail. Example under \v{ref_trail5p}.}
+
+\op{qry_matched}
+
+\par{
+   The read's sequence of the matched part. Example under \v{ref_trail5p}.}
+
+\op{qry_trail3p}
+
+\par{
+   The read's sequence of the 3' trail. Example under \v{ref_trail5p}.}
+
+\op{sam_put}
+
+\par{
+   Puts tag:val into the optional fields (column 12), replacing the same tag. Example under \v{sam_get}.}
+
+\op{sam_get}
+
+\par{
+   \v{sam_get} gives the value of the first optional field with tag and type XX:T, or def if there is none. \v{sam_put} puts XX:T:val into the optional fields (column 12, which \v{--sam} makes hold them all), after the computes: a tag already there is replaced (counted, with a message for the first few rows), else the field is appended. The tag must be a constant, written XX.T or XX-T in a compute (':' separates the parts of a compute); T is one of A i f Z H B. sam_put checks the value against its type and does not put a value that is NA, contains a TAB or newline, or does not fit the type (counted). \v{sam_put} pushes nothing; its compute is normally hidden (\v{:=}).}
+
+\console{
+$ pluk -q --sam 1 n::^NM.i^0,sam_get a::^AS.i^none,sam_get < align.sam
+read1  7   30
+read1  12  none
+read2  1   none
+read3  0   none
+$ pluk -q --sam 1 12 t:=^XP.i:4,sam_put u:=^NM.i^0,sam_get,incr^NM.i,xch,sam_put < align.sam
+read1  NM:i:8   AS:i:30  XP:i:9
+read1  NM:i:13  XP:i:20
+read2  NM:i:2   XP:i:30
+read3  XP:i:0   NM:i:1
+}
+
+\sec{ops-bio}{bio}
+
+\op{rc}
+
+\par{
+   \v{rc} gives the reverse complement of x: A C G T become T G C A in either case, U becomes A, the IUPAC codes are complemented (R Y, K M, B V, D H) and N, S, W and every other byte stay as they are. \v{todna} makes x DNA: u and U become t and T, other letters n or N (keeping the case), and every other byte N.}
+
+\console{
+$ printf 'ACGTN\\nacgu\\nRYKM-\\n' | pluk -k 1 r::1,rc d::1,todna
+ACGTN  NACGT  ACGTN
+acgu   acgt   acgt
+RYKM-  -KMRY  NNNNN
+}
+
+\op{forward}
+
+\par{
+   seq if B is true, otherwise its reverse complement (\v{rc}); B is true as for \v{ifelse}. With SAM input, \v{isforward} gives B: \v{,isforward,qry_seq,forward} is the read as it was sequenced (SAM stores the sequence of a reverse-strand alignment reverse-complemented).}
+
+\console{
+$ printf '1\\tACGTT\\n0\\tACGTT\\n' | pluk -k 1 2 f::1:2,forward
+1  ACGTT  ACGTT
+0  ACGTT  AACGT
+}
+
+\op{todna}
+
+\par{
+   x as DNA letters. Example under \v{rc}.}
+
+\op{dnatl}
+
+\par{
+   \v{dnatl} translates x from offset f (0, 1, 2, ...) with the standard genetic code: x is read in upper case, U as T; a stop codon is *, a codon with other letters (N, IUPAC codes) ?, and the one or two bases left at the end are added between braces. An x not longer than f gives the empty string; f must be a non-negative integer, else NA. \v{dnagc} gives the percentage of G and C among the A C G T U of x (either case), with N decimals (0 to 1000); without any of those bases it is NA.}
+
+\console{
+$ printf 'ATGGCCTAA\\nAUGUUU\\nACGTNNNN\\nNNNN\\n' | pluk -k 1 t::1^0,dnatl g::1^1,dnagc
+ATGGCCTAA  MA*     44.4
+AUGUUU     MF      16.7
+ACGTNNNN   T?\{NN\}  50.0
+NNNN       ?\{N\}    NA
+}
+
+\op{dnagc}
+
+\par{
+   The G C percentage of x, with N decimals. Example under \v{dnatl}.}
+
+\op{fasta}
+
+\par{
+   \v{fasta} writes a FASTA record of identifier i and sequence s; \v{fastq} a FASTQ record with the quality Z for every base, \v{fastQ} one with the quality q. A q of \v{*} (SAM's missing quality) gives Z for every base, as \v{fastq} (unless s is one base long); another q whose length differs from s gives NA, counted at the end. The record contains newlines; output only that column to get a file.}
+
+\console{
+$ pluk -h f::picker^ACGT,fasta @fruit=pear < harvest.txt
+>Bert
+ACGT
+>Gus
+ACGT
+$ pluk -h 'q::picker^ACGT^!!%23%23,fastQ' @picker=Bert < harvest.txt
+@Bert
+ACGT
++
+!!##
+}
+
+\op{fastq}
+
+\par{
+   A FASTQ record with quality Z for every base. Example under \v{fasta}.}
+
+\op{fastQ}
+
+\par{
+   A FASTQ record with quality q. Example under \v{fasta}.}
+
+\op{strpair}
+
+\par{
+   For each position up to the shorter of x and y, | where the bytes are equal and x where they differ (exact, case matters). The result uses the symbols of \v{aln_aln}, so \v{patchiness} can score it.}
+
+\console{
+$ printf 'ACGTA\\tACCTA\\nacgt\\tACGT\\n' | pluk -k 1 2 s::1:2,strpair
+ACGTA  ACCTA  ||x||
+acgt   ACGT   xxxx
+}
+
+\sec{ops-filter}{filter}
+
+\op{/lt/}
+
+\par{
+   Numeric comparisons, written \v{@NAME/lt/VALUE} (\v{@@} before the computes, \secref{filters-and-assertions}). VALUE is a number, or \v{:OTHER} for the value of column OTHER. A field that is not a number (empty, a word, \v{0x10}, \v{ 4}) fails the test, so the row is not kept, and such values are counted and reported at the end; a VALUE that is not a number is an error. Integers are compared exactly, also against floats.}
+
+\console{
+$ pluk -A @kg/ge/12.7 < harvest.txt
+picker  fruit  tree  kg    bruised  ripeness
+Annie   apple  A12   14.5  2        0.92
+Chen    apple  A07   22.1  5        0.88
+...
+$ pluk id x @x/lt/1 < numbers.txt
+id  x
+B   -3
+D   0.1
+pluk: @x/lt/1: 2 values not a number (rows not kept)
+$ pluk id x y @x/lt/:y < numbers.txt
+id  x    y
+B   -3   4
+D   0.1  0.2
+pluk: @x/lt/:y: 2 values not a number (rows not kept)
+}
+
+\op{/le/}
+
+\par{
+   Numeric less than or equal. Examples under \v{/lt/}.}
+
+\op{/eq/}
+
+\par{
+   Numeric equal (1 and 1.0 are equal). Examples under \v{/lt/}.}
+
+\op{/ge/}
+
+\par{
+   Numeric greater than or equal. Examples under \v{/lt/}.}
+
+\op{/gt/}
+
+\par{
+   Numeric greater than. Examples under \v{/lt/}.}
+
+\op{/ne/}
+
+\par{
+   Numeric not equal (a value that is not a number fails, as for the others). Examples under \v{/lt/}.}
+
+\op{~lt~}
+
+\par{
+   String comparisons, byte by byte (as \v{sort} in the C locale): \v{@NAME~lt~VALUE} and the others. \v{=} and \v{/=} are short for \v{~eq~} and \v{~ne~}. VALUE is text, or \v{:OTHER} for the value of column OTHER.}
+
+\console{
+$ pluk picker fruit @fruit~lt~d < harvest.txt
+picker  fruit
+Annie   apple
+Chen    apple
+...
+$ pluk picker fruit @fruit/=apple < harvest.txt
+picker  fruit
+Bert    pear
+Dora    plum
+...
+}
+
+\op{~le~}
+
+\par{
+   String less than or equal. Examples under \v{~lt~}.}
+
+\op{~eq~}
+
+\par{
+   String equal. Examples under \v{~lt~}.}
+
+\op{~ge~}
+
+\par{
+   String greater than or equal. Examples under \v{~lt~}.}
+
+\op{~gt~}
+
+\par{
+   String greater than. Examples under \v{~lt~}.}
+
+\op{~ne~}
+
+\par{
+   String not equal. Examples under \v{~lt~}.}
+
+\op{=}
+
+\par{
+   String equal, short for \v{~eq~}. Examples under \v{~lt~}.}
+
+\op{/=}
+
+\par{
+   String not equal, short for \v{~ne~}. Examples under \v{~lt~}.}
+
+\op{~}
+
+\par{
+   \v{@NAME~PATTERN} keeps the rows whose value matches the regular expression (anywhere in the value; anchor with \v{^} and \v{$}), \v{@NAME/~PATTERN} those whose value does not. The pattern uses the syntax of Rust's regex crate, on bytes; \v{\\Q...\\E} quotes literal text; an empty pattern is an error. With \v{:OTHER} the value of column OTHER is looked for as a fixed string, not as a pattern.}
+
+\console{
+$ pluk picker tree '@picker~^[A-C]' < harvest.txt
+picker  tree
+Annie   A12
+Bert    P03
+Chen    A07
+$ pluk picker tree @tree/~^A '@picker~e$' < harvest.txt
+picker  tree
+Hilde   U02
+}
+
+\op{/~}
+
+\par{
+   The regular expression does not match. Examples under \v{~}.}
+
+\op{~isin~}
+
+\par{
+   Dictionary tests (\secref{dictionaries-joins-and-quantiles}): \v{@NAME~isin~DICT} keeps the rows whose value is a key of dictionary DICT, \v{~isnotin~} (or \v{~notin~}) those whose value is not; \v{@NAME~hasval~DICT~v} those whose value is a key with value v, \v{~hasnotval~} (or \v{~notval~}) the others, a missing key included. The defaults of a dictionary play no part. An unknown dictionary is an error.}
+
+\console{
+$ pluk --cd-PRICE=apple:2.10,pear:2.50 picker fruit @fruit~isin~PRICE < harvest.txt
+picker  fruit
+Annie   apple
+Bert    pear
+...
+$ pluk --cd-PRICE=apple:2.10,pear:2.50 picker fruit @fruit~hasval~PRICE~2.50 < harvest.txt
+picker  fruit
+Bert    pear
+Gus     pear
+$ pluk --cd-PRICE=apple:2.10,pear:2.50 picker fruit @fruit~notin~PRICE < harvest.txt
+picker  fruit
+Dora    plum
+Eamon   cherry
+Hilde   plum
+}
+
+\op{~isnotin~}
+
+\par{
+   The value is not a key of the dictionary. Examples under \v{~isin~}.}
+
+\op{~hasval~}
+
+\par{
+   The value is a key of the dictionary with value v. Examples under \v{~isin~}.}
+
+\op{~hasnotval~}
+
+\par{
+   The value is not a key with value v. Examples under \v{~isin~}.}
+
+\op{~notin~}
+
+\par{
+   Synonym of \v{~isnotin~}. Examples under \v{~isin~}.}
+
+\op{~notval~}
+
+\par{
+   Synonym of \v{~hasnotval~}. Examples under \v{~isin~}.}
+
+\op{/ep/}
+
+\par{
+   Bands: \v{@NAME/ep/VALUE/E} keeps the rows whose value is within E of VALUE (|x - VALUE| <= E; E defaults to 0.0001 and must be >= 0; 0 means exact equality); \v{@NAME/om/VALUE/K} those whose absolute value is within a factor K of |VALUE| (K defaults to 2 and must be >= 1). \v{/epx/} and \v{/omx/} keep the others. A value that is not a number fails all four; integers are compared exactly.}
+
+\console{
+$ pluk picker kg @kg/ep/9/0.5 < harvest.txt
+picker  kg
+Bert    9.0
+$ pluk picker kg @kg/om/10/1.5 < harvest.txt
+picker  kg
+Annie   14.5
+Bert    9.0
+...
+}
+
+\op{/epx/}
+
+\par{
+   The value is not within E of VALUE. Examples under \v{/ep/}.}
+
+\op{/om/}
+
+\par{
+   The absolute value is within a factor K of |VALUE|. Examples under \v{/ep/}.}
+
+\op{/omx/}
+
+\par{
+   The absolute value is not within a factor K of |VALUE|. Examples under \v{/ep/}.}
+
+\op{/all/}
+
+\par{
+   Bit masks: \v{@NAME/all/MASK} keeps the rows whose value (as an absolute value) has all bits of MASK set, \v{/any/} at least one of them, \v{/notall/} not all, \v{/none/} none. The value must be an integer: a float or a value that is not a number fails, and is counted separately; a negative constant MASK is an error, a mask from a column is used as its absolute value.}
+
+\console{
+$ pluk picker bruised @bruised/all/3 < harvest.txt
+picker  bruised
+Dora    11
+Gus     3
+$ pluk picker bruised @bruised/none/1 < harvest.txt
+picker  bruised
+Annie   2
+Bert    0
+...
+}
+
+\op{/any/}
+
+\par{
+   At least one bit of the mask is set. Examples under \v{/all/}.}
+
+\op{/notall/}
+
+\par{
+   Not all bits of the mask are set. Examples under \v{/all/}.}
+
+\op{/none/}
+
+\par{
+   No bit of the mask is set. Examples under \v{/all/}.}
+
+\op{/ISINT}
+
+\par{
+   Predicates, written without a VALUE: \v{@NAME/ISINT} keeps the rows whose value is an integer, \v{/NOTINT} the others; \v{/ISNUM} keeps the rows whose value is a number other than nan, \v{/NOTNUM} the others (nan included). They cannot be used in \v{test}.}
+
+\console{
+$ pluk id x @x/ISINT < numbers.txt
+id  x
+A   7
+B   -3
+C   9223372036854775807
+$ pluk id x @x/NOTNUM < numbers.txt
+id  x
+E   nan
+F
+G   fox
+}
+
+\op{/NOTINT}
+
+\par{
+   The value is not an integer. Examples under \v{/ISINT}.}
+
+\op{/ISNUM}
+
+\par{
+   The value is a number, not nan. Examples under \v{/ISINT}.}
+
+\op{/NOTNUM}
+
+\par{
+   The value is not a number (nan included). Examples under \v{/ISINT}.}

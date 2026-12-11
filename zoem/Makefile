@@ -1,22 +1,15 @@
-# The pluk documentation in zoem/aephea format (plan/docstep1.txt, docstep3.txt).
+# The working copy of the next aephea release (aephea2, pud2 in mac/; plan/docstep2.txt)
+# and its tests. The pluk manual written with these macros moved to ../doc (sources,
+# Makefile, tools; plan/docstep4.txt item 1).
 #
-#   make         all outputs in out/: the all-in-one manual (Markdown, HTML, roff),
-#                then the five man pages and their HTML pages
-#   make check   lint the sources for Markdown (tools/azmlint.py), check the links of
-#                the HTML pages; on the manual's Markdown: run the console examples
-#                (tools/doccheck.py), the operator and option references against
-#                pluk (tools/opscheck.py, tools/optcheck.py --strict)
-#   make update  write the actual output of failing examples back into the parts
-#                (tools/azmupdate.py)
 #   make smoke   test/*.azm as man pages through groff (no warnings allowed) and as
-#                HTML through tidy (no errors or warnings allowed)
+#                HTML through tidy (no errors or warnings allowed); the references
+#                between man pages (test/xref); the documentation of aephea2/pud2
+#                (mac/doc); the operator entries of pluk.zmm as opscheck reads them
 #   make oldnew  documents of another distribution built with the old macros (pud,
 #                aephea) and the new (pud2, aephea2), out of tree, and compared
 #                (tools/oldnew.sh; docstep2 item 2); e.g.
 #                make oldnew SRC=../mcl/mcl-22-282/doc NAMES="mcl mcxio"
-#   make roundtrip  the generated Markdown against doc/PLUK-MANUAL.md, word by word
-#                (tools/mdcompare.py; docstep3 item 5): the differences left are the
-#                intended ones, listed in plan/docstep3-notes.txt
 #   make clean   remove out/
 
 ZOEM     = zoem
@@ -26,88 +19,43 @@ CARGO    = ../pluk/Cargo.toml
 DATA     = ../doc
 OUT      = out
 
+# The pluk documentation's tools (runzoem.sh, mkops.py, htmllinks.py) and pluk's
+# checkers (doccheck.py, opscheck.py), used here too.
+DOCTOOLS = ../doc/tools
+CHECKS   = ../pluk/test
+
 # mac/ first: our copy of the aephea macros shadows the installed aephea (decision 1);
-# azm/ for the shared pluk macros (pluk.zmm); out/ for the version stamp.
-export ZOEMSEARCHPATH := $(CURDIR)/mac:$(CURDIR)/azm:$(CURDIR)/$(OUT)
+# ../doc/src for the pluk macros (pluk.zmm, used by some test pages); out/ for the
+# version stamp and the operator table.
+export ZOEMSEARCHPATH := $(CURDIR)/mac:$(abspath ../doc/src):$(CURDIR)/$(OUT)
 export ZOEM
 
-# The manual (docstep3 decisions 2 and 6): five man pages, each a wrapper
-# azm/<page>.azm around its text azm/parts/<page>.azm, and the all-in-one
-# azm/pluk-manual.azm, which inputs every part. The all-in-one is made first, in all
-# three devices: the wrappers load its reference table for their device
-# (pluk-manual.<device>.zmr), for references to the other pages. Its Markdown is the
-# manual of the repository (doc/PLUK-MANUAL.md, docstep4), its HTML the all-in-one
-# web page; its roff output only feeds the table.
-PAGES    = pluk.1 pluk-sam.7 pluk-pick.7 pluk-options.7 pluk-ops.7
-MANUAL   = $(OUT)/pluk-manual
-PARTS    = $(patsubst %,azm/parts/%.azm,$(basename $(PAGES)))
-
-MAN      = $(PAGES:%=$(OUT)/%)
-HTML     = $(addprefix $(OUT)/,$(addsuffix .html,$(basename $(PAGES)))) $(MANUAL).html
-MD       = $(MANUAL).md
-MACROS   = $(wildcard mac/*/*.zmm) azm/pluk.zmm
+MACROS   = $(wildcard mac/*/*.zmm) ../doc/src/pluk.zmm
 STAMP    = $(OUT)/stamp.version
-CSS      = $(OUT)/pluk.css
+STYLE    = mac/aephea2/base.css
 
-# The operator table of pluk (docstep3 item 3): the signatures of \op (pluk.zmm),
-# generated from the pluk binary at build time (the user), remade when pluk is.
+# The operator table of pluk (docstep3 item 3), for test/optest.azm.
 OPS      = $(OUT)/ops.zmm
 
-.PHONY: all check smoke xref update oldnew roundtrip clean data FORCE
+.PHONY: smoke xref oldnew clean FORCE
 
-# A failed zoem run (e.g. a reference to an unknown id, item 9) leaves its output
-# file; make must not take that for up to date.
+# A failed zoem run (e.g. a reference to an unknown id) leaves its output file; make
+# must not take that for up to date.
 .DELETE_ON_ERROR:
 
-all: data $(STAMP) $(CSS) $(MANUAL).7 $(MD) $(MAN) $(HTML)
-
-# The version, from pluk's Cargo.toml (decision 9). Rewritten only when it changes, so
-# that the outputs are not rebuilt for nothing.
+# The version, from pluk's Cargo.toml (pluk.zmm shows it). Rewritten only when it
+# changes, so that the outputs are not rebuilt for nothing.
 $(STAMP): FORCE | $(OUT)
 	@v=$$(sed -n 's/^version *= *"\(.*\)"/\1/p' $(CARGO) | head -n 1); \
 	if [ -z "$$v" ]; then echo "no version in $(CARGO)" >&2; exit 1; fi; \
 	if [ "$$(cat $@ 2>/dev/null)" != "$$v" ]; then echo "$$v" > $@; echo "version $$v"; fi
 
-# The data files the examples use, beside the documents (decisions 3 and 8).
-data: | $(OUT)
-	@find $(DATA) -maxdepth 1 -type f ! -name '*.md' -exec cp -p {} $(OUT)/ \;
-
 $(OUT):
 	mkdir -p $@
 
-# The stylesheet the HTML pages link to (item 4), shipped beside them: aephea2's
-# (docstep2 item 4), under the name the pages link to.
-STYLE    = mac/aephea2/base.css
-
-$(CSS): $(STYLE) | $(OUT)
-	cp $< $@
-
-# zoem runs in out/, where it writes its auxiliary files (<name>.<device>.zmt, the table
-# of contents, and .zmr, the references) for the next run to read; tools/runzoem.sh
-# reruns it until they are stable.
-RUNZOEM  = sh $(CURDIR)/tools/runzoem.sh
-
-DEPS     = $(PARTS) $(STAMP) $(MACROS) $(OPS)
-
-# The all-in-one first (explicit rules: they take precedence over the patterns).
-$(MANUAL).7: azm/pluk-manual.azm $(DEPS)
-	cd $(OUT) && $(RUNZOEM) roff $(CURDIR)/$< $(notdir $@)
-
-$(MANUAL).html: azm/pluk-manual.azm $(DEPS)
-	cd $(OUT) && $(RUNZOEM) html $(CURDIR)/$< $(notdir $@)
-
-$(MANUAL).md: azm/pluk-manual.azm $(DEPS)
-	cd $(OUT) && $(RUNZOEM) md $(CURDIR)/$< $(notdir $@)
-
-# The man pages, after the all-in-one of their device.
-$(OUT)/%.1: azm/%.azm $(DEPS) $(MANUAL).7
-	cd $(OUT) && $(RUNZOEM) roff $(CURDIR)/$< $(notdir $@)
-
-$(OUT)/%.7: azm/%.azm $(DEPS) $(MANUAL).7
-	cd $(OUT) && $(RUNZOEM) roff $(CURDIR)/$< $(notdir $@)
-
-$(OUT)/%.html: azm/%.azm $(DEPS) $(MANUAL).html
-	cd $(OUT) && $(RUNZOEM) html $(CURDIR)/$< $(notdir $@)
+# zoem writes its auxiliary files (<name>.<device>.zmt, .zmr) in its working
+# directory; runzoem.sh reruns it until they are stable.
+RUNZOEM  = sh $(abspath $(DOCTOOLS))/runzoem.sh
 
 # Smoke test of the macros: test/*.azm as man pages, through groff with all warnings
 # and the terminal device (-Tutf8; the default device ps has a font C, so that
@@ -130,7 +78,7 @@ DOC2HTML = $(DOC2:%=$(OUT)/doc/%.html)
 DOCPATH  = $(ZOEMSEARCHPATH):$(CURDIR)/mac/doc
 
 # The HTML checks take every page in out/test/, including the further pages of a
-# split document (item 9); the data files are copied there for the links to them.
+# split document; the data files of ../doc are copied there for the links to them.
 # The pages of out/doc/ get groff and tidy, not the link check: they link to sibling
 # pages of the old documentation, which are not built here.
 smoke: $(SMOKE) $(SMOKEHTML) $(OUT)/test/pluk.css $(DOC2MAN) $(DOC2HTML) xref $(OPTESTMD)
@@ -141,19 +89,18 @@ smoke: $(SMOKE) $(SMOKEHTML) $(OUT)/test/pluk.css $(DOC2MAN) $(DOC2HTML) xref $(
 	@n=0; for f in $(OUT)/test/*.html $(DOC2HTML) $(XREFHTML); do \
 	  tidy -q -e $$f || exit 1; n=$$((n + 1)); \
 	done; echo "smoke: tidy clean ($$n page(s))"
-	@find $(DATA) -maxdepth 1 -type f ! -name '*.md' -exec cp -p {} $(OUT)/test/ \;
-	@$(PYTHON) tools/htmllinks.py $(OUT)/test/*.html && echo "smoke: links resolve"
+	@cp -p $(filter-out %.md,$(wildcard $(DATA)/*.*)) $(OUT)/test/
+	@$(PYTHON) $(DOCTOOLS)/htmllinks.py $(OUT)/test/*.html && echo "smoke: links resolve"
 	@cp $(STYLE) $(XREF)/pluk.css
-	@$(PYTHON) tools/htmllinks.py $(XREFHTML) && echo "smoke: xref links resolve"
-	@o=$$($(PYTHON) tools/opscheck.py $(PLUK) $(OPTESTMD)); \
+	@$(PYTHON) $(DOCTOOLS)/htmllinks.py $(XREFHTML) && echo "smoke: xref links resolve"
+	@o=$$($(PYTHON) -B $(CHECKS)/opscheck.py $(PLUK) $(OPTESTMD)); \
 	  echo "$$o" | grep -q '^--- operator reference' || { echo "$$o"; exit 1; }; \
 	  if echo "$$o" | grep -e 'signature of' -e 'is not a pluk operator'; then exit 1; fi; \
 	  echo "smoke: operator entries as opscheck reads them"
-	@$(PYTHON) tools/doccheck.py $(PLUK) $(OPTESTMD)
+	@$(PYTHON) -B $(CHECKS)/doccheck.py $(PLUK) $(OPTESTMD)
 
-# The operator table (OPS, defined above).
-$(OPS): $(PLUK) tools/mkops.py | $(OUT)
-	$(PLUK) --list-ops-tsv < /dev/null | $(PYTHON) -I tools/mkops.py > $@
+$(OPS): $(PLUK) $(DOCTOOLS)/mkops.py | $(OUT)
+	$(PLUK) --list-ops-tsv < /dev/null | $(PYTHON) -I $(DOCTOOLS)/mkops.py > $@
 
 $(OUT)/test/optest.7 $(OUT)/test/optest.html: $(OPS)
 
@@ -213,36 +160,6 @@ $(OUT)/test/%.html: test/%.azm $(STAMP) $(MACROS) | $(OUT)
 $(OUT)/test/pluk.css: $(STYLE) | $(OUT)
 	@mkdir -p $(OUT)/test
 	cp $< $@
-
-# azmlint.py: prose lines of the sources that would start Markdown syntax (item 6).
-# htmllinks.py: the relative links of all pages, those of split documents included,
-# resolve to files and ids (items 8 and 9, decision 8).
-check: all
-	$(PYTHON) tools/azmlint.py $(PARTS)
-	@for f in $(MAN); do \
-	  w=$$(groff -t -ww -z -Tutf8 -man $$f 2>&1); \
-	  if [ -n "$$w" ]; then echo "$$f: $$w"; exit 1; fi; \
-	done; echo "check: groff clean ($(words $(MAN)) man pages)"
-	@for f in $(HTML); do tidy -q -e $$f || exit 1; done; \
-	  echo "check: tidy clean ($(words $(HTML)) pages)"
-	$(PYTHON) tools/htmllinks.py $(HTML)
-	$(PYTHON) tools/doccheck.py $(PLUK) $(MD)
-	$(PYTHON) tools/opscheck.py $(PLUK) $(MD)
-	$(PYTHON) tools/optcheck.py --strict $(PLUK) $(MD)
-
-# The round trip of the conversion (docstep3 item 5): PLUK-MANUAL.md is the
-# Markdown manual before the conversion, until the generated one replaces it
-# (docstep4). Differences are listed, not an error.
-roundtrip: $(MD)
-	-$(PYTHON) tools/mdcompare.py $(DATA)/PLUK-MANUAL.md $(MD)
-
-# The update step (docstep1 item 7): the expected output of failing examples
-# rewritten in the .azm sources from pluk's actual output. azmupdate.py pairs the
-# examples of the manual's Markdown with those of the parts, taken in the order of
-# pluk-manual.azm (PARTS; docstep3 item 6). The Markdown is remade first, so that it
-# matches the parts; then make again for the outputs.
-update: $(MD)
-	$(PYTHON) tools/azmupdate.py $(PLUK) $(MD) $(PARTS)
 
 # Old against new macros, out of tree, into out/oldnew/<label>/{old,new}, with a
 # summary in out/oldnew/<label>/report (item 2 of docstep2; tools/oldnew.sh). SRC:

@@ -1,0 +1,1805 @@
+\: The text of the man page pluk(1), the user guide (docstep3 decision 2): sections 1-9,
+\: 12 and 13 of the manual. Input by the wrapper pluk.azm and by the all-in-one
+\: pluk-manual.azm.
+\: Converted from doc/PLUK-MANUAL.md by tools/md2azm.py (item 5).
+
+\sec{description}{DESCRIPTION}
+
+\par{
+   pluk works on tables: files with a header line that names the columns, and rows of
+   tab-separated fields. It selects columns by name, keeps or drops rows by their values,
+   computes new columns with a small stack language, sends rows to different files, and
+   checks assertions about the data. It also reads SAM and BAM alignment files, with
+   operators that take alignments apart, count their edits and draw them. pluk reads its
+   input once, line by line, and keeps little more than the current row, so the size of the
+   input does not matter. \readme gives a short tour; this manual
+   describes everything.}
+
+\sec2{building-pluk}{Building pluk}
+
+\par{
+   pluk is written in Rust and built with cargo:}
+
+\verbatim{
+cargo build --release     # the program: target/release/pluk
+make test                 # build, unit tests, the test suite, the manual's examples
+make test-int128          # the same with 128-bit integers; binary target/release/pluk7
+}
+
+\par{
+   By default pluk computes with 64-bit signed integers; the int128 build uses 128-bit
+   integers, so that integer arithmetic stays exact over a larger range before it moves to
+   floating point (\secref{numbers}). Everything else is the same.}
+
+\sec2{dependencies}{Dependencies}
+
+\par{
+   pluk uses eight crates (Rust libraries) directly:}
+
+\begin{table}{{spec}{{l}{lx}}}
+\thead{{Crate}{Used for}}
+\trow{
+   {flate2}
+   {reading gzip-compressed input, writing gzip-compressed output files}}
+\trow{
+   {regex}
+   {regular expressions: column selection, filters, operators, \v{-/PAT}}}
+\trow{
+   {memchr}
+   {fast searching of bytes}}
+\trow{
+   {noodles-bam, noodles-bgzf, noodles-sam}
+   {reading BAM files}}
+\trow{
+   {md-5}
+   {the \v{md5} operator}}
+\trow{
+   {jiff}
+   {dates and time zones (\v{todate})}}
+\end{table}
+
+\par{
+   pluk is relatively lean: these eight crates bring in about 56 further crates when it is
+   built, about 34 of them for BAM support, and pluk itself is about 12,000 lines of Rust,
+   including some 100 unit tests (the numbers change with versions). It parses its command
+   line itself rather than with an argument-parsing library, formats and parses numbers
+   itself, has a small random-number generator of its own (splitmix64, for \v{rand}), and needs
+   neither a serialisation framework nor an asynchronous runtime.}
+
+\sec{quick-start}{Quick start}
+
+\par{
+   The examples use \file{harvest.txt}, a day in an orchard (the table is shown in
+   \readme). Each line is one common task.}
+
+\par{
+   Columns by name; without the header line; by pattern; all but some:}
+
+\console{
+$ pluk picker kg < harvest.txt
+picker  kg
+Annie   14.5
+...
+$ pluk -h picker kg < harvest.txt
+Annie   14.5
+...
+$ pluk '+p.*' kg < harvest.txt
+picker  kg
+Annie   14.5
+...
+$ pluk -x tree ripeness < harvest.txt
+picker  fruit   kg    bruised
+Annie   apple   14.5  2
+...
+}
+
+\par{
+   Rows by value; counted; by pattern:}
+
+\console{
+$ pluk -A @fruit=pear < harvest.txt
+picker  fruit  tree  kg    bruised  ripeness
+Bert    pear   P03   9.0   0        0.75
+Gus     pear   P08   12.7  3        0.80
+$ pluk -c @ripeness/ge/0.9 < harvest.txt
+3
+$ pluk -A '@picker~^[A-C]' < harvest.txt
+picker  fruit  tree  kg    bruised  ripeness
+Annie   apple  A12   14.5  2        0.92
+Bert    pear   P03   9.0   0        0.75
+Chen    apple  A07   22.1  5        0.88
+}
+
+\par{
+   A new column, and a test that gives 1 or 0:}
+
+\console{
+$ pluk picker lb::kg^2.20462,mul^1,dd heavy::kg^10^/gt/,test < harvest.txt
+picker  lb    heavy
+Annie   32.0  1
+Bert    19.8  0
+...
+}
+
+\par{
+   Compressed input is recognised; SAM input with \v{--sam} (columns are then numbered):}
+
+\console{
+$ gzip -c harvest.txt | pluk picker kg
+picker  kg
+Annie   14.5
+...
+$ pluk -q --sam 1 4 6 < reads.sam
+read1   9   3S22M3I8M3D9M
+}
+
+\sec{concepts}{Concepts}
+
+\sec2{rows-and-header-line}{Rows and the header line}
+
+\par{
+   The first line of the input is the header: it names the columns. Every other line is a
+   row, with as many fields as the header has names. The arguments name columns (to output
+   them), computes (new columns, they contain \v{::} or \v{:=}) and filters (they start with
+   \v{@}); options come first, before all of these: an option after a column argument is taken
+   as a column name.}
+
+\par{
+   The fields of the input and the output are separated by TABs. In this manual the output
+   of the examples is shown aligned in columns, with spaces.}
+
+\begin{itemize}{{flow}{compact}}
+\item
+   \v{-k} the input has no header line; the columns are named 1, 2, ... .
+\item
+   \v{-K} as \v{-k} but allows the user to specify output column names with \v{NAME::<k>} and \v{NAME::<compute>}.
+\item
+   \v{-h} no header line in the output.
+\item
+   \v{-H} a header line in the output, also with \v{-k} (\v{-K} is \v{-kH}); \v{-h} takes
+   precedence.
+\item
+   \v{-R} the header line has one name fewer than the rows (a first column of row names
+   without a name, as R writes tables): that column is named \v{_}.
+\item
+   \v{-u} make repeated names in the header unique (\v{kg}, \v{kg_v02}, ...); without it, a
+   repeated name is an error.
+\end{itemize}
+
+\console{
+$ tail -n +2 harvest.txt | pluk -K 1 4
+1       4
+Annie   14.5
+...
+}
+
+\par{
+   Rows with varying numbers of fields (ragged input, such as SAM) are described in
+   \secref{selecting-columns}.}
+
+\sec2{writing-names-and-values}{Writing names and values}
+
+\par{
+   The arguments use a few characters for their own syntax: \v{:} \v{^} \v{,} \v{/} \v{~} \v{=} \v{@}
+   \v{+} \v{%} and white space. Where such a character is part of a name or a value, write it
+   %-encoded: \v{%3A} for \v{:}, \v{%2C} for \v{,}, \v{%2F} for \v{/}, \v{%20} for a space, and so on.
+   \v{-%} prints the encoding of its arguments and \v{-%%} decodes:}
+
+\console{
+$ pluk -% a:b,c^d 'x y'
+a%3Ab%2Cc%5Ed x%20y
+$ pluk picker w::^kg%3A:kg,cat < harvest.txt
+picker  w
+Annie   kg:14.5
+...
+}
+
+\par{
+   The characters of pluk's syntax mean nothing to the shell (bash, dash, zsh), so most
+   arguments need no quotes. An argument that contains a character the shell does treat
+   specially needs them: \v{*} \v{?} \v{[} \v{]} (file name patterns), \v{\\}, \v{(} \v{)}, \v{$}, \v{|} \v{&}
+   \v{;} \v{<} \v{>}, \v{!}, \v{#} at the start, and white space. In zsh with \v{setopt extendedglob},
+   \v{^} and \v{~} are pattern characters too, and arguments that contain them must be quoted.}
+
+\par{
+   In regular expressions \v{\\Q...\\E} quotes the text between (no character in it is special):}
+
+\console{
+$ pluk -A '@picker~\\QA.n\\E' < harvest.txt
+picker  fruit  tree  kg  bruised  ripeness
+}
+
+\sec2{bytes}{Bytes}
+
+\par{
+   pluk assumes no character encoding: fields are bytes, lengths count bytes, comparisons
+   compare bytes, and anything is passed through unchanged.}
+
+\sec2{numbers}{Numbers}
+
+\par{
+   A field is a number if it reads as one: integers (\v{7}, \v{-3}), decimals and exponents
+   (\v{0.1}, \v{1e300}), and \v{nan} and \v{inf}. An empty field or a word is not a number.
+   Integers are exact (64-bit signed, 128-bit in the int128 build); when an integer result
+   does not fit, the result is a floating-point number. Floating-point numbers are written
+   so that they read back as the same number, which shows their nature:}
+
+\console{
+$ pluk id sum::x:y,add prod::x:y,mul < numbers.txt
+id  sum                    prod
+A   9                      14
+B   1                      -12
+C   9.223372036854776e+18  9223372036854775807
+D   0.30000000000000004    0.020000000000000004
+E   nan                    nan
+F   NA                     NA
+G   NA                     NA
+H   1e+300                 inf
+}
+
+\par{
+   (\file{numbers.txt} has the columns id, x and y.) \v{--num-perl} writes numbers
+   the way Perl prints them (15 significant digits):}
+
+\console{
+$ pluk --num-perl id sum::x:y,add < numbers.txt
+id  sum
+A   9
+B   1
+C   9223372036854775808
+D   0.3
+...
+}
+
+\par{
+   Division by zero gives \v{inf} or \v{nan} (\v{div}) or NA (\v{idiv}, \v{mod}); the square root
+   or logarithm of a negative number gives \v{nan}.}
+
+\sec2{concepts-na}{NA}
+
+\par{
+   NA marks a value that cannot be computed: an arithmetic operator given a field that is
+   not a number (rows F and G above), a SAM value of an unmapped read. It is written
+   \v{NA}. An operator with an NA
+   operand gives NA; a numeric filter fails on NA, so the row is not kept, and the number
+   of such values is reported. A later compute in the same run that refers to a column
+   holding NA reads the text \v{NA} (a string of two letters, not a number); so does a later
+   run that reads pluk's output. For SAM, \secref{na} follows NA
+   through the most likely cases.}
+
+\sec2{messages-reports-and-exit-status}{Messages, reports and exit status}
+
+\par{
+   Errors are written to stderr, as \v{pluk: ...}, and end the run with exit status 1: an
+   option or argument that is not valid, a name that is not a column, a failed assertion,
+   a dictionary lookup with \v{__EXIT__}, an \v{-C<N>} count that does not match. Otherwise
+   the exit status is 0. At the end of a run pluk reports counts on stderr where something
+   deserves attention (values that were not numbers, NA in SAM values, rows skipped,
+   groups, ...); \v{-q} silences everything except errors. \v{-C<N>} makes the run an error
+   unless exactly N rows are output:}
+
+\console{
+$ pluk -C2 @fruit=apple picker < harvest.txt
+picker
+Annie
+Chen
+Fenna
+pluk: -C2: expected 2 output rows, found 3
+}
+
+\sec{selecting-columns}{Selecting columns}
+
+\par{
+   Columns are named in the arguments, in the order they are to be output. A name can also
+   be a list, a pattern or (without a header line) a range, and each of these works wherever
+   a column is named: in the output, in filters and in computes.}
+
+\console{
+$ pluk fruit picker < harvest.txt
+fruit  picker
+apple  Annie
+pear   Bert
+apple  Chen
+...
+$ pluk picker:kg:fruit < harvest.txt
+picker  kg    fruit
+Annie   14.5  apple
+Bert    9.0   pear
+Chen    22.1  apple
+...
+$ pluk '+.*r.*' < harvest.txt
+picker  fruit  tree  bruised  ripeness
+Annie   apple  A12   2        0.92
+Bert    pear   P03   0        0.75
+Chen    apple  A07   5        0.88
+...
+}
+
+\sec2{names-lists-and-patterns}{Names, lists and patterns}
+
+\begin{itemize}{{flow}{compact}}
+\item
+   A plain argument is a column name. A name that contains one of pluk's special
+   characters is written %-encoded (\secref{concepts}).
+\item
+   A \v{:} list names several columns at once (\v{picker:kg:fruit}).
+\item
+   An argument starting with \v{+} is a regular expression that must match the whole name:
+   \v{+p.*} is every column whose name starts with p, \v{+.*r.*} every column with an r in it.
+   A pattern that matches no column is an error, as is a name that is not a column:
+\end{itemize}
+
+\console{
+$ pluk +r < harvest.txt
+pluk: (Output) regex [+r] in output matches no column among picker,fruit,tree,kg,bruised,ripeness
+}
+
+\par{
+   A column that is selected more than once is output once, at its first place (with a
+   message; \v{-p} asks for this without one):}
+
+\console{
+$ pluk picker kg picker < harvest.txt
+picker  kg
+Annie   14.5
+Bert    9.0
+Chen    22.1
+...
+}
+
+\sec2{columns-by-number}{Columns by number: -k and ranges}
+
+\par{
+   Without a header line (\v{-k}, \secref{concepts}), the columns are named 1, 2, ... and can be
+   selected by ranges: \v{2-4}, \v{5-} (from 5 to the last), \v{1+1-2*2} (columns O + i·M for i
+   from S to E, here 1+2 and 1+4). A range that selects no column is an error.}
+
+\console{
+$ tail -n +2 harvest.txt | pluk -k 2-4
+apple  A12  14.5
+pear   P03  9.0
+apple  A07  22.1
+plum   U11  6.4
+...
+$ tail -n +2 harvest.txt | pluk -k '1+1-2*2'
+A12  2
+P03  0
+A07  5
+U11  11
+...
+$ tail -n +2 harvest.txt | pluk -k 1 5-
+Annie  2   0.92
+Bert   0   0.75
+Chen   5   0.88
+Dora   11  0.99
+...
+}
+
+\sec2{all-columns-all-but-some}{All columns, all but some, and where new columns go}
+
+\begin{itemize}{{flow}{compact}}
+\item
+   \v{-A} outputs every input column, in input order; this is the usual way to keep whole
+   rows while filtering them (\secref{filters-and-assertions}). New computed columns follow at the end, or with
+   \v{-A<N>} after the first N input columns (a negative N counts from the right), or with
+   \v{--after=NAME} after column NAME.
+\item
+   \v{-x} outputs every input column except the ones named (names, lists and patterns alike).
+\item
+   \v{-p} outputs the selected columns in their input order, whatever the order of the
+   arguments (computed columns after them).
+\end{itemize}
+
+\console{
+$ pluk -A2 lb::kg^2.20462,mul^1,dd < harvest.txt
+picker  fruit  lb    tree  kg    bruised  ripeness
+Annie   apple  32.0  A12   14.5  2        0.92
+Bert    pear   19.8  P03   9.0   0        0.75
+Chen    apple  48.7  A07   22.1  5        0.88
+...
+$ pluk --after=picker n::picker,len < harvest.txt
+picker  n  fruit  tree  kg    bruised  ripeness
+Annie   5  apple  A12   14.5  2        0.92
+Bert    4  pear   P03   9.0   0        0.75
+Chen    4  apple  A07   22.1  5        0.88
+...
+$ pluk -x '+.*e.*' < harvest.txt
+fruit  kg
+apple  14.5
+pear   9.0
+apple  22.1
+...
+$ pluk -p kg picker fruit < harvest.txt
+picker  fruit  kg
+Annie   apple  14.5
+Bert    pear   9.0
+Chen    apple  22.1
+...
+}
+
+\sec2{header-lines-that-need-help}{Header lines that need help: -u and -R}
+
+\par{
+   A header with a repeated name is an error unless \v{-u} makes the names unique (the
+   repeats get a suffix \v{_v02}, \v{_v03}, ...). A header with one name fewer than the rows, as
+   R writes tables with row names, is read with \v{-R}: the first column is named \v{_} (and
+   written in the output header as an empty name, as R expects).}
+
+\console{
+$ printf 'kg\\tkg\\n1\\t2\\n' | pluk -u -A
+kg  kg_v02
+1   2
+$ printf 'kg\\tbruised\\nAnnie\\t14.5\\t2\\n' | pluk -R _ kg
+       kg
+Annie  14.5
+}
+
+\sec2{ragged-input}{Ragged input: -O<N>}
+
+\par{
+   Every row must have as many fields as the header has names. Input whose rows vary in
+   length is read with \v{-O<N>} (which needs \v{-k}): every row then has N columns; a shorter row
+   is padded with empty fields, and in a longer row everything from field N on is kept
+   together in column N, TABs included. SAM is such input: \v{--sam} implies \v{-k -O12}, so that
+   the optional fields of a record are all in column 12 (\secref{sam}).}
+
+\console{
+$ pluk -kO3 1 3 < ragged.txt
+a  c
+1
+1  3  4  5
+}
+
+\sec{filters-and-assertions}{Filters and assertions}
+
+\par{
+   A filter is an argument that starts with \v{@}: a column, an operator and usually a value.
+   A row is kept when it passes every filter.}
+
+\console{
+$ pluk -A @fruit=apple @kg/gt/15 < harvest.txt
+picker  fruit  tree  kg    bruised  ripeness
+Chen    apple  A07   22.1  5        0.88
+Fenna   apple  A12   18.0  1        0.95
+$ pluk picker kg '@picker~^[A-D]' @kg/lt/10 < harvest.txt
+picker  kg
+Bert    9.0
+Dora    6.4
+}
+
+\sec2{kinds-of-filters}{Kinds of filters}
+
+\par{
+   The operators, each described in \xr{pluk-ops}:}
+
+\begin{itemize}{{flow}{compact}}
+\item
+   numeric comparisons \v{/lt/ /le/ /eq/ /ge/ /gt/ /ne/}: a value that is not a number
+   fails the test, and such values are counted at the end;
+\item
+   string comparisons \v{~lt~ ~le~ ~eq~ ~ge~ ~gt~ ~ne~}, and \v{=} \v{/=} for equal and not equal;
+\item
+   regular expressions: \v{~PATTERN} matches, \v{/~PATTERN} does not;
+\item
+   dictionaries: \v{~isin~ ~isnotin~ ~notin~ ~hasval~ ~hasnotval~ ~notval~} (\secref{dictionaries-joins-and-quantiles});
+\item
+   bands: \v{/ep/VALUE/E} within E of VALUE, \v{/om/VALUE/K} within a factor K, and their
+   negations \v{/epx/ /omx/};
+\item
+   bit masks: \v{/all/ /any/ /notall/ /none/};
+\item
+   predicates without a value: \v{/ISINT /NOTINT /ISNUM /NOTNUM}.
+\end{itemize}
+
+\par{
+   The value is a constant, or \v{:OTHER} for the value of another column in the same row; a
+   leading \v{^} marks a constant explicitly (\v{^14.5} is the same as \v{14.5}). The value is
+   %-decoded (\secref{concepts}) after this leading \v{:} or \v{^} is read, so \v{%3A} and \v{%5E} give a
+   literal colon and caret. For \v{~} and \v{/~}, the value of \v{:OTHER} is matched as a fixed string, not as a
+   pattern.}
+
+\console{
+$ pluk id x y @x/lt/:y < numbers.txt
+id  x    y
+B   -3   4
+D   0.1  0.2
+pluk: @x/lt/:y: 2 values not a number (rows not kept)
+$ printf 'k\\nkg:x\\n' | pluk -A @k=kg%3Ax
+k
+kg:x
+$ printf 'k\\n^x\\n' | pluk -A @k=%5Ex
+k
+^x
+}
+
+\sec2{before-and-after-computes}{Before and after the computes: @@ and @}
+
+\par{
+   A filter written with \v{@@} is applied before the computes (\secref{computes}) and sees only the
+   input columns; a filter with \v{@} is applied after them and can test computed columns. A
+   row rejected by \v{@@} is not computed at all.}
+
+\console{
+$ pluk picker lb::kg^2.20462,mul^1,dd @lb/gt/30 < harvest.txt
+picker  lb
+Annie   32.0
+Chen    48.7
+Fenna   39.7
+$ pluk picker lb::kg^2.20462,mul^1,dd @@lb/gt/30 < harvest.txt
+pluk: (Preselect) handle [lb] in preselect does not reference a known entity among picker,fruit,tree,kg,bruised,ripeness
+}
+
+\sec2{several-columns-at-once}{Several columns at once}
+
+\par{
+   The column of a filter can be a list, a pattern or a range (\secref{selecting-columns}): the row passes
+   only if every one of the columns passes.}
+
+\console{
+$ pluk picker kg bruised @kg:bruised/gt/2 < harvest.txt
+picker  kg    bruised
+Chen    22.1  5
+Dora    6.4   11
+Gus     12.7  3
+}
+
+\sec2{any-instead-of-all}{Any instead of all: -o and -s}
+
+\par{
+   By default a row must pass all \v{@} filters and all \v{@@} filters. With \v{-o} it passes the
+   \v{@} stage if it passes any \v{@} filter; with \v{-s} the same for \v{@@}.}
+
+\console{
+$ pluk -o picker fruit kg @fruit=plum @kg/gt/20 < harvest.txt
+picker  fruit  kg
+Chen    apple  22.1
+Dora    plum   6.4
+Hilde   plum   7.9
+}
+
+\sec2{rejected-rows}{Rejected rows: --rejected}
+
+\par{
+   \v{--rejected=FILE} writes the rows that the filters reject to FILE, with the header line
+   (\secref{input-and-output} has the details shared by all output files).}
+
+\console{
+$ pluk --rejected=light.txt picker kg @kg/gt/12 < harvest.txt
+picker  kg
+Annie   14.5
+Chen    22.1
+Fenna   18.0
+Gus     12.7
+$ cat light.txt
+picker  kg
+Bert    9.0
+Dora    6.4
+Eamon   3.2
+Hilde   7.9
+}
+
+\sec2{assertions}{Assertions}
+
+\par{
+   An assertion is a filter that must hold for every row: \v{@assert@COLUMN...} after the
+   computes, \v{@@assert@COLUMN...} before them. Assertions are checked before the filters of the same stage, and \v{-o} and \v{-s} do
+   not apply to them. The first row that fails it ends the run with
+   an error naming the assertion, the column, the value and the line (exit status 1). With
+   \v{--assert-failed=FILE} such rows are written to FILE instead and the run goes on.}
+
+\console{
+$ pluk -A @assert@ripeness/ge/0.65 < harvest.txt
+picker  fruit  tree  kg    bruised  ripeness
+Annie   apple  A12   14.5  2        0.92
+Bert    pear   P03   9.0   0        0.75
+Chen    apple  A07   22.1  5        0.88
+Dora    plum   U11   6.4   11       0.99
+pluk: assertion @assert@ripeness/ge/0.65 failed: column ripeness value [0.61] at line 6
+$ pluk --assert-failed=unripe.txt -A @assert@ripeness/ge/0.65 < harvest.txt
+picker  fruit  tree  kg    bruised  ripeness
+Annie   apple  A12   14.5  2        0.92
+Bert    pear   P03   9.0   0        0.75
+Chen    apple  A07   22.1  5        0.88
+...
+pluk: 1 row failed an assertion (written to unripe.txt)
+$ cat unripe.txt
+picker  fruit   tree  kg   bruised  ripeness
+Eamon   cherry  C02   3.2  0        0.61
+}
+
+\sec{computes}{Computes}
+
+\par{
+   A compute makes a new column from the columns of the same row. \v{NAME::SPEC} computes
+   column NAME and outputs it; \v{NAME:=SPEC} computes it without output, for use by later
+   computes and filters.}
+
+\console{
+$ pluk picker lb::kg^2.20462,mul^1,dd < harvest.txt
+picker  lb
+Annie   32.0
+Bert    19.8
+Chen    48.7
+...
+$ pluk picker kg size::kg^15^/gt/,test^big^small,ifelse < harvest.txt
+picker  kg    size
+Annie   14.5  small
+Bert    9.0   small
+Chen    22.1  big
+...
+$ pluk picker t:=kg^2,mul u::t^1,add < harvest.txt
+picker  u
+Annie   30
+Bert    19
+Chen    45.2
+...
+}
+
+\sec2{stack-language}{The stack language}
+
+\par{
+   SPEC is read from left to right and works on a stack:}
+
+\begin{itemize}{{flow}{compact}}
+\item
+   \v{^VALUE} pushes a constant;
+\item
+   \v{:COLUMN} pushes the value of a column (a computed column too, if it was computed
+   earlier);
+\item
+   \v{,OP} applies an operator: it takes its operands from the top of the stack and pushes
+   its result. Every operator is described in \xr{pluk-ops} (\v{pluk -l} lists them).
+\end{itemize}
+
+\par{
+   A SPEC that does not start with \v{^}, \v{:} or \v{,} starts with a column, so \v{kg^2,mul} is
+   \v{:kg^2,mul}. Constants and column names are %-decoded (\secref{concepts}). When SPEC ends, what
+   is left on the stack is the value, all entries concatenated; usually that is one entry.}
+
+\console{
+$ pluk picker two::kg^1,dd:bruised tag::^tree-:tree < harvest.txt
+picker  two    tag
+Annie   14.52  tree-A12
+Bert    9.00   tree-P03
+Chen    22.15  tree-A07
+...
+}
+
+\par{
+   A column given as a list, a \v{+REGEX} or (with \v{-k}) a range pushes every column it names,
+   in order: a splat. The operators that end in \v{all} take the whole stack.}
+
+\console{
+$ pluk picker all::kg:bruised:ripeness,addall 'kb::+[kb].*^-,joinall' < harvest.txt
+picker  all    kb
+Annie   17.42  14.5-2
+Bert    9.75   9.0-0
+Chen    27.98  22.1-5
+...
+}
+
+\sec2{numbers-and-na}{Numbers and NA}
+
+\par{
+   Arithmetic is exact on integers and round-trips on floats (\secref{concepts}; \v{--num-perl} writes
+   numbers as Perl does). An operator that needs a number and gets something else gives NA:}
+
+\console{
+$ pluk id x h::x^2,div < numbers.txt
+id  x                    h
+A   7                    3.5
+B   -3                   -1.5
+C   9223372036854775807  4.611686018427388e+18
+D   0.1                  0.05
+E   nan                  nan
+F                        NA
+G   fox                  NA
+H   1e300                5e+299
+}
+
+\par{
+   \v{rand} draws from a generator seeded from the clock; \v{--seed=N} makes the output
+   reproducible.}
+
+\console{
+$ pluk --seed=7 picker die::^6,rand,floor,incr < harvest.txt
+picker  die
+Annie   3
+Bert    1
+Chen    6
+...
+}
+
+\sec2{unnamed-computes}{Unnamed computes}
+
+\par{
+   \v{::SPEC} without a name is output under a generated name, PLUKAAAAA, PLUKAAAAB and so on.}
+
+\console{
+$ pluk picker ::kg^2,mul ::bruised^1,add < harvest.txt
+picker  PLUKAAAAA  PLUKAAAAB
+Annie   29         3
+Bert    18         1
+Chen    44.2       6
+...
+}
+
+\sec2{where-computed-columns-go}{Where computed columns go}
+
+\par{
+   A computed column is output where its argument stands among the column arguments. With
+   \v{-A} (all input columns) the computed columns follow the input columns; \v{-A<N>} inserts
+   them after the first N input columns, \v{--after=NAME} after the input column NAME.}
+
+\console{
+$ pluk picker lb::kg^2.2,mul^1,dd kg < harvest.txt
+picker  lb    kg
+Annie   31.9  14.5
+Bert    19.8  9.0
+Chen    48.6  22.1
+...
+$ pluk -A lb::kg^2.2,mul^1,dd < harvest.txt
+picker  fruit  tree  kg    bruised  ripeness  lb
+Annie   apple  A12   14.5  2        0.92      31.9
+Bert    pear   P03   9.0   0        0.75      19.8
+Chen    apple  A07   22.1  5        0.88      48.6
+...
+$ pluk -A2 lb::kg^2.2,mul^1,dd < harvest.txt
+picker  fruit  lb    tree  kg    bruised  ripeness
+Annie   apple  31.9  A12   14.5  2        0.92
+Bert    pear   19.8  P03   9.0   0        0.75
+Chen    apple  48.6  A07   22.1  5        0.88
+...
+$ pluk --after=kg lb::kg^2.2,mul^1,dd < harvest.txt
+picker  fruit  tree  kg    lb    bruised  ripeness
+Annie   apple  A12   14.5  31.9  2        0.92
+Bert    pear   P03   9.0   19.8  0        0.75
+Chen    apple  A07   22.1  48.6  5        0.88
+...
+}
+
+\sec2{changing-column-in-place}{Changing a column in place: -i and __}
+
+\par{
+   A compute may not use a name that already exists, unless \v{-i} is given. With \v{-i} a
+   compute may redefine an input column once and a computed column any number of times.
+   Computes before the redefinition see the old value, later ones and the output the new
+   value. In SPEC, \v{__} stands for the compute's own name, that is the value being replaced.}
+
+\console{
+$ pluk picker kg::__^1000,mul < harvest.txt
+pluk: [kg::__^1000,mul]: name [kg] already exists (use -i for in-place change)
+$ pluk -i picker g::kg kg::__^1000,mul h::kg < harvest.txt
+picker  g     kg     h
+Annie   14.5  14500  14500
+Bert    9.0   9000   9000
+Chen    22.1  22100  22100
+...
+}
+
+\par{
+   With \v{-i}, NAME can be a list, a \v{+REGEX} or (with \v{-k}) a range of existing columns: the
+   compute is applied to each of them, \v{__} being that column.}
+
+\console{
+$ pluk -i -A kg:ripeness::__^10,mul < harvest.txt
+picker  fruit  tree  kg   bruised  ripeness
+Annie   apple  A12   145  2        9.200000000000001
+Bert    pear   P03   90   0        7.5
+Chen    apple  A07   221  5        8.8
+...
+}
+
+\sec2{new-columns-from-many}{New columns from many: renaming}
+
+\par{
+   \v{P/SPEC/S::...} applies the compute to each column named by SPEC (a name, list, \v{+REGEX}
+   or range), \v{__} being that column, and makes a new column for each, named P, the column
+   name and S. P or S may be empty (\v{P/SPEC/} and \v{SPEC/S}). With \v{P//SPEC//S} each
+   original column is output too, before its new column. A \v{/} in a name is written \v{%2F}.}
+
+\console{
+$ pluk picker g_/kg:ripeness/_x10::__^10,mul < harvest.txt
+picker  g_kg_x10  g_ripeness_x10
+Annie   145       9.200000000000001
+Bert    90        7.5
+Chen    221       8.8
+...
+$ pluk picker g_//kg:ripeness//_x10::__^10,mul < harvest.txt
+picker  kg    g_kg_x10  ripeness  g_ripeness_x10
+Annie   14.5  145       0.92      9.200000000000001
+Bert    9.0   90        0.75      7.5
+Chen    22.1  221       0.88      8.8
+...
+$ pluk picker kg:ripeness/_sq::__,sq < harvest.txt
+picker  kg_sq              ripeness_sq
+Annie   210.25             0.8464
+Bert    81                 0.5625
+Chen    488.4100000000001  0.7744
+...
+}
+
+\par{
+   When SPEC is a \v{+REGEX} with a capture group, group 1 replaces the whole name, also when
+   P and S are both empty (\v{/SPEC/}). Only the renaming shapes do this: without slashes a
+   group is just part of the regex (as in \v{-i +(kg|ripeness)::..}), and the compute changes
+   the columns in place.}
+
+\console{
+$ pluk picker '/+(k)g/::__^10,mul' 'w_/+(r)ip.*/_x::__' < harvest.txt
+picker  k    w_r_x
+Annie   145  0.92
+Bert    90   0.75
+Chen    221  0.88
+...
+}
+
+\sec2{white-space}{White space: -e}
+
+\par{
+   With \v{-w} white space is removed from filters and computes before they are read, so that
+   a long SPEC can be spaced out. (A value that contains white space must then use \v{%20}.)}
+
+\console{
+$ pluk -w picker 'lb :: kg ^2 ,mul' '@lb / gt / 30' 'note :: ^heavy%20load' < harvest.txt
+picker  lb    note
+Chen    44.2  heavy load
+Fenna   36    heavy load
+}
+
+\sec{dictionaries-joins-and-quantiles}{Dictionaries, joins and quantiles}
+
+\par{
+   A dictionary maps keys to values. It is loaded from a file or from the command line
+   before the input is read, and used by the operators \v{map} and \v{dord} (\xr{pluk-ops}) and by
+   the filters \v{~isin~}, \v{~hasval~} and their negations (\secref{filters-and-assertions}). A dictionary name
+   consists of letters, digits and \v{_}.}
+
+\par{
+   The examples use three small files: \file{prices.txt} (fruit and price, no
+   header), \file{fruits.txt} (a table with a header) and \file{trees.fa} (a
+   sequence for some of the trees). A join (below) appends the columns of a table to each
+   row instead. Plums have no price: \v{map} gives the key itself, and
+   multiplying by it gives NA.}
+
+\console{
+$ pluk --fd-PRICE=prices.txt picker fruit kg cost::kg:fruit^PRICE,map,mul^2,dd < harvest.txt
+picker  fruit   kg    cost
+Annie   apple   14.5  30.45
+Bert    pear    9.0   22.50
+Chen    apple   22.1  46.41
+Dora    plum    6.4   NA
+Eamon   cherry  3.2   28.80
+Fenna   apple   18.0  37.80
+Gus     pear    12.7  31.75
+Hilde   plum    7.9   NA
+$ pluk --fd-PRICE=prices.txt picker fruit @fruit~notin~PRICE < harvest.txt
+picker  fruit
+Dora    plum
+Hilde   plum
+}
+
+\sec2{loading-dictionary}{Loading a dictionary}
+
+\begin{itemize}{{flow}{compact}}
+\item
+   \v{--kdict-NAME=FILE} keys from the first column of FILE, each with value 1;
+\item
+   \v{--fdict-NAME=FILE} keys and values from the first two columns of FILE (further
+   columns are ignored);
+\item
+   \v{--cdict-NAME=k1:v1,k2:v2} keys and values from the list; a key without \v{:v} has value
+   1; in the list a comma and a colon are written \v{%2C} and \v{%3A};
+\item
+   \v{--fasta-dict-NAME=FILE} sequences from a fasta file, keyed by the identifier (up to
+   the first white space); a sequence over several lines is joined, and the key \v{*} maps
+   to the empty sequence;
+\item
+   \v{--tdict=FILE} a table with a header: every column other than the key column (the
+   first) becomes a dictionary named after the column, mapping the key to the value in
+   that column. \v{--tdict^KEY=FILE} takes column KEY as the key column. In a table a
+   repeated key is an error.
+\end{itemize}
+
+\par{
+   \v{--kd-}, \v{--fd-} and \v{--cd-} are short forms of \v{--kdict-}, \v{--fdict-} and \v{--cdict-},
+   and \v{--td} and \v{--table-dict} of \v{--tdict}; the examples use the short forms. A FILE may be gzip-compressed. In a file a later
+   line with the same key replaces the earlier value.}
+
+\console{
+$ pluk --td=fruits.txt picker fruit c::fruit^colour,map s::fruit^season,map < harvest.txt
+picker  fruit  c      s
+Annie   apple  red    autumn
+Bert    pear   green  autumn
+Chen    apple  red    autumn
+...
+$ printf 'plum\\ncherry\\n' > stone.txt
+$ pluk --kd-STONE=stone.txt picker fruit s::fruit^STONE,map @fruit/=apple < harvest.txt
+picker  fruit   s
+Bert    pear    pear
+Dora    plum    1
+Eamon   cherry  1
+...
+$ printf 'k\\nA07\\nP03\\n*\\n' | pluk --fasta-dict-TREE=trees.fa -A s::k^TREE,map n::s,len
+k    s         n
+A07  GGATCC    6
+P03  TTAGGCAA  8
+*              0
+}
+
+\sec2{keys-that-are-not-found}{Keys that are not found}
+
+\par{
+   By default \v{map} gives a key that is not in the dictionary unchanged (the \v{--kd}
+   example above). A default is given after the name: \v{--fd-NAME/DEFAULT=FILE},
+   \v{--td/DEFAULT=FILE}, \v{--td^KEY/DEFAULT=FILE}. The default \v{__EXIT__} makes a key that is
+   not found an error that ends the run; it is the default of \v{--fasta-dict}. In a default
+   an \v{=} is written \v{%3D}, and in KEY \v{/} and \v{=} as \v{%2F} and \v{%3D}. Defaults play no part
+   in the dictionary filters, which only ask whether a key is present.}
+
+\console{
+$ pluk --fd-PRICE/none=prices.txt picker fruit p::fruit^PRICE,map @fruit=plum < harvest.txt
+picker  fruit  p
+Dora    plum   none
+Hilde   plum   none
+$ pluk --fd-PRICE/__EXIT__=prices.txt picker fruit p::fruit^PRICE,map < harvest.txt
+picker  fruit  p
+Annie   apple  2.10
+Bert    pear   2.50
+Chen    apple  2.10
+pluk: map: key [plum] not found in dictionary [PRICE] (__EXIT__) at line 5
+$ pluk --fasta-dict-TREE=trees.fa picker tree bc::tree^TREE,map < harvest.txt
+picker  tree  bc
+Annie   A12   ACGTTGCA
+Bert    P03   TTAGGCAA
+Chen    A07   GGATCC
+pluk: map: key [U11] not found in dictionary [TREE] (__EXIT__) at line 5
+}
+
+\sec2{merging}{Merging}
+
+\par{
+   A dictionary NAME given more than once is merged in command-line order: later values
+   replace earlier ones, with a message, and \v{dord} numbers the keys in order of first
+   appearance over all of them.}
+
+\console{
+$ pluk --fd-PRICE=prices.txt --cd-PRICE=plum:4.75,apple:1.99 picker fruit p::fruit^PRICE,map o::fruit^PRICE,dord '@picker~[ABDE]' < harvest.txt
+picker  fruit   p     o
+Annie   apple   1.99  1
+Bert    pear    2.50  2
+Dora    plum    4.75  4
+Eamon   cherry  9.00  3
+pluk: --cd-PRICE=plum:4.75,apple:1.99: merging into existing dictionary PRICE
+}
+
+\sec2{joins}{Joins}
+
+\par{
+   \v{--join^KEY=FILE} appends the columns of a table to each row. FILE has a header line;
+   its first column is the key, and the value of input column KEY is looked up there. The
+   other columns of the table are appended after the input columns, under their own names,
+   and from then on they are input columns: they can be output, filtered with \v{@} and \v{@@},
+   used in computes, changed with \v{-i}, and they are part of \v{-A}. A key that is not in the
+   table gives NA in each joined column, the same NA a compute gives.
+   \file{trees.txt} has the year each tree was planted and its row, but not tree U02:}
+
+\console{
+$ pluk --join^tree=trees.txt picker tree planted row age::^2026:planted,sub < harvest.txt
+picker  tree  planted  row  age
+Annie   A12   2009     1    17
+Bert    P03   2011     2    15
+Chen    A07   2015     1    11
+Dora    U11   2010     4    16
+Eamon   C02   2012     3    14
+Fenna   A12   2009     1    17
+Gus     P08   2018     2    8
+Hilde   U02   NA       NA   NA
+$ pluk --join^fruit=fruits.txt picker fruit season @@stone=yes < harvest.txt
+picker  fruit   season
+Dora    plum    summer
+Eamon   cherry  summer
+Hilde   plum    summer
+}
+
+\par{
+   \v{--join-inner^KEY=FILE} keeps only the rows whose key is in the table. A row that is not
+   found is rejected as by an \v{@@} filter: it is not computed, it goes to \v{--rejected}, and
+   the number of such rows is reported at the end.}
+
+\console{
+$ pluk --join-inner^tree=trees.txt picker tree planted < harvest.txt
+picker  tree  planted
+Annie   A12   2009
+Bert    P03   2011
+...
+Gus     P08   2018
+pluk: --join-inner: 1 row with a key not in trees.txt
+}
+
+\par{
+   The table is read entirely before the input, so it needs no particular order; a key that
+   occurs twice in it is an error, as is a line with another number of fields than the
+   header. A row of the input finds at most one row of the table, so every input row gives
+   at most one output row. Keys are compared as they are written (\v{01} is not \v{1}).}
+
+\par{
+   Several joins are made in command-line order, and a join can use a column that an
+   earlier join added as its KEY. Joins come before everything else, so KEY cannot be a
+   computed column; to join on a value that has to be computed first, run pluk twice, in a
+   pipe. A KEY is always an input column (unlike \v{--td^KEY}, where KEY names a column of
+   the table).}
+
+\sec3{choosing-and-naming-columns}{Choosing and naming the columns}
+
+\par{
+   After KEY, \v{/SPEC} chooses the table's columns, with names, \v{:} lists and \v{+REGEX} as in
+   \secref{selecting-columns} (the key column is never appended). With a prefix P or a suffix S, written as
+   for renaming computes (\secref{computes}), the new columns are named P + name + S: \v{P/SPEC/S},
+   \v{P/SPEC/} and \v{SPEC/S}. Capture group 1 of a \v{+REGEX} then takes the place of the name.
+   A table's column whose name exists already, in the input or from an earlier join, is an
+   error; a prefix is the way out. For all columns with a prefix, write \v{P/+.*/S}.}
+
+\console{
+$ pluk --join^fruit/colour=fruits.txt --join^tree/t_/+.*/=trees.txt picker colour t_planted t_row < harvest.txt
+picker  colour  t_planted  t_row
+Annie   red     2009       1
+Bert    green   2011       2
+...
+Hilde   purple  NA         NA
+}
+
+\sec3{joins-keys-that-are-not-found}{Keys that are not found}
+
+\par{
+   \v{--join-missing=VALUE} gives VALUE instead of NA in the joined columns of a key that is
+   not found, for every \v{--join} (it has no effect on \v{--join-inner}). VALUE is data:
+   \v{--join-missing=0} gives a 0 that computes and filters use as any number, and a later
+   join looks it up as any key. \v{--join-missing=__EXIT__} makes a key that is not found an
+   error, as \v{__EXIT__} does for \v{map}.}
+
+\console{
+$ pluk --join-missing=0 --join^tree=trees.txt picker tree row '@picker~[FGH]' < harvest.txt
+picker  tree  row
+Fenna   A12   1
+Gus     P08   2
+Hilde   U02   0
+$ pluk --join-missing=__EXIT__ --join^tree=trees.txt picker planted < harvest.txt
+picker  planted
+Annie   2009
+...
+Gus     2018
+pluk: --join^tree=trees.txt: key [U02] not found in trees.txt (--join-missing=__EXIT__) at line 9
+}
+
+\sec2{quantiles}{Quantiles}
+
+\par{
+   \v{--quant-NAME=FILE} reads quantile steps, one number per line in non-decreasing order
+   (checked when the file is read). The operators \v{qnl} and \v{qnu} (\xr{pluk-ops}) say where a
+   value falls among them, as a fraction in (0, 1]: \v{qnl} counts the steps at or below the
+   value, \v{qnu} those at or above it.}
+
+\console{
+$ printf '0.70\\n0.80\\n0.90\\n0.95\\n' > ripe.txt
+$ pluk --quant-R=ripe.txt picker ripeness lo::ripeness^R,qnl hi::ripeness^R,qnu < harvest.txt
+picker  ripeness  lo   hi
+Annie   0.92      0.8  0.4
+Bert    0.75      0.4  0.8
+Chen    0.88      0.6  0.6
+Dora    0.99      1    0.2
+Eamon   0.61      0.2  1
+Fenna   0.95      1    0.4
+Gus     0.80      0.6  0.8
+Hilde   0.70      0.4  1
+}
+
+\sec{state-across-rows}{State across rows}
+
+\par{
+   A compute normally sees only its own row. This section describes what it can know beyond
+   that: values saved earlier in the same row, the row's number, how often a value has
+   occurred so far, and the previous row or the first row of a group.}
+
+\console{
+$ pluk --pstore picker kg prev::^kg,pload diff::kg:prev,sub^1,dd < harvest.txt
+picker  kg    prev  diff
+Annie   14.5  NA    NA
+Bert    9.0   14.5  -5.5
+Chen    22.1  9.0   13.1
+...
+$ pluk --group=gene gene intron_start::^exon_end,pload,incr intron_end::exon_start,decr < exons.txt
+gene  intron_start  intron_end
+foo   181           259
+foo   391           519
+bar   1121          1399
+pluk: --group: 3 groups (the first row of each not output)
+}
+
+\sec2{registers}{Registers}
+
+\par{
+   \v{save} stores a value in a register and leaves it on the stack; \v{fetch} pushes it again
+   (\xr{pluk-ops}). A register is named by a constant and holds its value for the rest of the
+   row, so that a value computed in one compute can be used in a later one without being
+   output. Registers are cleared between rows; a \v{fetch} of a register that no earlier \v{save}
+   stores is an error before the input is read.}
+
+\console{
+$ pluk picker kg lb::kg^2.20462,mul^LB,save^1,dd oz::^LB,fetch^16,mul^0,dd < harvest.txt
+picker  kg    lb    oz
+Annie   14.5  32.0  511
+Bert    9.0   19.8  317
+Chen    22.1  48.7  780
+...
+}
+
+\sec2{row-and-line-numbers}{Row and line numbers}
+
+\par{
+   \v{rowno} is the number of the row in the input (the first row after the header is 1),
+   \v{r0wno} the same counted from 0, and \v{lineno} the line number in the input, the header
+   included. Rows rejected by a filter are counted too.}
+
+\console{
+$ pluk picker r::,rowno z::,r0wno l::,lineno @fruit=pear < harvest.txt
+picker  r  z  l
+Bert    2  1  3
+Gus     7  6  8
+}
+
+\sec2{occurrences}{Occurrences: occno}
+
+\par{
+   \v{occno} numbers the occurrences of a value: the first row with a given value gets 1, the
+   next row with the same value 2, and so on over the whole input. The values are compared
+   as text (\v{1} and \v{1.0} differ). Kept as a hidden column, it removes duplicates: \v{@n/eq/1}
+   keeps the first row per value, \v{@n/gt/1} the repeats. For several columns, count a
+   combination made with \v{join} (\secref{recipes}).}
+
+\console{
+$ pluk picker fruit n::fruit,occno < harvest.txt
+picker  fruit   n
+Annie   apple   1
+Bert    pear    1
+Chen    apple   2
+...
+$ pluk picker fruit n:=fruit,occno @n/eq/1 < harvest.txt
+picker  fruit
+Annie   apple
+Bert    pear
+Dora    plum
+Eamon   cherry
+}
+
+\par{
+   \v{occno} counts the rows that are computed. A row rejected by an \v{@@} filter is not
+   computed and so not counted; a row rejected by an \v{@} filter is counted, because \v{@}
+   filters come after the computes. The first row per fruit among the rows over 10 kg needs
+   \v{@@} for the weight. With \v{@}, Bert's pear of 9 kg is counted first, and Gus's is no
+   longer the first pear:}
+
+\console{
+$ pluk picker fruit kg n:=fruit,occno @@kg/gt/10 @n/eq/1 < harvest.txt
+picker  fruit  kg
+Annie   apple  14.5
+Gus     pear   12.7
+$ pluk picker fruit kg n:=fruit,occno @kg/gt/10 @n/eq/1 < harvest.txt
+picker  fruit  kg
+Annie   apple  14.5
+}
+
+\par{
+   Each \v{occno} keeps its own count: two computes that use it do not influence each other.
+   An NA operand gives NA and is not counted. The counts are kept for the whole run, one per
+   distinct value, as a dictionary would hold them.}
+
+\sec2{previous-row}{The previous row: --pstore and pload}
+
+\par{
+   With \v{--pstore}, pluk keeps the columns of each row for the next one, and \v{^c,pload}
+   pushes column c of the previous row. Computed columns are kept too, with their computed
+   value. The previous row is the previous row that passed the \v{@@} filters; the \v{@} filters
+   do not matter, as they come after the computes. For the first row, \v{pload} gives NA.}
+
+\console{
+$ pluk --pstore picker kg prev::^kg,pload @fruit=apple < harvest.txt
+picker  kg    prev
+Annie   14.5  NA
+Chen    22.1  9.0
+Fenna   18.0  3.2
+$ pluk --pstore picker kg prev::^kg,pload @@fruit=apple < harvest.txt
+picker  kg    prev
+Annie   14.5  NA
+Chen    22.1  14.5
+Fenna   18.0  22.1
+}
+
+\par{
+   \v{--pstore/LIST/DEFAULT} gives the values for the first row instead: LIST is a list
+   \v{k:v,k:v} of columns and values, DEFAULT the value of the other columns. With an empty
+   LIST, \v{--pstore//0} makes a counter (it counts every row that reaches the computes):}
+
+\console{
+$ pluk --pstore/kg:0/none picker kg prev::^kg,pload who::^picker,pload < harvest.txt
+picker  kg    prev  who
+Annie   14.5  0     none
+Bert    9.0   14.5  Annie
+Chen    22.1  9.0   Bert
+...
+$ pluk --pstore//0 picker n::^n,pload,incr @kg/gt/12 < harvest.txt
+picker  n
+Annie   1
+Chen    3
+Fenna   6
+Gus     7
+}
+
+\sec2{groups}{Groups: --group and --group-first-ref}
+
+\par{
+   \v{--group=COL} divides the input into groups of consecutive rows with the same value in
+   COL (an input column or a computed one). \v{pload} reads the previous row within the
+   group, so the first row of each group has no previous row and is not output; a group of
+   one row gives no output at all. \v{groupi} gives the position of the row in its group (2
+   for the first row output) and \v{groupno} the number of the group. At the end the number
+   of groups is reported.}
+
+\par{
+   \file{exons.txt} lists exons by gene; the introns lie between consecutive exons:}
+
+\console{
+$ cat exons.txt
+gene  exon  exon_start  exon_end
+foo   1     100         180
+foo   2     260         390
+foo   3     520         600
+bar   1     1000        1120
+bar   2     1400        1510
+baz   1     2000        2300
+$ pluk --group=gene gene exon i::,groupi g::,groupno intron_start::^exon_end,pload,incr intron_end::exon_start,decr < exons.txt
+gene  exon  i  g  intron_start  intron_end
+foo   2     2  1  181           259
+foo   3     3  1  391           519
+bar   2     2  2  1121          1399
+pluk: --group: 3 groups (the first row of each not output)
+}
+
+\par{
+   With \v{--group-first-ref=COL} the groups are formed in the same way, but \v{pload} reads the
+   group's first row (the first row itself is again not output). It implies \v{--pstore}; its LIST and DEFAULT apply before the first
+   group.}
+
+\console{
+$ pluk --group-first-ref=gene gene exon first::^exon_start,pload span::exon_end:first,sub^1,add < exons.txt
+gene  exon  first  span
+foo   2     100    291
+foo   3     100    501
+bar   2     1000   511
+}
+
+\sec{input-and-output}{Input and output}
+
+\par{
+   pluk reads its input from standard input and writes to standard output; messages go to
+   standard error (\secref{messages-and-reports}).}
+
+\console{
+$ gzip -c harvest.txt > harvest.txt.gz
+$ pluk -h picker kg @kg/gt/15 < harvest.txt.gz
+Chen   22.1
+Fenna  18.0
+$ pluk -c @fruit=apple < harvest.txt
+3
+$ pluk -q --demux=fruit -x fruit < harvest.txt
+$ cat pear
+picker  tree  kg    bruised  ripeness
+Bert    P03   9.0   0        0.75
+Gus     P08   12.7  3        0.80
+}
+
+\sec2{input}{Input}
+
+\par{
+   The input is plain or gzip-compressed; pluk recognises compressed input by its first
+   bytes, whatever the file is called. SAM and BAM input are the subject of \secref{sam}.}
+
+\par{
+   \v{-/PAT} skips the lines that match the regular expression PAT, and \v{-//PAT} outputs them
+   unchanged, as they are, where they occur; neither is a row. This applies to the header
+   line too, so comment lines before it can be skipped or kept.}
+
+\console{
+$ printf '# harvest of Monday\\npicker\\tkg\\nAnnie\\t14.5\\n# afternoon\\nBert\\t9.0\\n' > notes.txt
+$ pluk -/^# picker < notes.txt
+picker
+Annie
+Bert
+$ pluk -//^# picker < notes.txt
+# harvest of Monday
+picker
+Annie
+# afternoon
+Bert
+}
+
+\sec2{what-is-written}{What is written}
+
+\begin{itemize}{{flow}{compact}}
+\item
+   \v{-h} leaves out the header line, and \v{-H} asks for one also with \v{-k};
+\item
+   \v{-c} writes only the number of rows that pass the filters;
+\item
+   \v{-C<N>} makes it an error (exit status 1) if the number of output rows is not N; the
+   check is made at the end, once the rows have been written. It suits scripts that
+   expect, say, exactly one match.
+\end{itemize}
+
+\console{
+$ pluk -C3 picker @kg/gt/15 < harvest.txt
+picker
+Chen
+Fenna
+pluk: -C3: expected 3 output rows, found 2
+}
+
+\sec2{other-output-files}{Other output files: --rejected, --assert-failed, --demux}
+
+\par{
+   \v{--rejected=FILE} (rows rejected by the filters) and \v{--assert-failed=FILE} (rows that
+   fail an assertion) are described in \secref{filters-and-assertions}. Their files have a header line and the
+   same columns as the output.}
+
+\par{
+   \v{--demux=NAME} writes each output row to the file named by the row's value in column
+   NAME, instead of to standard output. The value is a relative path; with
+   \v{--demux-dir=PATH} the files are made in PATH, which must exist. Every file has the
+   header line. A row rejected by an \v{@} filter still creates its file, so that every value
+   has a file, possibly with only the header. At the end pluk writes a tally to
+   standard error: a title line, then a table of the files with the rows written and the
+   rows filtered (\v{-q} leaves it out; the example shows it with \v{2>&1}). NAME is often
+   a computed column:}
+
+\console{
+$ mkdir byfruit
+$ pluk --demux=fruit --demux-dir=byfruit picker kg fruit @kg/gt/10 < harvest.txt 2>&1
+pluk: --demux: rows written and filtered per file
+File            Written  Filtered
+byfruit/apple   3        0
+byfruit/cherry  0        1
+...
+$ ls byfruit
+apple
+cherry
+pear
+plum
+$ cat byfruit/cherry
+picker  kg  fruit
+$ pluk -q --demux=f f:=fruit^.txt,cat picker kg < harvest.txt
+$ cat apple.txt
+picker  kg
+Annie   14.5
+Chen    22.1
+Fenna   18.0
+}
+
+\par{
+   An output file whose name ends in \v{.gz} or \v{.gzip} is written gzip-compressed; this
+   holds for \v{--rejected}, \v{--assert-failed} and \v{--demux}.}
+
+\console{
+$ pluk -q --rejected=light.txt.gz picker kg @kg/gt/12 < harvest.txt
+picker  kg
+Annie   14.5
+Chen    22.1
+Fenna   18.0
+Gus     12.7
+$ gzip -dc light.txt.gz
+picker  kg
+Bert    9.0
+Dora    6.4
+Eamon   3.2
+Hilde   7.9
+}
+
+\sec2{column-indexes-and-names}{Column indexes and names}
+
+\par{
+   \v{--idx-list} writes the input indexes (from 1) of the output columns, on one line, and
+   stops after reading the header; computed columns are numbered after the input columns.
+   \v{--name-list} writes the output column names, and \v{--idx-map} both, one column per line.
+   They help to find column numbers for other tools such as \v{cut} or \v{sort}.}
+
+\console{
+$ pluk --idx-list -x tree < harvest.txt
+1  2  4  5  6
+$ pluk --idx-map picker kg lb::kg^2,mul < harvest.txt
+1  picker
+4  kg
+7  lb
+pluk: the list contains computed columns (numbered after the 6 input columns)
+}
+
+\sec2{progress-and-threads}{Progress and threads}
+
+\par{
+   \v{--progress} writes a dot to standard error for every 1,000,000 input rows;
+   \v{--progress=K/N} a dot every K rows and the row count after every N dots. \v{--threads=N}
+   sets the number of threads for BAM decompression (\secref{sam}). Below, the dots are shown
+   and the output itself is discarded.}
+
+\console{
+$ pluk --progress=2/3 -c < harvest.txt 2>&1 > /dev/null
+...         6
+.
+}
+
+\sec2{help-and-listings}{Help and listings}
+
+\begin{itemize}{{flow}{compact}}
+\item
+   \v{--help} prints a summary of the options, the stack language and the filters;
+\item
+   \v{--version} prints the version;
+\item
+   \v{-l} lists the operators (all of them, a category, or those whose name contains TERM:
+   \v{-l TERM..}); \v{--list-ops-tsv} lists them tab-separated, for scripts (\xr{pluk-ops} is
+   checked against it);
+\item
+   \v{-% ARG..} and \v{-%% ARG..} write the %-encoding and decoding of their arguments, and
+   \v{-%} alone a table of the encoded characters (\secref{concepts}).
+\end{itemize}
+
+\console{
+$ pluk -l dictionary
+Operator      Consumed    Produced            Description
+--------------------------------------------------------------------------------
+map           x D         map-of-x            Value of x in dictionary D (not found: as D's default) [dictionary]
+dord          x D         ord-of-x            Order of x in dictionary D (first appearance, 1-based; NA if absent) [dictionary]
+...
+$ pluk --list-ops-tsv | grep -w map
+map  dictionary  x D  map-of-x  Value of x in dictionary D (not found: as D's default)
+$ pluk -%% a%3Ab kg%20net
+a:b
+kg net
+}
+
+\sec{recipes}{Recipes}
+
+\par{
+   Recipes are collected here as they turn up. Many are in the sections already; this is an
+   index of them, followed by a few that combine several sections.}
+
+\sec2{recipes-in-sections}{Recipes in the sections}
+
+\begin{itemize}{{flow}{compact}}
+\item
+   A few common tasks, one line each: \secref{quick-start}.
+\item
+   Every column but a few (\v{-x}), all columns with a computed one inserted (\v{-A<N>},
+   \v{--after=NAME}): \secref{selecting-columns} and \secref{computes}.
+\item
+   Rows where any of several conditions holds (\v{-o}): \secref{filters-and-assertions}.
+\item
+   Converting a family of columns at once, keeping or replacing the originals (renaming,
+   \v{-i}): \secref{computes}.
+\item
+   A label from a test (\v{test} and \v{ifelse}): \secref{computes}.
+\item
+   Joining a table with a lookup file (\v{--fd}, \v{--td}, \v{map}), or appending its columns
+   (\v{--join}): \secref{dictionaries-joins-and-quantiles}.
+\item
+   The difference with the previous row, a running counter (\v{--pstore}): \secref{state-across-rows}.
+\item
+   The first row per value, numbering repeated values (\v{occno}): \secref{state-across-rows} and below.
+\item
+   Intron coordinates from exon coordinates, the span of a gene (\v{--group},
+   \v{--group-first-ref}): \secref{state-across-rows}.
+\item
+   Skipping comment lines, splitting a file by a column (\v{-/PAT}, \v{--demux}), insisting
+   on exactly N matches (\v{-C<N>}): \secref{input-and-output}.
+\item
+   Strand and span of each read, soft-clipped sequence, the reads that cover a position,
+   a new SAM tag: \secref{sam}.
+\item
+   Reads as sequenced, unmapped reads as FASTA, all reads as FASTQ: \secref{bio}.
+\end{itemize}
+
+\sec2{join-compute-split}{Join, compute, split}
+
+\par{
+   The harvest priced by fruit, split into one file per season. The season comes from the
+   table, the price from the price list (0 where there is none), and the file name is a
+   hidden compute:}
+
+\console{
+$ pluk --fd-PRICE/0=prices.txt --td=fruits.txt -q --demux=f f:=fruit^season,map^.txt,cat picker fruit kg value::kg:fruit^PRICE,map,mul^2,dd < harvest.txt
+$ cat summer.txt
+picker  fruit   kg   value
+Dora    plum    6.4  0.00
+Eamon   cherry  3.2  28.80
+Hilde   plum    7.9  0.00
+$ cat autumn.txt
+picker  fruit  kg    value
+Annie   apple  14.5  30.45
+Bert    pear   9.0   22.50
+Chen    apple  22.1  46.41
+...
+}
+
+\sec2{removing-duplicates}{Removing duplicates}
+
+\par{
+   The first row per fruit and tree, with the repeats collected in a file of their own. The
+   two values are combined with a separator that occurs in neither (\v{apple/A12}), so that
+   different pairs cannot give the same combination:}
+
+\console{
+$ pluk --rejected=repeats.txt -A k:=fruit:tree^/,join n:=k,occno @n/eq/1 < harvest.txt
+picker  fruit   tree  kg    bruised  ripeness
+Annie   apple   A12   14.5  2        0.92
+Bert    pear    P03   9.0   0        0.75
+Chen    apple   A07   22.1  5        0.88
+Dora    plum    U11   6.4   11       0.99
+Eamon   cherry  C02   3.2   0        0.61
+Gus     pear    P08   12.7  3        0.80
+Hilde   plum    U02   7.9   0        0.70
+$ cat repeats.txt
+picker  fruit  tree  kg    bruised  ripeness
+Fenna   apple  A12   18.0  1        0.95
+}
+
+\par{
+   Conditions on which rows take part go in \v{@@} filters, so that rows that do not take part
+   are not counted (\secref{state-across-rows}).}
+
+\sec2{annotating-alignments-with-new-tags}{Annotating alignments with new tags}
+
+\par{
+   The edit count from the alignment and the number of aligned bases, written into every
+   record as the tags XE and XL; the output is SAM again. Where a value is NA (the
+   unmapped read3) the tag is not put:}
+
+\console{
+$ pluk -q --sam-header/transgene.fa -A e:=,aln_nedit_pia^XE.i,xch,sam_put l:=,aln_nmatch^XL.i,xch,sam_put < align.sam
+@SQ	SN:transgene	LN:53
+read1  0    transgene  9   60  3S22M3I8M3D9M  *  0  0  CCAGCTTAACGGTACAATGAGCTAGTTTCTAAGGTTTGCAATTCG  *                    NM:i:7   AS:i:30  XE:i:7  XL:i:39
+read1  256  transgene  20  0   20S25M         *  0  0  *                                              *                    NM:i:12  XE:i:22  XL:i:25
+read2  16   transgene  30  60  2H4S12M3S      *  0  0  GGTTGCTAAAGTTCCACCC                            IIIIIIIIIIIIIIIIIII  NM:i:1   XE:i:1   XL:i:12
+read3  4    *          0   0   *              *  0  0  ACGTTGCAAGGT                                   *
+}
+
+\sec2{every-read-in-one-region}{Every read in one region}
+
+\par{
+   The alignments of the mapped primary reads within reference positions 25 to 44, each
+   under a line with the read's name and position. The region's lines are indented by
+   \v{--sam-aln-prefix}; a newline (\v{%0A}) joins them to the name:}
+
+\console{
+$ pluk -q --sam/transgene.fa --sam-rbt-region=25,44 --sam-aln-prefix='  ' aln::1^%20:4^%0A,rbt_alnall,catall @2/none/260 < align.sam
+read1 9
+       30           40   
+  AGCTAG---CTAAGGTTCCATGC
+  ||||||~~~||||||||---|||
+  AGCTAGTTTCTAAGGTT---TGC
+  !!!!!!!!!!!!!!!!!   !!!
+read2 30
+  30        40
+  GCTAAGGTTCCA
+  |||||x||||||
+  GCTAAAGTTCCA
+  IIIIIIIIIIII
+}
+
+\sec{messages-and-reports}{Messages and reports}
+
+\par{
+   Standard output carries only data. Everything else goes to standard error: errors,
+   warnings, and the reports pluk writes at the end of a run. Messages start with \v{pluk:}.}
+
+\console{
+$ pluk id x @x/gt/0 < numbers.txt
+id  x
+A   7
+C   9223372036854775807
+D   0.1
+H   1e300
+pluk: @x/gt/0: 2 values not a number (rows not kept)
+$ pluk -q id x @x/gt/0 < numbers.txt 2>&1
+id  x
+A   7
+C   9223372036854775807
+D   0.1
+H   1e300
+$ pluk picker nosuch < harvest.txt; echo "exit $?"
+exit 1
+pluk: (Output) handle [nosuch] in output does not reference a known entity among picker,fruit,tree,kg,bruised,ripeness
+}
+
+\sec2{errors-and-exit-status}{Errors and exit status}
+
+\par{
+   An error ends the run with exit status 1; otherwise the exit status is 0. Most errors are
+   found before any input is read: in the options and arguments, in a constant operand
+   (\xr{pluk-ops} says which are checked), in a dictionary or quantile file. Some can only
+   happen while rows are read, and then the rows before have been written:}
+
+\begin{itemize}{{flow}{compact}}
+\item
+   a failed assertion (\secref{filters-and-assertions}), unless \v{--assert-failed} is given;
+\item
+   a key not found in a dictionary with default \v{__EXIT__} (\secref{dictionaries-joins-and-quantiles});
+\item
+   a SEQ \v{*} that cannot be filled, with \v{--sam-seqmiss=exit} (\secref{sam});
+\item
+   \v{-C<N>} when the number of output rows differs, checked at the end (\secref{input-and-output}).
+\end{itemize}
+
+\console{
+$ pluk -C1 picker @kg/gt/20 < harvest.txt; echo "exit $?"
+picker
+Chen
+exit 0
+$ pluk -C2 picker @kg/gt/20 < harvest.txt; echo "exit $?"
+picker
+Chen
+exit 1
+pluk: -C2: expected 2 output rows, found 1
+}
+
+\par{
+   Two errors found while the options and arguments are read:}
+
+\console{
+$ pluk --sam-nonf 1 < reads.sam
+pluk: --sam-nonf requires --sam or --sam-header
+$ pluk picker s::kg,nosuch < harvest.txt
+pluk: [s::kg,nosuch]: unknown operator [nosuch]
+}
+
+\par{
+   pluk without column arguments writes a short usage note and exits with status 1.}
+
+\sec2{warnings}{Warnings}
+
+\par{
+   A warning points at something that is allowed but probably not meant; the run goes on.
+   Some are written when they occur, before or during the reading of the input:}
+
+\begin{itemize}{{flow}{compact}}
+\item
+   a filter constant that is the name of a column (\v{@fruit=tree}, where \v{:tree} names the column);
+\item
+   a renaming suffix that looks like a column specification (\secref{computes});
+\item
+   a \v{-k} range with indexes beyond the last column (they are dropped);
+\item
+   in SAM input: an \v{@SQ} line after the first alignment, or without a valid SN: or LN:;
+   an \v{@HD} field that is not recognised; a reference whose length differs between the
+   \v{@SQ} line and the fasta file (the header's is used); input that is not grouped by
+   read when a SEQ \v{*} must be filled; a line that does not look like SAM.
+\end{itemize}
+
+\console{
+$ pluk picker @fruit=tree < harvest.txt
+picker
+pluk: @fruit=tree: [tree] is a column name used as a constant; for the column write :tree
+}
+
+\sec2{reports-at-end-of-run}{Reports at the end of a run}
+
+\par{
+   When the input has been read, pluk reports what it counted, each line only when its
+   count is not zero:}
+
+\begin{table}{{spec}{{lx}{lx}{lx}}}
+\thead{{Report}{Counts}{Section}}
+\trow{
+   {\v{FILTER: N values not a number}}
+   {values a numeric or bit filter could not test; the rows are not kept}
+   {\secref{filters-and-assertions}}}
+\trow{
+   {\v{N rows failed an assertion (written to FILE)}}
+   {rows diverted by \v{--assert-failed}}
+   {\secref{filters-and-assertions}}}
+\trow{
+   {\v{merging into existing dictionary NAME}}
+   {a dictionary given more than once (written when it is loaded)}
+   {\secref{dictionaries-joins-and-quantiles}}}
+\trow{
+   {\v{--join-inner: N rows with a key not in FILE}}
+   {rows rejected by an inner join, per table}
+   {\secref{dictionaries-joins-and-quantiles}}}
+\trow{
+   {\v{--group: N groups}}
+   {groups of \v{--group} and \v{--group-first-ref}}
+   {\secref{state-across-rows}}}
+\trow{
+   {\v{--demux: rows written and filtered per file}}
+   {the \v{--demux} tally: a table follows, one line per file with the rows written and the rows rejected by \v{@} filters}
+   {\secref{input-and-output}}}
+\trow{
+   {\v{the list contains computed columns}}
+   {\v{--idx-list}, \v{--idx-map} with computes}
+   {\secref{input-and-output}}}
+\trow{
+   {\v{SAM reference lengths: header/\wbr{}fasta/\wbr{}shared/\wbr{}conflict}}
+   {references in the \v{@SQ} lines, in the fasta, in both, and with lengths that differ (written when the fasta is loaded)}
+   {\secref{sam}}}
+\trow{
+   {\v{SAM values not available (NA) for N rows: REASON}}
+   {rows for which SAM operators gave NA, per reason}
+   {\secref{sam}, \secref{na}}}
+\trow{
+   {\v{SEQ '*' filled from another row of the read}}
+   {rows whose sequence was filled}
+   {\secref{sam}}}
+\trow{
+   {\v{SEQ '*' not filled, row skipped: N rows: REASON}}
+   {rows skipped by \v{--sam-seqmiss=skip}, per reason (each also reported when it occurs)}
+   {\secref{sam}}}
+\trow{
+   {\v{--sam-ND-adjust: N turned into D}}
+   {rows and bases changed}
+   {\secref{sam}}}
+\trow{
+   {\v{alignment outside the --sam-aln-narrow region}}
+   {records made unmapped}
+   {\secref{sam}}}
+\trow{
+   {\v{alignment not extended at the right}}
+   {\v{--sam-aln-context} or \v{--sam-aln-extend} without a known reference length}
+   {\secref{sam}}}
+\trow{
+   {\v{sam_put replaced a tag of the input}}
+   {fields replaced (the first few also when they occur)}
+   {\secref{sam}}}
+\trow{
+   {\v{sam_put: tag not put}}
+   {values that were NA, contained a TAB or newline, or did not fit the type}
+   {\secref{sam}}}
+\trow{
+   {\v{fastQ: quality of another length than the sequence}}
+   {fastQ results that were NA for that reason}
+   {\secref{bio}}}
+\end{table}
+
+\console{
+$ pluk --group=gene gene start::^exon_end,pload,incr < exons.txt
+gene  start
+foo   181
+foo   391
+bar   1121
+pluk: --group: 3 groups (the first row of each not output)
+$ printf 'i\\ts\\tq\\nr\\tACGT\\tII\\n' | pluk f::i:s:q,fastQ
+f
+NA
+pluk: fastQ: quality of another length than the sequence (NA): 1 value
+}
+
+\sec2{quiet}{Quiet: -q}
+
+\par{
+   \v{-q} leaves out everything except errors: warnings and reports alike. An error is always
+   written, with or without \v{-q}.}
+
+\console{
+$ pluk -q picker @fruit=tree < harvest.txt 2>&1
+picker
+$ pluk -q nosuch < harvest.txt
+pluk: (Output) handle [nosuch] in output does not reference a known entity among picker,fruit,tree,kg,bruised,ripeness
+}
+
+\sec{history}{HISTORY}
+
+\par{
+   This software is a Rust reimplementation of \aref{http://github.com/micans/pick}{pick},
+   a Perl program by \aref{http://github.com/micans}{Stijn van Dongen}. All code was written by Claude (Anthropic) in
+   dialogue with Stijn.  The work was staged into steps, each a set of related items.  Every step was discussed and its
+   decisions written down, then implemented item by item, tested against pick and committed by
+   Stijn over a period of about four days. The \v{plan/} directory retains that history.  Corner cases in pick
+   were settled and sometimes fixed, syntax was made cleaner in a few places, tests and features were added.
+   Some rarely-used pick options were renamed in pluk to improve interface consistency.
+   Nearly all pick command lines are also valid pluk invocations.}

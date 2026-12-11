@@ -91,6 +91,7 @@ Decisions
 
 
 Carry-over to pluk (changes pluk itself needs when this work moves there)
+DONE in docstep4 item 1 (2026-12-11): both changes are in pluk/test.
 
   - pluk/test/doccheck.py: the SECTION regex must accept a ')' after the file name, so
     that '[plan/X.txt](URL) section 6' is not checked as a section of the document

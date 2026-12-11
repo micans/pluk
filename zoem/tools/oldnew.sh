@@ -73,7 +73,7 @@ build() {   # version name: build name in $top/version
         "$zoem" -d $dev -i "$name.azm" -o "$out" > /dev/null 2>&1
         "$zoem" -d $dev -i "$name.azm" -o "$out" > "$name.zoem-$dev.log" 2>&1
       else
-        sh "$here/tools/runzoem.sh" $dev "$name.azm" "$out" > "$name.zoem-$dev.log" 2>&1
+        sh "$here/../doc/tools/runzoem.sh" $dev "$name.azm" "$out" > "$name.zoem-$dev.log" 2>&1
       fi
     done
     tidy -q -e "$name.html" > "$name.tidy.log" 2>&1

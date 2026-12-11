@@ -1,4 +1,68 @@
-Docstep 4: publishing
+Docstep 4: the move into pluk, then publishing
+
+Items agreed with the user 2026-12-11. Items 1-5 first; publishing (item 6) is discussed
+after they are done.
+
+Layout after the move (decided 2026-12-11):
+
+  doc/
+    pluk-manual.md   generated (the all-in-one), committed: the document readers look
+                     for, at the top of doc/; replaces doc/PLUK-MANUAL.md (renamed)
+    harvest.txt ..   the data files, where they are now (README.md's 19 doc/X paths
+                     unchanged; \file links stay 'beside the document' for the .md)
+    Makefile         the build and checks of zoem/Makefile (make, check, update)
+    src/             the sources: the five wrappers and pluk-manual.azm, parts/,
+                     pluk.zmm, pluk.css
+    html/            generated: the six HTML pages, pluk.css, copies of the data files
+                     (so that html/ is a self-contained site, for item 6)
+    man/             generated: man1/pluk.1, man7/pluk-*.7 (man -M doc/man pluk-sam
+                     works from a checkout; a package can install the directory)
+    build/           intermediates: .zmr, .zmt, version stamp, generated .zmm, the
+                     all-in-one roff that only feeds the reference table
+    tools/           the build's scripts (runzoem.sh, mkops.py, azmlint.py,
+                     azmupdate.py, htmllinks.py; item 1)
+
+  Ignored by git: html/, man/, build/ (until item 6 decides otherwise). The macros come
+  from ../zoem/mac (ZOEMSEARCHPATH) until aephea2 is released; zoem/ stays the aephea2/
+  pud2 working copy (mac/, test/, make smoke, make oldnew).
+  Considered and not taken: md/ (it would hold one file), the data in doc/data/
+  (longer paths in every example a reader types), outputs in one doc/out/.
+
+1. The move. The layout above; doc/Makefile from zoem/Makefile (paths, output
+   directories; make data goes, the HTML build copies the data into html/);
+   doc/PLUK-MANUAL.md replaced by the generated doc/pluk-manual.md; doc/SAM-NA.md
+   retired (its text is in pluk-sam(7)); README.md's links (lines 234, 236);
+   pluk/test/Makefile (DOCS, opscheck, optcheck lines); the carry-over of docstep1.txt
+   (doccheck.py SECTION regex, optcheck.py's '# pluk-options(7)'); tools/md2azm.py,
+   tools/mdcompare.py and make roundtrip retired. Where the doc tools go (azmlint.py,
+   azmupdate.py, htmllinks; zoem/tools' copies of doccheck/opscheck/optcheck) is
+   settled in this item. pluk's make test needs no zoem. Commit.
+   DONE 2026-12-11 (notes): doc/tools/ for the build's scripts, the checkers stay in
+   pluk/test (zoem/tools' copies removed); outputs byte-identical to docstep3's; doc
+   make check, zoem make smoke, pluk make test and cargo test pass.
+
+2. doccheck on the .azm source (the discussion below): decided 2026-12-11, not now.
+   pluk's make test keeps checking the committed, generated Markdown, as today: no new
+   code, and the real output is tested. To be revisited if make update's detour through
+   the Markdown becomes a nuisance. (Notes only.) DONE.
+
+3. The man pages through mandoc (now on this machine): mandoc -T lint on the six roff
+   pages, the rendering compared with groff's; fixes in pud2. Commit.
+
+4. The DESCRIPTION sections. pluk-sam(7) gets one, largely from its own text: the first
+   paragraph of 'SAM and BAM' moves into it (that section then opens with its example),
+   plus a sentence each from the openings of 'Bio operators' and 'NA in SAM processing'.
+   The other four reviewed by the user; leftovers from the single manual (pluk-pick:
+   'where this section says otherwise' -> page). Commit.
+
+5. For the aephea release: \wbr (pluk.zmm) as an aephea2 macro; aephea2's Markdown
+   itemize numbered for {type}{arabic} (the one numbered list of pluk-sam); the arabic
+   mark in roff and HTML with a period. Commit.
+
+6. Publishing: discussed after items 1-5 (the notes below).
+
+
+Background
 
 PLACEHOLDER (2026-11-24): moved here from docstep1.txt item 11; after docstep 3, and
 after a separate discussion. Notes added 2026-12-09 (below).

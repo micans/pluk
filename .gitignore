@@ -5,3 +5,6 @@ pluk/test/out/
 __pycache__/
 pluk/test/tempest-*x*.txt.gz
 zoem/out/
+doc/build/
+doc/html/
+doc/man/

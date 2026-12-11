@@ -1,0 +1,47 @@
+Docstep 4 notes: rationales and findings
+
+Item 1: the move into pluk (2026-12-11)
+
+  - Sources: zoem/azm/ -> doc/src/ (git mv: the wrappers, pluk-manual.azm, parts/,
+    pluk.zmm). doc/src/pluk.css is a committed copy of zoem/mac/aephea2/base.css (it was
+    copied at build time): the pluk docs then style independently of the macro working
+    copy, and the layout has it in src/.
+  - Tools: doc/tools/ holds what the doc build needs: runzoem.sh, mkops.py, azmlint.py,
+    azmupdate.py, htmllinks.py (git mv from zoem/tools). Not under src/ (they are not
+    sources of the documents), not in pluk/test (they need zoem, pluk's tests do not).
+    The checkers stay pluk's own, in pluk/test: zoem/tools' copies of doccheck.py and
+    optcheck.py (with the carry-over changes) replaced pluk/test's; opscheck.py and
+    docalign.py were identical; all four copies removed from zoem/tools.
+    azmupdate.py runs ../../pluk/test/doccheck.py (and with it docalign.py).
+    md2azm.py, mdcompare.py and make roundtrip retired. zoem/tools keeps oldnew.sh and
+    htmltext.py (the macro comparison); oldnew.sh runs ../doc/tools/runzoem.sh.
+  - doc/Makefile: zoem/Makefile's manual part; zoem works in build/ as it did in
+    out/ (the auxiliary .zmt/.zmr, the reference tables the wrappers load, the version
+    stamp, ops.zmm), and the outputs are copied to their places: pluk-manual.md,
+    html/ (with pluk.css and the data files), man/man1, man/man7. Building in place
+    in html/ and man/ would have scattered the auxiliary files there. .SECONDARY keeps
+    the build/ outputs (make otherwise removes them as intermediates). make clean
+    leaves pluk-manual.md (committed). The data files are $(wildcard *.*) of doc/
+    minus *.md (the Makefile has no dot). MACDIR = ../zoem/mac until the aephea
+    release.
+  - make update runs azmupdate.py on doc/pluk-manual.md (beside the data files) rather
+    than on build/'s copy: doccheck runs the examples in a copy of the document's
+    directory, which must hold the data.
+  - doccheck.py: the copy of a document's directory (and of --copy DIR) takes its files
+    only, not its subdirectories (src/, build/, html/, man/, tools/ in doc/); no
+    example uses a subdirectory.
+  - pluk/test/Makefile: rundoc checks doc/pluk-manual.md and README.md; docupdate
+    rewrites README.md only, since the manual is generated (its examples are updated in
+    doc/ with make update, which needs zoem); README.txt says so. The comment on
+    opscheck --update went (the signatures are generated).
+  - README.md: 'The pluk manual' -> doc/pluk-manual.md; the SAM-NA.md entry ->
+    '[NA in SAM processing](doc/pluk-manual.md#na)'.
+  - zoem/Makefile: only the macro working copy (smoke, xref, the aephea2/pud2 docs,
+    oldnew, clean); pluk.zmm from ../doc/src (test/optest.azm uses \op), the tools from
+    ../doc/tools and ../pluk/test.
+  - CLAUDE.md: the documentation line describes the new doc/.
+  - Results: the outputs of doc/ byte-identical to those of zoem/out before the move
+    (Markdown, the six HTML pages, the five man pages); doc make check clean (groff,
+    tidy, links, 272 examples, 219 operators, 69 options); make update a no-op; zoem
+    make smoke passes; pluk make test passes (448 tests, 288 documentation examples:
+    272 in the manual, 16 in README.md), cargo test passes.

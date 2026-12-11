@@ -19,20 +19,26 @@ After a deliberate change in output, check the difference and accept it:
 
 Documentation examples
 ----------------------
-The ```console examples in README.md and doc/*.md are run and their output compared
-(doccheck.py). To change an example:
+The ```console examples in README.md and doc/pluk-manual.md are run and their output
+compared (doccheck.py). doc/pluk-manual.md is generated from the zoem sources in
+doc/src/ (doc/Makefile) and committed, so that make test needs no zoem. To change an
+example in README.md:
 
-  1. edit the command in the document;
+  1. edit the command in README.md;
   2. make docupdate                (in pluk/)
-  3. git diff ../doc ../README.md  review the rewritten output;
+  3. git diff ../README.md         review the rewritten output;
   4. make test.
+
+In the manual: edit the command in doc/src/parts/<page>.azm, then in doc/: make update
+(the output rewritten in the parts), make (pluk-manual.md regenerated); review with git
+diff, then make test here. This needs zoem.
 
 docupdate does not rewrite a 'pluk:' (stderr) line that no longer matches; it reports
 it, and you fix it by hand.
 
 Running doccheck.py by hand is rarely needed. If you do, from pluk/test:
 
-  python3 doccheck.py ../target/release/pluk ../../doc/PLUK-MANUAL.md
+  python3 doccheck.py ../target/release/pluk ../../doc/pluk-manual.md
   python3 doccheck.py ../target/release/pluk --copy ../../doc ../../README.md
 
 The first argument is the pluk binary to test. --copy is only for README.md, whose
