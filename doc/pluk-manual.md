@@ -1853,15 +1853,15 @@ Four options rewrite the records themselves, before filters and computes, so tha
 output columns 4 and 6 and every operator see the rewritten POS and CIGAR. They are
 applied in this order:
 
-- `--sam-ND-adjust=NAME`: dictionary NAME gives, per reference name, intervals
+1. `--sam-ND-adjust=NAME`: dictionary NAME gives, per reference name, intervals
   `a-b,c-d` (write the comma as `%2C` in `--cd`); an `N` that overlaps none of them
   becomes `D`, and the `NM:i` value is increased by its length. An N that overlaps an
   interval is plausibly an intron; one that does not is taken to be a deletion.
-- `--sam-aln-narrow=X,Y` reduces alignments to reference positions X..Y: what lies
+2. `--sam-aln-narrow=X,Y` reduces alignments to reference positions X..Y: what lies
   outside becomes soft clip. A record that does not overlap X..Y becomes unmapped (FLAG
   0x4, CIGAR `*`) and is counted.
-- The normal form (part a; `--sam-nonf` turns it off).
-- `--sam-aln-context=N` extends alignments by up to N bases of reference and
+3. The normal form (part a; `--sam-nonf` turns it off).
+4. `--sam-aln-context=N` extends alignments by up to N bases of reference and
   soft-clipped read at each end, and `--sam-aln-extend=X,Y` extends them to include
   reference positions X..Y (it never reduces); together, the larger extension applies
   on each side. The context is written into the CIGAR as `X`, `D` and `I`, and POS

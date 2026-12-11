@@ -52,4 +52,17 @@
 
 \par{After the table.}
 
+\docsec{wbr}{A long word in a narrow column}
+
+\par{\wbr{} (aephea2; pluk docstep4 item 5) lets a long code word break: without it
+groff -ww warns 'cannot break line' here.}
+
+\begin{table}{{spec}{{lx}{lx}{lx}}}
+\thead{{Message}{Meaning}{Section}}
+\trow{
+   {\v{SAM reference lengths: header/\wbr{}fasta/\wbr{}shared/\wbr{}conflict/\wbr{}unknown/\wbr{}missing}}
+   {references in the header, in the fasta, in both, with lengths that differ}
+   {SAM and BAM}}
+\end{table}
+
 \end{pud::man}

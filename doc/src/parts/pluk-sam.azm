@@ -314,7 +314,7 @@ read2  dddddddddddd
    output columns 4 and 6 and every operator see the rewritten POS and CIGAR. They are
    applied in this order:}
 
-\begin{itemize}{{type}{arabic}{flow}{compact}}
+\begin{itemize}{{type}{arabic}{rp}{.}{textindent}{3}{flow}{compact}}
 \item
    \v{--sam-ND-adjust=NAME}: dictionary NAME gives, per reference name, intervals
    \v{a-b,c-d} (write the comma as \v{%2C} in \v{--cd}); an \v{N} that overlaps none of them

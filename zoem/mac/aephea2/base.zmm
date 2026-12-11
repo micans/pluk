@@ -101,6 +101,12 @@
    }
 }
 
+\: The inline macros, per device. \wbr{}: a point where a long word (code, a path)
+\: may break, for narrow table columns: roff \: (no hyphen), HTML <wbr>, nothing in
+\: Markdown. Written with {} so that the next word can follow it directly (zoem
+\: reads \wbr{} as a call with one argument, hence wbr#1). From pluk's pluk.zmm
+\: (pluk docstep3 item 7, docstep4 item 5); mandoc does not break at \:.
+
 \switch{\__device__}{
    {html}{
 
@@ -123,6 +129,7 @@
 {sibref#1}  {\<a class="local sibling" href="\1.html">{\1}}
 {sibref#2}  {\<a class="local sibling" href="\1.html">{\2}}
 {sibref#3}  {\<a class="local sibling" href="\1.html#\2">{\3}}
+{wbr#1}     {\@{<wbr>}}
          }}
 
    {roff}{
@@ -145,6 +152,7 @@
 {sibref#1}  {\bf{\1}}
 {sibref#2}  {\bf{\2}}
 {sibref#3}  {\bf{\3}}
+{wbr#1}     {\@{\\:}}
          }}
 
    {md}{
@@ -170,6 +178,7 @@
 {sibref#1}  {\lref{\1.md}{\1}}
 {sibref#2}  {\lref{\1.md}{\2}}
 {sibref#3}  {\lref{\1.md#\2}{\3}}
+{wbr#1}     {}
          }}
 }
 
@@ -406,9 +415,17 @@
             {\@{\N.ZI }\$w3\@{m \"}\_putitemmark\@{\"}}
             {\@{\N.ZJ }\$w1\@{m }\$w2\@{m }"\_putitemmark"}
       }
-      \: md: always a bullet item; the indent (\I, -tl 2) aligns the continuation
-      \: lines with the text after '- '; level 4: see the specials of md.
-      \${md}{\@{\N- \I\+{4}}}
+      \: md: a bullet item, or for $type arabic a numbered one, 'N. ' (pluk
+      \: docstep4 item 5; Markdown has no roman or alphabetic lists, and its
+      \: delimiters are . and ), so $lp and $rp are not used). The indent (\I, -tl
+      \: 2) aligns the continuation lines with the text after '- '; after 'N. '
+      \: they are lazy continuation lines of the item's paragraph. Level 4: see the
+      \: specials of md.
+      \${md}{
+         \if{\cmp{eq}{\$type}{arabic}}
+            {\@{\N}\$itemcount\@{. \I\+{4}}}
+            {\@{\N- \I\+{4}}}
+      }
       \_itemdef   \_iteminc
    }
 

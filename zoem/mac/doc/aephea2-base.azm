@@ -546,13 +546,17 @@
    \v{spec} has one entry per column: its alignment (\v{l}, \v{c} or \v{r}),
    with \v{x} for a troff column that takes the room left over. \v{rowsep} is
    \v{rule} or \v{none}. The header row is required. A row with another number of
-   cells than \v{spec} has columns is an error. Cells hold text, code and links.}
+   cells than \v{spec} has columns is an error. Cells hold text, code and links.
+   \v{\\wbr\{\}} marks a point where a long word may break in a narrow column:
+   \v{\\:} in troff, \v{<wbr>} in \html, nothing in Markdown.}
 
 \item{\bf{Markdown}}
 \car{
    A third device, \v{md}: \v{zoem -d md -tl 2}. The tab length 2 gives the
    continuation lines of list items their indent. Markdown characters in the text
-   are escaped; code is not. Verbatim blocks become fenced blocks.}
+   are escaped; code is not. Verbatim blocks become fenced blocks. Itemize gives
+   bullet items, and numbered items (\v{1.}) for \v{\{type\}\{arabic\}};
+   \v{lp} and \v{rp} are not used there.}
 
 \item{\bf{References}}
 \car{

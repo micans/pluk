@@ -88,6 +88,9 @@ Layout after the move (decided 2026-12-11):
    text since item 4: to decide whether it moves anyway); aephea2's Markdown
    itemize numbered for {type}{arabic} (the one numbered list of pluk-sam); the arabic
    mark in roff and HTML with a period. Commit.
+   DONE 2026-12-11 (notes): the period from {rp}{.} in pluk-sam, no aephea2 change
+   (the user); \wbr moved to aephea2 anyway (the user), exercised by the smoke test;
+   Markdown 'N. ' items for {type}{arabic}.
 
 6. Publishing: discussed after items 1-5 (the notes below).
 

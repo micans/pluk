@@ -200,12 +200,5 @@ $}{}{\1}\@{\+{1}\W\N```\P}
 \'${roff}{\'def{datadir}{\v{doc/data}}}
 \'${md}{\'def{datadir}{\aref{\pluk_repo/tree/main/doc/data}{doc/data}}}
 
-\: __o__o__o__O  a line break opportunity
-
-\: \wbr{}: where a long word (in code) may break, for narrow table columns
-\: (docstep3 item 7: groff -ww 'cannot break line'); nothing in Markdown. Written
-\: with {} so that the next word can follow it directly. A candidate for aephea2.
-
-\'${roff}{\'def{wbr#1}{\@{\\:}}}
-\'${html}{\'def{wbr#1}{\@{<wbr>}}}
-\'${md}{\'def{wbr#1}{}}
+\: \wbr{} (a line break opportunity, docstep3 item 7) moved to aephea2 (docstep4
+\: item 5).

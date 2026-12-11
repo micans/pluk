@@ -156,3 +156,26 @@ Item 4: the DESCRIPTION sections (2026-12-11)
     under mandoc. It was the one use of \wbr{} (item 5).
   - Results: doc make check clean (groff, mandoc, tidy, links, 272 examples, 219
     operators, 69 options); pluk make test passes.
+
+
+Item 5: aephea2 smalls for the release (2026-12-11)
+
+  - The period of a numbered mark: aephea2's itemize has {lp} and {rp} (its
+    demonstration list uses ']' and ')'), so pluk-sam's list asks for it,
+    {rp}{.}, and aephea2's defaults stay (the user; a default would change existing
+    documents). The list also gets {textindent}{3}: the default 2 left no space
+    after '1.' in roff ('1.--sam-ND-adjust').
+  - Markdown itemize: {type}{arabic} gives numbered items 'N. ' (was '- ' for every
+    type). Markdown has only arabic ordered lists, with the delimiters . and ), so
+    the other types stay bullets and $lp/$rp are not used. The continuation lines keep
+    the indent of 2 (\I): after 'N. ' they are lazy continuation lines of the item's
+    paragraph, which is all the one numbered list has. pluk-manual.md changes in the
+    four marks only.
+  - \wbr{}: unused in the pluk text since item 4, moved to aephea2 anyway (the user):
+    {wbr#1} in the inline sets of the three devices (roff \:, HTML <wbr>, Markdown
+    nothing), removed from pluk.zmm. aephea2-base.azm documents it (Tables) and the
+    Markdown numbered items (Markdown). zoem/test/tabletest.azm has a section with a
+    long code word in a narrow column, so that the smoke test exercises it: without
+    \wbr groff -ww warns 'cannot break line' there (checked).
+  - Results: doc make check clean (groff, mandoc, tidy, links, 272 examples, 219
+    operators, 69 options); zoem make smoke passes; pluk make test passes.
