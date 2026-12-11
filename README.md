@@ -14,8 +14,8 @@ The syntax is idiosyncratic but simple and effective, or possibly simple and eff
 
 ## Examples
 
-These examples illustrate the interface, omitting output. See [a quick tour below](a-quick-tour) for fully worked examples,
-files for all examples are in [directory doc](/doc).
+These examples illustrate the interface, omitting output. See [a quick tour below](#a-quick-tour) for fully worked examples,
+files for all examples are in [directory doc/data](doc/data).
 
 Select columns
 ```
@@ -91,7 +91,7 @@ advice front, right and center everywhere. It does lead to a lingering feeling o
 
 ## Example data
 
-This table is in file [`doc/harvest.txt`](doc/harvest.txt). The
+This table is in file [`doc/data/harvest.txt`](doc/data/harvest.txt). The
 examples run from the top of the repository, with pluk found in PATH:
 
 ```text
@@ -112,7 +112,7 @@ Hilde   plum    U02   7.9   0        0.70
 **Pick columns by name**, in the order specified.
 
 ```console
-$ pluk picker kg < doc/harvest.txt
+$ pluk picker kg < doc/data/harvest.txt
 picker  kg
 Annie   14.5
 Bert    9.0
@@ -122,14 +122,14 @@ Bert    9.0
 **Specify rows to keep.** Filters start with `@`. Below selects apple rows with a weight minimum.
 
 ```console
-$ pluk -A @fruit=apple @kg/gt/15 < doc/harvest.txt
+$ pluk -A @fruit=apple @kg/gt/15 < doc/data/harvest.txt
 picker  fruit   tree  kg    bruised  ripeness
 Chen    apple   A07   22.1  5        0.88
 Fenna   apple   A12   18.0  1        0.95
 ```
 
 ```console
-$ pluk -c @fruit=apple < doc/harvest.txt
+$ pluk -c @fruit=apple < doc/data/harvest.txt
 3
 ```
 
@@ -139,7 +139,7 @@ bruises per kilo (to two decimals). No quotes are needed: `:` `^` `,` `@` and `/
 the shell. An argument with `*`, `?`, `[`, `\`, `(`, `$` or a space does need them.
 
 ```console
-$ pluk picker kg lb::kg^2.20462,mul^1,dd bpk::bruised:kg,div^2,dd < doc/harvest.txt
+$ pluk picker kg lb::kg^2.20462,mul^1,dd bpk::bruised:kg,div^2,dd < doc/data/harvest.txt
 picker  kg    lb    bpk
 Annie   14.5  32.0  0.14
 Bert    9.0   19.8  0.00
@@ -147,10 +147,10 @@ Chen    22.1  48.7  0.23
 ...
 ```
 
-**Look things up.** A dictionary (in the file `doc/prices.txt`), and the revenue per row:
+**Look things up.** A dictionary (in the file `doc/data/prices.txt`), and the revenue per row:
 
 ```console
-$ pluk --fd-PRICE=doc/prices.txt picker fruit kg 'eur::fruit^PRICE,map:kg,mul^2,dd' < doc/harvest.txt
+$ pluk --fd-PRICE=doc/data/prices.txt picker fruit kg 'eur::fruit^PRICE,map:kg,mul^2,dd' < doc/data/harvest.txt
 picker  fruit  kg    eur
 Annie   apple  14.5  30.45
 Bert    pear   9.0   22.50
@@ -160,7 +160,7 @@ Bert    pear   9.0   22.50
 **Join a table**: its columns are appended to each row, looked up by key. A failed look-up yields NA.
 
 ```console
-$ pluk --join^tree=doc/trees.txt picker tree planted row < doc/harvest.txt
+$ pluk --join^tree=doc/data/trees.txt picker tree planted row < doc/data/harvest.txt
 picker  tree  planted  row
 Annie   A12   2009     1
 Bert    P03   2011     2
@@ -171,7 +171,7 @@ Hilde   U02   NA       NA
 **Edit in place**, `sed`-style but per column (`-i`; `__` is the column being changed).
 
 ```console
-$ pluk -i -A fruit::__,uc picker::__^e^3,edg < doc/harvest.txt
+$ pluk -i -A fruit::__,uc picker::__^e^3,edg < doc/data/harvest.txt
 picker  fruit  tree  kg    bruised  ripeness
 Anni3   APPLE  A12   14.5  2        0.92
 B3rt    PEAR   P03   9.0   0        0.75
@@ -183,7 +183,7 @@ Ch3n    APPLE  A07   22.1  5        0.88
 match the whole name).
 
 ```console
-$ pluk -x tree '+r.*' < doc/harvest.txt
+$ pluk -x tree '+r.*' < doc/data/harvest.txt
 picker  fruit   kg    bruised
 Annie   apple   14.5  2
 ...
@@ -193,7 +193,7 @@ Annie   apple   14.5  2
 
 ```console
 $ mkdir crates
-$ pluk -q --demux=fruitfile --demux-dir=crates -A fruitfile:=fruit^.txt < doc/harvest.txt
+$ pluk -q --demux=fruitfile --demux-dir=crates -A fruitfile:=fruit^.txt < doc/data/harvest.txt
 $ ls crates
 apple.txt
 cherry.txt
@@ -205,7 +205,7 @@ plum.txt
 fail the ripeness threshold.
 
 ```console
-$ pluk -A @assert@ripeness/ge/0.65 < doc/harvest.txt
+$ pluk -A @assert@ripeness/ge/0.65 < doc/data/harvest.txt
 picker  fruit   tree  kg    bruised  ripeness
 Annie   apple   A12   14.5  2        0.92
 ...
@@ -222,16 +222,16 @@ pluk: assertion @assert@ripeness/ge/0.65 failed: column ripeness value [0.61] at
 pluk reads SAM and BAM. Given the reference sequences it computes the trailing and aligned parts of both
 query and reference, counts edits, and supports similar quantification and output of sub-regions of aligned parts.
 It is intended for relatively short non-genomic references such as transcripts, transgenes, plasmids and amplicons.
-Here is [one read](doc/reads.sam) against a [53-base transgene](doc/transgene.fa) in this case showing
+Here is [one read](doc/data/reads.sam) against a [53-base transgene](doc/data/transgene.fa) in this case showing
 the full alignment. Below `aln_posinfo` gives _Mismatch and indel positions; indel sequences up to length n_.
 
 ```console
-$ pluk --sam/doc/transgene.fa 1 6 n::,aln_nedit p::^0,aln_posinfo < doc/reads.sam
+$ pluk --sam/doc/data/transgene.fa 1 6 n::,aln_nedit p::^0,aln_posinfo < doc/data/reads.sam
 read1   3S22M3I8M3D9M   7   x=21,c=CA:i=31,n=3,s=TTT:d=39,n=3,s=CCA
 ```
 
 ```console
-$ pluk -q --sam/doc/transgene.fa a::,aln_all < doc/reads.sam
+$ pluk -q --sam/doc/data/transgene.fa a::,aln_all < doc/data/reads.sam
  10        20        30           40        5
 GCTTAACGGTACCATGAGCTAG---CTAAGGTTCCATGCAATTCG
 ||||||||||||x|||||||||~~~||||||||---|||||||||
@@ -243,7 +243,7 @@ deletion) and the read. Alignment context can be narrowed or widened. Below show
 the context along the clipped bases with `--sam-aln-context=5`:
 
 ````console
-$ pluk -q --sam/doc/transgene.fa --sam-aln-context=5 a::,aln_all < doc/reads.sam
+$ pluk -q --sam/doc/data/transgene.fa --sam-aln-context=5 a::,aln_all < doc/data/reads.sam
       10        20        30           40        50
 TACAGGCTTAACGGTACCATGAGCTAG---CTAAGGTTCCATGCAATTCGAGG
 ``...||||||||||||x|||||||||~~~||||||||---|||||||||```
@@ -254,7 +254,7 @@ Or zoom in on a region and tally what happens there (positions 20 to 35: one mis
 three inserted bases):
 
 ```console
-$ pluk -q --sam/doc/transgene.fa --sam-rbt-region=20,35 e::,rbt_nedit < doc/reads.sam
+$ pluk -q --sam/doc/data/transgene.fa --sam-rbt-region=20,35 e::,rbt_nedit < doc/data/reads.sam
 4
 ```
 

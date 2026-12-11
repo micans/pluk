@@ -22,9 +22,11 @@ test: runpluk runtestopt rundiff rundoc
 # and pluk --help must name the same options (plan/step34.txt decision 6).
 # The manual, ../../doc/pluk-manual.md, is generated from the zoem sources in
 # ../../doc/src and committed (zoem/plan/docstep4.txt): checking it needs no zoem.
-# README.md (the introduction) names its files doc/..: it runs with --copy.
+# The manual's examples run in (a copy of) the data directory, ../../doc/data;
+# README.md (the introduction) names its files doc/data/..: it runs with --copy.
 MANUAL = ../../doc/pluk-manual.md
-DOCS = $(MANUAL) --copy ../../doc ../../README.md
+DATA = ../../doc/data
+DOCS = --in $(DATA) $(MANUAL) --copy $(DATA) ../../README.md
 
 rundoc:
 	@python3 -B doccheck.py $(p) $(DOCS)
@@ -41,7 +43,7 @@ rundoc:
 #   c. git diff ../../doc ../../README.md, to review the new output;
 #   d. make test.
 docupdate:
-	@python3 -B doccheck.py --update $(p) --copy ../../doc ../../README.md
+	@python3 -B doccheck.py --update $(p) --copy $(DATA) ../../README.md
 
 # A failing invocation does not stop the others; its output is compared as usual.
 .IGNORE: runpluk runtestopt

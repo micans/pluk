@@ -8,7 +8,7 @@
 \:                            (docstep1; test pages)
 \:  \docsec{id}{caption}      a numbered section; \secnum{id} gives its number
 \:  \console{..}              a console example (decision 3; see below)
-\:  \file{name}               a data file beside the document (decision 4)
+\:  \file{name}               a data file in data/ beside the document (decision 4)
 \:  \plan{name}               a file in the repository's plan/ directory (decision 4)
 \:  \pluk_version             the version, from the stamp file (decision 9)
 \:  \op{NAME}                 an operator entry: heading and generated signature
@@ -162,12 +162,13 @@ $}{}{\1}\@{\+{1}\W\N```\P}
 
 \: __o__o__o__O  links
 
-\: A data file: a relative link on the web (the data files are shipped beside the
-\: pages, decision 8), the file name in roff.
+\: A data file: a relative link on the web, into data/ beside the document (doc/data/
+\: beside pluk-manual.md, html/data/ beside the pages; docstep4 item 1b), the file name
+\: in roff. The examples run in that directory and name the files without it.
 
-\'${html}{\'def{file#1}{\lref{\1}{\v{\1}}}}
+\'${html}{\'def{file#1}{\lref{data/\1}{\v{\1}}}}
 \'${roff}{\'def{file#1}{\v{\1}}}
-\'${md}{\'def{file#1}{\lref{\1}{\1}}}
+\'${md}{\'def{file#1}{\lref{data/\1}{\1}}}
 
 \: A plan file: plan/ is not part of the site, so an absolute link to the repository.
 \: In Markdown too: the link then works wherever the .md is read (it was checked in

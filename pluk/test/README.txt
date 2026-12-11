@@ -38,13 +38,14 @@ it, and you fix it by hand.
 
 Running doccheck.py by hand is rarely needed. If you do, from pluk/test:
 
-  python3 doccheck.py ../target/release/pluk ../../doc/pluk-manual.md
-  python3 doccheck.py ../target/release/pluk --copy ../../doc ../../README.md
+  python3 doccheck.py ../target/release/pluk --in ../../doc/data ../../doc/pluk-manual.md
+  python3 doccheck.py ../target/release/pluk --copy ../../doc/data ../../README.md
 
-The first argument is the pluk binary to test. --copy is only for README.md, whose
-examples say doc/harvest.txt instead of harvest.txt. Be careful with --update outside
-make: a wrong binary or a wrong --copy gives wrong output, and that output is then
-written into the document.
+The first argument is the pluk binary to test. --in runs the manual's examples in (a
+copy of) the data directory, doc/data, where they name harvest.txt; --copy is for
+README.md, whose examples say doc/data/harvest.txt. Be careful with --update outside
+make: a wrong binary or a wrong --in or --copy gives wrong output, and that output is
+then written into the document.
 
 
 Scripts

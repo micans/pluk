@@ -3,7 +3,7 @@
 #
 #   make         pluk-manual.md, the all-in-one manual in Markdown (committed, so that
 #                pluk's make test needs no zoem); html/, the six HTML pages with the
-#                stylesheet and the data files beside them; man/, man1/pluk.1 and
+#                stylesheet beside them and the data files in html/data; man/, man1/pluk.1 and
 #                man7/pluk-*.7 (man -M doc/man pluk-sam)
 #   make check   lint the sources for Markdown (tools/azmlint.py), the man pages
 #                through groff, the HTML pages through tidy and their links
@@ -14,8 +14,9 @@
 #                (tools/azmupdate.py); then make
 #   make clean   remove build/, html/ and man/ (not pluk-manual.md)
 #
-# The data files the examples use are the files of this directory (harvest.txt, ..):
-# beside pluk-manual.md, and copied into html/.
+# The data files the examples use are in data/ (docstep4 item 1b), copied into
+# html/data/; the documents link to data/<file>. The examples run in data/ and name the
+# files without it (pluk/test's doccheck.py --in data).
 
 ZOEM     = zoem
 PYTHON   = python3
@@ -51,7 +52,7 @@ STAMP    = $(BUILD)/stamp.version
 # generated from the pluk binary at build time, remade when pluk is.
 OPS      = $(BUILD)/ops.zmm
 
-DATA     = $(filter-out %.md,$(wildcard *.*))
+DATA     = $(wildcard data/*)
 MD       = pluk-manual.md
 HTML     = $(NAMES:%=html/%.html) html/pluk-manual.html
 MAN      = $(foreach p,$(PAGES),man/man$(subst .,,$(suffix $(p)))/$(p))
@@ -75,7 +76,7 @@ $(STAMP): FORCE | $(BUILD)
 	if [ -z "$$v" ]; then echo "no version in $(CARGO)" >&2; exit 1; fi; \
 	if [ "$$(cat $@ 2>/dev/null)" != "$$v" ]; then echo "$$v" > $@; echo "version $$v"; fi
 
-$(BUILD) html man/man1 man/man7:
+$(BUILD) html html/data man/man1 man/man7:
 	mkdir -p $@
 
 $(OPS): $(PLUK) tools/mkops.py | $(BUILD)
@@ -117,7 +118,7 @@ html/%.html: $(BUILD)/%.html | html
 html/pluk.css: src/pluk.css | html
 	cp $< $@
 
-$(DATA:%=html/%): html/%: % | html
+$(DATA:%=html/%): html/%: % | html/data
 	cp -p $< $@
 
 man/man1/%.1: $(BUILD)/%.1 | man/man1
@@ -137,7 +138,7 @@ check: all
 	@for f in $(HTML); do tidy -q -e $$f || exit 1; done; \
 	  echo "check: tidy clean ($(words $(HTML)) pages)"
 	$(PYTHON) tools/htmllinks.py $(HTML)
-	$(PYTHON) -B $(CHECKS)/doccheck.py $(PLUK) $(MD)
+	$(PYTHON) -B $(CHECKS)/doccheck.py $(PLUK) --in data $(MD)
 	$(PYTHON) -B $(CHECKS)/opscheck.py $(PLUK) $(MD)
 	$(PYTHON) -B $(CHECKS)/optcheck.py --strict $(PLUK) $(MD)
 
@@ -146,7 +147,7 @@ check: all
 # taken in the order of pluk-manual.azm (PARTS). pluk-manual.md is remade first, so
 # that it matches the parts; then make again for the outputs.
 update: $(MD)
-	$(PYTHON) -B tools/azmupdate.py $(PLUK) $(MD) $(PARTS)
+	$(PYTHON) -B tools/azmupdate.py $(PLUK) --in data $(MD) $(PARTS)
 
 clean:
 	rm -rf $(BUILD) html man

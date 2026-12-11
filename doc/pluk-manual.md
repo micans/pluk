@@ -53,7 +53,7 @@ neither a serialisation framework nor an asynchronous runtime.
 
 ## Quick start <a id="quick-start"></a>
 
-The examples use [harvest.txt](harvest.txt), a day in an orchard (the table is shown in
+The examples use [harvest.txt](data/harvest.txt), a day in an orchard (the table is shown in
 [README.md](https://github.com/micans/pluk/blob/main/README.md)). Each line is one common task.
 
 Columns by name; without the header line; by pattern; all but some:
@@ -201,7 +201,7 @@ G   NA                     NA
 H   1e+300                 inf
 ```
 
-([numbers.txt](numbers.txt) has the columns id, x and y.) `--num-perl` writes numbers
+([numbers.txt](data/numbers.txt) has the columns id, x and y.) `--num-perl` writes numbers
 the way Perl prints them (15 significant digits):
 
 ```console
@@ -764,8 +764,8 @@ before the input is read, and used by the operators `map` and `dord` ([pluk-ops(
 the filters `~isin~`, `~hasval~` and their negations ([Filters and assertions](#filters-and-assertions)). A dictionary name
 consists of letters, digits and `_`.
 
-The examples use three small files: [prices.txt](prices.txt) (fruit and price, no
-header), [fruits.txt](fruits.txt) (a table with a header) and [trees.fa](trees.fa) (a
+The examples use three small files: [prices.txt](data/prices.txt) (fruit and price, no
+header), [fruits.txt](data/fruits.txt) (a table with a header) and [trees.fa](data/trees.fa) (a
 sequence for some of the trees). A join (below) appends the columns of a table to each
 row instead. Plums have no price: `map` gives the key itself, and
 multiplying by it gives NA.
@@ -879,7 +879,7 @@ other columns of the table are appended after the input columns, under their own
 and from then on they are input columns: they can be output, filtered with `@` and `@@`,
 used in computes, changed with `-i`, and they are part of `-A`. A key that is not in the
 table gives NA in each joined column, the same NA a compute gives.
-[trees.txt](trees.txt) has the year each tree was planted and its row, but not tree U02:
+[trees.txt](data/trees.txt) has the year each tree was planted and its row, but not tree U02:
 
 ```console
 $ pluk --join^tree=trees.txt picker tree planted row age::^2026:planted,sub < harvest.txt
@@ -1127,7 +1127,7 @@ one row gives no output at all. `groupi` gives the position of the row in its gr
 for the first row output) and `groupno` the number of the group. At the end the number
 of groups is reported.
 
-[exons.txt](exons.txt) lists exons by gene; the introns lie between consecutive exons:
+[exons.txt](data/exons.txt) lists exons by gene; the introns lie between consecutive exons:
 
 ```console
 $ cat exons.txt
@@ -1596,11 +1596,11 @@ $ pluk --sam -c @2/none/4 < align.sam
 3
 ```
 
-The examples use [transgene.fa](transgene.fa), a reference of 53 bases, and alignments
-against it: [reads.sam](reads.sam) (one read), [align.sam](align.sam) (a read with a
+The examples use [transgene.fa](data/transgene.fa), a reference of 53 bases, and alignments
+against it: [reads.sam](data/reads.sam) (one read), [align.sam](data/align.sam) (a read with a
 secondary alignment whose SEQ is `*`, a read on the reverse strand with clips, an
-unmapped read), [spliced.sam](spliced.sam) (sorted by coordinate; reads with an N in
-the CIGAR string, one with exterior D and I) and [reads.bam](reads.bam) (reads.sam as
+unmapped read), [spliced.sam](data/spliced.sam) (sorted by coordinate; reads with an N in
+the CIGAR string, one with exterior D and I) and [reads.bam](data/reads.bam) (reads.sam as
 BAM).
 
 ### Reading SAM: --sam and --sam-header <a id="reading-sam"></a>
@@ -1988,8 +1988,8 @@ keeps the row, writes NA where a value cannot be computed, and counts the reason
 ### Where NA comes from <a id="na-where"></a>
 
 Each reason is counted once per row and reported at the end of the run (on stderr,
-silenced by `-q`). The examples use [mixed.sam](mixed.sam), one mapped and one unmapped
-read against [transgene.fa](transgene.fa):
+silenced by `-q`). The examples use [mixed.sam](data/mixed.sam), one mapped and one unmapped
+read against [transgene.fa](data/transgene.fa):
 
 ```console
 $ pluk --sam 1 q::,qry_len < mixed.sam

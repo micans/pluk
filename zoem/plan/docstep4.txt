@@ -8,13 +8,14 @@ Layout after the move (decided 2026-12-11):
   doc/
     pluk-manual.md   generated (the all-in-one), committed: the document readers look
                      for, at the top of doc/; replaces doc/PLUK-MANUAL.md (renamed)
-    harvest.txt ..   the data files, where they are now (README.md's 19 doc/X paths
-                     unchanged; \file links stay 'beside the document' for the .md)
+    data/            the data files (item 1b; were at the top of doc/ until then):
+                     README.md names doc/data/X, the manual's examples run in data/
+                     and name X, \file links data/X
     Makefile         the build and checks of zoem/Makefile (make, check, update)
     src/             the sources: the five wrappers and pluk-manual.azm, parts/,
                      pluk.zmm, pluk.css
     html/            generated: the six HTML pages, pluk.css, copies of the data files
-                     (so that html/ is a self-contained site, for item 6)
+                     in html/data/ (so that html/ is a self-contained site, for item 6)
     man/             generated: man1/pluk.1, man7/pluk-*.7 (man -M doc/man pluk-sam
                      works from a checkout; a package can install the directory)
     build/           intermediates: .zmr, .zmt, version stamp, generated .zmm, the
@@ -25,8 +26,9 @@ Layout after the move (decided 2026-12-11):
   Ignored by git: html/, man/, build/ (until item 6 decides otherwise). The macros come
   from ../zoem/mac (ZOEMSEARCHPATH) until aephea2 is released; zoem/ stays the aephea2/
   pud2 working copy (mac/, test/, make smoke, make oldnew).
-  Considered and not taken: md/ (it would hold one file), the data in doc/data/
-  (longer paths in every example a reader types), outputs in one doc/out/.
+  Considered and not taken: md/ (it would hold one file), outputs in one doc/out/.
+  The data in doc/data/, first not taken (longer paths in every README example), was
+  taken in item 1b: the top of doc/ was cluttered (the user).
 
 1. The move. The layout above; doc/Makefile from zoem/Makefile (paths, output
    directories; make data goes, the HTML build copies the data into html/);
@@ -41,6 +43,12 @@ Layout after the move (decided 2026-12-11):
    pluk/test (zoem/tools' copies removed); outputs byte-identical to docstep3's; doc
    make check, zoem make smoke, pluk make test and cargo test pass.
 
+1b. The data files into doc/data/ (added 2026-12-11, after item 1): a clean listing of
+   doc/. README.md's paths, \file, doccheck.py (--in DIR for the manual; --copy DIR
+   keeps DIR's path relative to the document, for README.md), azmupdate.py --in,
+   mkbam.py, the Makefiles. Commit.
+   DONE 2026-12-11 (notes).
+
 2. doccheck on the .azm source (the discussion below): decided 2026-12-11, not now.
    pluk's make test keeps checking the committed, generated Markdown, as today: no new
    code, and the real output is tested. To be revisited if make update's detour through
@@ -53,7 +61,9 @@ Layout after the move (decided 2026-12-11):
    paragraph of 'SAM and BAM' moves into it (that section then opens with its example),
    plus a sentence each from the openings of 'Bio operators' and 'NA in SAM processing'.
    The other four reviewed by the user; leftovers from the single manual (pluk-pick:
-   'where this section says otherwise' -> page). Commit.
+   'where this section says otherwise' -> page). Also (from item 1b): a sentence in
+   pluk(1) saying where the example files are (doc/data/ of the repository) and that
+   the examples run there as written. Commit.
 
 5. For the aephea release: \wbr (pluk.zmm) as an aephea2 macro; aephea2's Markdown
    itemize numbered for {type}{arabic} (the one numbered list of pluk-sam); the arabic

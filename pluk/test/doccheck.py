@@ -2,16 +2,20 @@
 """Run the console examples of the pluk documents and compare their output
 (plan/MANUAL.design.txt section 4).
 
-    doccheck.py [--update] PLUK DOCUMENT.. [--copy DIR DOCUMENT..]
+    doccheck.py [--update] PLUK DOCUMENT.. [--in DIR DOCUMENT..] [--copy DIR DOCUMENT..]
 
     PLUK      path of the pluk binary to test, e.g. ../target/release/pluk; its
               directory is put first on the PATH, so that 'pluk' in the examples is it.
     DOCUMENT  a markdown file whose ```console examples are run. By default each runs
-              in a scratch copy of the document's own directory, so its examples name
-              files as 'harvest.txt'.
-    --copy DIR  the documents after it run instead in a scratch directory that contains
-              a copy of DIR as a subdirectory, so their examples name files as
-              'DIR/harvest.txt'. For README.md, whose examples say doc/harvest.txt.
+              in a scratch copy of the files of the document's own directory, so its
+              examples name files as 'harvest.txt'.
+    --in DIR  the documents after it run instead in a scratch copy of DIR, so their
+              examples name its files as 'harvest.txt'. For doc/pluk-manual.md, whose
+              data files are in doc/data.
+    --copy DIR  the documents after it run instead in a scratch directory that holds a
+              copy of DIR at its path relative to the document's directory, so their
+              examples name files as 'doc/data/harvest.txt'. For README.md (--copy
+              ../../doc/data from pluk/test).
     --update  rewrite the expected output of failing examples in place (see below).
 
     Usually run via make (in pluk/): make test, or make docupdate after editing an
@@ -21,10 +25,12 @@ Every ```console block (any fence of three or more backticks) is run, except one
 preceded by a line <!-- notest -->. In a block, a line starting with '$ ' is a command
 (a trailing backslash joins the next line); the lines up to the next command are its
 expected output. The commands of one document run in order, in a fresh copy of the
-document's directory, with PLUK's directory first on the PATH. After --copy DIR the
-documents that follow run instead in a fresh directory that holds a copy of DIR under
-its own name (README.md at the top of the repository: --copy doc, so that its examples
-name doc/harvest.txt and the whole repository is not copied; plan/step34.txt decision 4).
+document's directory, with PLUK's directory first on the PATH. After --in DIR they run
+in a fresh copy of DIR (the manual: doc/data; zoem/plan/docstep4.txt item 1b). After
+--copy DIR the documents that follow run instead in a fresh directory that holds a copy
+of DIR at its path relative to the document (README.md at the top of the repository:
+--copy doc/data, so that its examples name doc/data/harvest.txt and the whole repository
+is not copied; plan/step34.txt decision 4).
 
 Expected lines starting with 'pluk:' are compared with stderr: each must occur, in order.
 The other lines are compared with stdout, all of them (in a command that contains 2>&1
@@ -201,25 +207,31 @@ def refill(expected, actual, merged):
 
 
 def subdirs(directory, names):
-    """For copytree: the files of a directory only. doc/ holds the sources and outputs of
-    the zoem build in subdirectories (zoem/plan/docstep4.txt), which no example uses."""
+    """For copytree: the files of a directory only (the document's own directory, which
+    may hold anything in subdirectories)."""
     return [n for n in names if os.path.isdir(os.path.join(directory, n))]
 
 
-def check(pluk, document, copy=None, update=False):
+def check(pluk, document, place=None, update=False):
     """Run the examples of one document; the number run, the list of failures (text) and,
-    with update, the replacements (start, end, indent, lines). With copy (a directory) the
-    commands run in a directory holding a copy of it under its own name."""
+    with update, the replacements (start, end, indent, lines). place: None (a copy of
+    the files of the document's directory), ('--in', DIR) (a copy of DIR) or ('--copy',
+    DIR) (a directory holding a copy of DIR at its path relative to the document)."""
     failures, replacements = [], []
     work = tempfile.mkdtemp(prefix='doccheck-')
     try:
-        if copy is None:
+        if place is None:
             here = os.path.join(work, 'doc')
             shutil.copytree(os.path.dirname(os.path.abspath(document)), here, ignore=subdirs)
+        elif place[0] == '--in':
+            here = os.path.join(work, 'doc')
+            shutil.copytree(place[1], here)
         else:
             here = work
-            shutil.copytree(copy, os.path.join(work, os.path.basename(os.path.normpath(copy))),
-                            ignore=subdirs)
+            rel = os.path.relpath(os.path.abspath(place[1]), os.path.dirname(os.path.abspath(document)))
+            if rel.startswith('..'):
+                sys.exit('doccheck.py: --copy %s is not below the directory of %s' % (place[1], document))
+            shutil.copytree(place[1], os.path.join(work, rel))
         env = dict(os.environ)
         env['PATH'] = os.path.dirname(os.path.abspath(pluk)) + os.pathsep + env.get('PATH', '')
         runs = examples(document)
@@ -264,16 +276,16 @@ def main():
     if not (os.path.isfile(pluk) and os.access(pluk, os.X_OK)):
         sys.exit('doccheck.py: PLUK [%s] is not an executable file (e.g. ../target/release/pluk)' % pluk)
     total, failed = 0, []
-    copy = None
+    place = None
     while args:
         document = args.pop(0)
-        if document == '--copy':
+        if document in ('--copy', '--in'):
             if not args or not os.path.isdir(args[0]):
-                sys.exit('doccheck.py: --copy needs a directory')
-            copy = args.pop(0)
+                sys.exit('doccheck.py: %s needs a directory' % document)
+            place = (document, args.pop(0))
             continue
         failed.extend(references(document))
-        n, failures, replacements = check(pluk, document, copy, update)
+        n, failures, replacements = check(pluk, document, place, update)
         total += n
         failed.extend(failures)
         if replacements:

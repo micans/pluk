@@ -89,7 +89,7 @@ smoke: $(SMOKE) $(SMOKEHTML) $(OUT)/test/pluk.css $(DOC2MAN) $(DOC2HTML) xref $(
 	@n=0; for f in $(OUT)/test/*.html $(DOC2HTML) $(XREFHTML); do \
 	  tidy -q -e $$f || exit 1; n=$$((n + 1)); \
 	done; echo "smoke: tidy clean ($$n page(s))"
-	@cp -p $(filter-out %.md,$(wildcard $(DATA)/*.*)) $(OUT)/test/
+	@mkdir -p $(OUT)/test/data && cp -p $(DATA)/data/* $(OUT)/test/data/
 	@$(PYTHON) $(DOCTOOLS)/htmllinks.py $(OUT)/test/*.html && echo "smoke: links resolve"
 	@cp $(STYLE) $(XREF)/pluk.css
 	@$(PYTHON) $(DOCTOOLS)/htmllinks.py $(XREFHTML) && echo "smoke: xref links resolve"

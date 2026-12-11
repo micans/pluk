@@ -45,3 +45,35 @@ Item 1: the move into pluk (2026-12-11)
     tidy, links, 272 examples, 219 operators, 69 options); make update a no-op; zoem
     make smoke passes; pluk make test passes (448 tests, 288 documentation examples:
     272 in the manual, 16 in README.md), cargo test passes.
+  - The commit of item 1 (9cb48b3) holds the new files but not the deletions of the
+    old ones (doc/PLUK-MANUAL.md, doc/SAM-NA.md, zoem/azm/, zoem/tools/ moved or
+    retired); they go with item 1b.
+
+
+Item 1b: the data files into doc/data/ (2026-12-11)
+
+  - Why: the listing of doc/ was cluttered with 17 data files, the directories src/,
+    html/ etc. lost among them (the user). The cost weighed: README.md's paths 5
+    characters longer; a gain besides: readers run the manual's examples in doc/data/,
+    a directory of only the example files. Name data/ (docdata/ repeats doc/;
+    examples/ suggests runnable programs, Cargo's convention).
+  - git mv of the 17 files (annot.txt, data.txt, list.txt included, added by the user
+    in 8408c96). README.md: doc/X -> doc/data/X (12 harvest, 2 prices, 5 reads.sam,
+    5 transgene, 1 trees).
+  - \file (pluk.zmm): links data/X in Markdown and HTML; the HTML build copies the
+    data into html/data/. The man pages print the bare name, as before.
+  - doccheck.py: --in DIR, the documents after it run in a copy of DIR (the manual:
+    --in doc/data). --copy DIR now places the copy at DIR's path relative to the
+    document's directory (README.md: --copy doc/data gives doc/data/X as the examples
+    name it); the old use (--copy doc -> doc/) is the special case. The default (a copy
+    of the document's directory) keeps taking its files only.
+  - azmupdate.py PLUK [--in DIR] DOCUMENT.md SOURCES: passes --in to doccheck.
+  - pluk/test/Makefile (DOCS, docupdate), README.txt, mkbam.py (writes
+    doc/data/reads.bam), zoem/Makefile (smoke copies the data into out/test/data/),
+    CLAUDE.md.
+  - README.md lines 17-18 (the user's new text): two links doccheck reported, fixed:
+    (a-quick-tour) -> (#a-quick-tour), [directory doc](/doc) -> [directory
+    doc/data](doc/data).
+  - Results: pluk-manual.md changes in its 12 data links only; doc make check clean
+    (272 examples), make update a no-op; pluk make test passes (448, 288 examples);
+    zoem make smoke passes.

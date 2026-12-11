@@ -2,13 +2,14 @@
 """Update the console examples of a zoem document from pluk's actual output
 (zoem/plan/docstep1.txt item 7, decision 3).
 
-    azmupdate.py PLUK DOCUMENT.md SOURCE.azm ..
+    azmupdate.py PLUK [--in DIR] DOCUMENT.md SOURCE.azm ..
 
-DOCUMENT.md is the Markdown made from the SOURCE files (make, in zoem/): one document,
+DOCUMENT.md is the Markdown made from the SOURCE files (make, in doc/): one document,
 or the parts of the manual in the order pluk-manual.azm inputs them (docstep3 item 6;
 the order of the arguments, before: one .azm, given before the .md). It is copied
-beside itself (so that its links and the data files resolve as in make check) and
-doccheck.py --update runs on the copy: the expected output of failing examples is
+beside itself (so that its links resolve as in make check) and doccheck.py --update
+runs on the copy, in a copy of DIR if given (--in, as doccheck's: the data files,
+doc/data; docstep4 item 1b): the expected output of failing examples is
 rewritten there, and docalign.py aligns it. The k-th ```console block of the Markdown
 is the k-th \\console block of the sources taken in sequence; each block whose content
 changed is written back into its source, its text escaped for zoem (\\ { } as \\\\ \\{
@@ -83,13 +84,19 @@ def escape(line):
 def main():
     if len(sys.argv) < 4:
         sys.exit(__doc__)
-    pluk, md, sources = sys.argv[1], sys.argv[2], sys.argv[3:]
+    args = sys.argv[1:]
+    pluk, place = args.pop(0), []
+    if args and args[0] == '--in':
+        place, args = args[:2], args[2:]
+    if len(args) < 2:
+        sys.exit(__doc__)
+    md, sources = args[0], args[1:]
     # pluk's own doccheck.py (and the docalign.py beside it), pluk/test of this repository.
     tools = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'pluk', 'test')
     copy = os.path.join(os.path.dirname(os.path.abspath(md)), '.update-' + os.path.basename(md))
     shutil.copyfile(md, copy)
     try:
-        r = subprocess.run([sys.executable, os.path.join(tools, 'doccheck.py'), '--update', pluk, copy])
+        r = subprocess.run([sys.executable, os.path.join(tools, 'doccheck.py'), '--update', pluk] + place + [copy])
         old, new = md_blocks(md), md_blocks(copy)
     finally:
         os.remove(copy)
