@@ -24,17 +24,17 @@ Select columns
    pluk foo bar < data.txt      # columns foo and bar, with headers
 ```
 
-Filter rows on columns bar (greater than ten) and zut (matching 'done', column zut not output)
+Filter rows on columns `bar` (greater than ten) and `zut` (matching 'done', column `zut` not output)
 ```
    pluk foo bar @bar/gt/10 @zut~done < data.txt
 ```
 
-Join a table using the values in column foo, output joined columns annot1 and annot2
+Join a table using the values in column `foo`, output joined columns `annot1` and `annot2`
 ```
    pluk --join^foo=annot.txt foo annot1 annot2     < data.txt
 ```
 
-Compute a new column and select rows by its value
+Compute new column `tim` and select rows by its value
 ```
    pluk bar tim ratio::bar:tim,div @ratio/gt/1.0   < data.txt
 ```
