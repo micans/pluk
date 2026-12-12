@@ -1,7 +1,7 @@
 \: aephea2/simpledocument.zmm: the simple document class of aephea2, for documents that
 \: are not manual pages (a title block of the document's own, a table of contents,
 \: numbered sections). Successor of 12-248's aephea/simpledocument.zmm and
-\: aephea/simpledocument2.zmm, made from the latter in pluk/zoem docstep2 item 6.
+\: aephea/simpledocument2.zmm, made from the latter.
 \:
 \: A document moves over by changing its import line only:
 \:    \import{aephea/simpledocument.zmm}    -> \import{aephea2/simpledocument.zmm}

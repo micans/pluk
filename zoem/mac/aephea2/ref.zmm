@@ -22,7 +22,7 @@
 
 
 \: _pud_ref_quiet: set while pud2/man.zmm loads another document's table ($xrefs);
-\: a label defined already keeps its entry, without a warning (pluk docstep3 item 2).
+\: a label defined already keeps its entry, without a warning.
 
 \'def{refload#2}{
    \'if{\'defined{data}{{pud::ref::tab}{\1}}}{
@@ -58,7 +58,7 @@
 }
 
 \: The references go to <base>.<device>.zmr, the file pud2/man.zmm reads (the
-\: auxiliary files are per device since pluk docstep1 item 3; docstep2 item 2).
+\: auxiliary files are per device: their content is device text).
 
 \'formatted{
 \'def{reference#1}{

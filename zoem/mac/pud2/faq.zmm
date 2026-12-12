@@ -114,8 +114,7 @@
          }
          \: --------- the header of the section ----------- :/
          \: mq made anch non-capturing
-         \: HTML5 has no align attribute: a class, centred by base.css (pud2,
-         \: docstep2 item 3).
+         \: HTML5 has no align attribute: a class, centred by base.css.
          \@{\P<h3 class="faqsec">\I}
             \_anch{\_curfaqref}{}
                \iref_quiet{toc-\_curfaqref}{\ctrput{faq::section}}\|

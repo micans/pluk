@@ -1,0 +1,64 @@
+Docstep 5: aephea2 and pud2 ready for release
+
+Proposed 2026-12-12, to be agreed with the user. The pluk manual is ported (docstep 4
+items 1-5); docstep4 item 6 (publishing) moves to the pluk packaging work. This step
+tidies zoem/mac so that it can become the next aephea release. The order below is the
+proposed order of work.
+
+
+1. Leftovers in mac/.
+   - Remove mac/aephea2/base2.zmm: docstep2 item 6 decided it goes (merged into
+     aephea2/base.zmm), mac/README says it is gone, nothing imports it.
+   - Comments in aephea2/ and pud2/ that point into pluk (docstep item numbers,
+     'pluk's pluk.zmm', 'pluk/zoem docstep2 item 6'): keep the reason, drop the
+     reference, so that the files read on their own. The history stays in plan/.
+   DONE 2026-12-12: base2.zmm removed; 75 comment lines in aephea2/ (base.zmm,
+   base.css, ref.zmm, simpledocument.zmm/.css) and pud2/ (man.zmm, faq.zmm) without
+   docstep and pluk references. Where a comment named pluk as the example (pluk's
+   \console, doccheck.py, notest, 'the pluk manual'), it now names the general case
+   ('a document's own block macro', 'tools that find sections by their caption').
+   mac/README is left for item 6. Check: make smoke clean; the pluk manual
+   (doc/html, doc/man, doc/pluk-manual.md) byte-identical before and after; the
+   aephea2 doc pages differ only in the comments of their embedded base.css.
+
+2. Tests that run without pluk. make smoke needs a pluk binary (ops.zmm from
+   pluk --list-ops-tsv), opscheck.py, doccheck.py and ../doc/data. Split into
+   aephea2/pud2 tests (fonttest, sectest, splittest, styletest, tabletest, xref: groff,
+   tidy, link check) and the pluk-specific checks (optest), which may move to pluk's
+   doc/ or test/. Add a smoke page for simpledocument (HTML only; tidy, links).
+
+3. contrib/ and webindex.
+   - webindex.azm onto aephea2 (it imports ../aephea/simpledocument2.zmm). Building it
+     needs --unsafe (\system): ask the user first.
+   - contrib2 (the question): reaper2.css styles mostly markup that aephea2 no longer
+     writes (#asd_leftcolumn, #asd_document_outer, the old #asd_toc), with fixed pixel
+     widths, courier, 12pt. Proposal: no contrib2/ for one file; the style lives with
+     webindex in doc/. contrib2/ only if alternative themes are wanted
+     (plan/zengarden-notes.txt); under the naming rule its file would be
+     contrib2/reaper.css. webindex's text that describes contrib/reaper2.css follows
+     the decision.
+   - The modern stylesheet for webindex (a small exercise): a thin layer on
+     aephea2/base.css and simpledocument.css; their colour variables (dark mode
+     keeps working), title block, wordlist and namelist, a quieter recipe block, no
+     fixed widths. No browser here: the user looks.
+
+4. mac/doc. Pages with an aephea2/pud2 version: aephea2-base, pud2-man. Without:
+   aephea-ref, pud (overview), pud-faq, buzzz, webindex; none yet for simpledocument.
+   Decide per page: port, rewrite or drop.
+   Style (the user): the user rewrites the opening of one page (proposed: pud2-man);
+   the rules taken from that diff are recorded (memory and the notes) and the other
+   pages are written to them: main point first, edge cases to the reference parts,
+   no project history in the reader's text.
+
+5. Open features from docstep1.txt 'Open, for later', in or out of the release:
+   a 'Top' entry in the side table of contents; $textindent per list (CSS variable);
+   {rowsep}{blank} for tables; tables as lists on narrow screens.
+
+6. Release.
+   - mac/README, a working-copy log, becomes aephea's release notes (the change list
+     with the reasons trimmed to a line each).
+   - Version number; old aephea/ and pud/ shipped beside aephea2/ and pud2/ (the
+     design assumes so: a document loads one version); how mac/ lands in the aephea
+     tarball's own build and install.
+   - Afterwards pluk's doc/Makefile could find the installed aephea2 instead of
+     ../zoem/mac (with the packaging work).

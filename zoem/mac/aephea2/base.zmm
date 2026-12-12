@@ -30,7 +30,7 @@
    {span#2}{\<span class="\1">{\2}}
 
    {_spacer#2}    {\<*spacer type=block width=\1 height=\2>}
-   {_anch#2}      {\<a id="\1">{\2}}       \: id, not name: HTML5 (pluk docstep1 item 8)
+   {_anch#2}      {\<a id="\1">{\2}}       \: id, not name: HTML5
    {iref#2}       {\<a class="intern" href="#\1">{\2}}
    {lref#2}       {\<a class="local" href="\1">{\2}}
    {aref#2}       {\<a target="_parent" class="extern" href="\1">{\2}}
@@ -53,7 +53,7 @@
 }
 
 
-\: Markdown (pluk docstep1 item 6). Link destinations at special level 3, so that they
+\: Markdown. Link destinations at special level 3, so that they
 \: are not escaped; the link text at level 1.
 
 \${md}{\set{{modes}{vw}}{}{
@@ -86,8 +86,7 @@
          ">
       }
       \: the values in plain scope, not \&{\$left}: device scope is evaluated when
-      \: the output is written, possibly after the environment is closed
-      \: (docstep2 item 6).
+      \: the output is written, possibly after the environment is closed.
       \${roff}{
          \if{\$left}{\@{\N.in +}\$left\@{m\N}}{}
          \if{\$right}{\@{\N.ll -}\$right\@{m\N}}{}
@@ -104,8 +103,8 @@
 \: The inline macros, per device. \wbr{}: a point where a long word (code, a path)
 \: may break, for narrow table columns: roff \: (no hyphen), HTML <wbr>, nothing in
 \: Markdown. Written with {} so that the next word can follow it directly (zoem
-\: reads \wbr{} as a call with one argument, hence wbr#1). From pluk's pluk.zmm
-\: (pluk docstep3 item 7, docstep4 item 5); mandoc does not break at \:.
+\: reads \wbr{} as a call with one argument, hence wbr#1). mandoc does not break
+\: at \:.
 
 \switch{\__device__}{
    {html}{
@@ -116,7 +115,7 @@
 {strong#1}  {\<strong>{\1}}
 {sc#1}      {\span{smallcaps}{\1}}
 {it#1}      {\<i>{\1}}
-{v#1}       {\<code>{\1}}      \: <code>, not <tt>: HTML5 (pluk docstep1 item 4)
+{v#1}       {\<code>{\1}}      \: <code>, not <tt>: HTML5
 {vq#1}      {\<code>{\1}}
 {m#1}       {\<code>{\1}}
 {tt#1}      {\<code>{\1}}
@@ -158,7 +157,7 @@
    {md}{
          \: Inline code at special level 3: no escaping inside backticks. \v of code
          \: that itself contains a backtick uses double backticks and spaces,
-         \: `` ` `` (pluk docstep3 item 5); the other code macros do not.
+         \: `` ` ``; the other code macros do not.
          \set{{modes}{vw}}{}{
 {bf#1}      {\@{**}\1\@{**}}
 {em#1}      {\@{*}\1\@{*}}
@@ -226,7 +225,7 @@
       }
    }
    {md}{
-      \: Markdown (pluk docstep1 item 6). Four levels, each character listing them in
+      \: Markdown. Four levels, each character listing them in
       \: order: 1 prose, 2 as 1, 3 code (\v and console blocks: nothing escaped),
       \: 4 the start of a list item (as 1, and see the newline below).
       \:
@@ -289,10 +288,10 @@
       {class_all}{}
    }{
 
-      \: html: a real list (pluk docstep1 item 8). An item is an <li>; an item with
+      \: html: a real list. An item is an <li>; an item with
       \: a label (\item{label}, \items, or a $type other than mark) has class
       \: 'labelled' and its label in <span class="itemlabel">, placed by the CSS
-      \: as the old layout did (docstep2 item 4b): the text a block indented by
+      \: as the old layout did: the text a block indented by
       \: $textindent ems, the label on the first line in the margin ($flow
       \: compact) or on a line of its own ($flow cascade). In the margin a
       \: left-aligned label starts at the list's edge (one too wide pushes the
@@ -301,7 +300,7 @@
       \: are read per item (_itemopen), since a list may change them between its
       \: items (aephea-base's demonstration list does). $margintop is the space
       \: above the list, as in the old aephea (the stylesheet adds none above or
-      \: below; docstep2 item 4b); $fontsize is left to the CSS.
+      \: below); $fontsize is left to the CSS.
       \${html}{\<ul class="\$class_all itemize \get{itemize}{$class_itemize}" \:/
                    style="margin-top:\$margintop\,em">}
       \${roff}{ \if{\$margintop}{\@{\P}}{}  }
@@ -322,7 +321,7 @@
    \: html: open an item; \1 its classes. $flow, $align, $textindent, $itemmargin
    \: and $interitem per item: a document may change them within a list (the faq
    \: contents switch $align at the first question; aephea-base's demonstration
-   \: list switches $flow and $interitem; docstep2 item 4b). The CSS reads
+   \: list switches $flow and $interitem). The CSS reads
    \: --indent and --itemmargin.
    \def{_itemopen#1}{
       \if{\let{\$itemcount > 1 && \$interitem}}
@@ -336,8 +335,8 @@
    \: $class_itemtext on the item (the <li>: its text has no element of its own, so
    \: a class_itemtext style reaches the label too). A bullet item has no label
    \: element (the bullet is the list marker), so $class_item does not apply to it.
-   \: Docstep2 item 6: class_item had been put on the <li>, and webindex.azm's
-   \: 'wordlist' (italic, larger) took the whole item instead of the label.
+   \: On the <li>, webindex.azm's 'wordlist' (italic, larger) would take the whole
+   \: item instead of the label.
 
    \def{intermezzo#1}{
 
@@ -346,7 +345,7 @@
       \${html}{\_itemopen{intermezzo}\1}
       \: roff: the next \item ends the previous item with .in -w3, which the
       \: intermezzo did not open: put it back after the text (as \items does). In
-      \: 12-248 every intermezzo left the indent w3 too low (docstep2 item 4b).
+      \: 12-248 every intermezzo left the indent w3 too low.
       \${roff}{\1\@{\N'in\s+}\$w3\@{m\N}}
    }
 
@@ -415,8 +414,8 @@
             {\@{\N.ZI }\$w3\@{m \"}\_putitemmark\@{\"}}
             {\@{\N.ZJ }\$w1\@{m }\$w2\@{m }"\_putitemmark"}
       }
-      \: md: a bullet item, or for $type arabic a numbered one, 'N. ' (pluk
-      \: docstep4 item 5; Markdown has no roman or alphabetic lists, and its
+      \: md: a bullet item, or for $type arabic a numbered one, 'N. ' (Markdown
+      \: has no roman or alphabetic lists, and its
       \: delimiters are . and ), so $lp and $rp are not used). The indent (\I, -tl
       \: 2) aligns the continuation lines with the text after '- '; after 'N. '
       \: they are lazy continuation lines of the item's paragraph. Level 4: see the
@@ -471,7 +470,7 @@
 }
 
 
-\: __o__o__o__O  tables (pluk docstep1 item 10)
+\: __o__o__o__O  tables
 \:
 \: \begin{table}{{spec}{{l}{lx}{lx}}}
 \: \thead{{cell}{cell}{cell}}
@@ -701,7 +700,7 @@
 [[:space:]]*}{ }{\1}}
 
 
-\: .ZI and .ZJ (pluk docstep4 item 3, for mandoc): they break with .sp 0 rather than
+\: .ZI and .ZJ (for mandoc): they break with .sp 0 rather than
 \: .br (the same in groff; mandoc warns about a .br after a blank line or a heading),
 \: and join the mark to the item text with \c rather than an escaped newline (mandoc
 \: put a space there, one column too many).
@@ -775,7 +774,7 @@
 
 \: paragraph.
 
-\: Paragraph classes instead of inline styles (pluk docstep1 item 8): par, car,
+\: Paragraph classes instead of inline styles: par, car,
 \: cpar, ccar; base.css gives them the margins the inline styles had.
 
          \def{par#1}{
@@ -809,7 +808,7 @@
             }
          }
 
-\: <pre>, not a div with white-space: pre (pluk docstep1 item 8). A newline right
+\: <pre>, not a div with white-space: pre. A newline right
 \: after the opening brace is removed (\_verbatim_lead, below).
 
          \def{verbatim#1}{
@@ -820,7 +819,7 @@
 
 \: recipe: a verbatim block with a class of its own (from 12-248's base2.zmm, where
 \: it was a <div class="recipe">; aephea's webindex.azm shows its own source in it,
-\: styled by contrib/reaper2.css). docstep2 item 6.
+\: styled by contrib/reaper2.css).
 
          \def{recipe#1}{
             \@{\N<pre class="verbatim recipe">\w}\_verbatim_lead{\1}
@@ -854,7 +853,7 @@
          \: verbatim keeps the block on one page (paged output: groff -Tps, -Tpdf,
          \: man -t) with .ne and the number of lines of the block, counted by zoem
          \: (the newlines of the source; an estimate is enough). It replaced the
-         \: diversion of verbatim_diversion below (pluk docstep4 item 3): mandoc
+         \: diversion of verbatim_diversion below: mandoc
          \: (the man of macOS and the BSDs) implements no diversions, printed the
          \: block in place and both rulers after it, and skipped the arguments of
          \: .nf and .fi, so that the code lost its font. mandoc ignores .ne.
@@ -867,8 +866,7 @@
          }
 
          \: .ZR before and after the block: a hook, empty by default (troff-defs),
-         \: redefined by pud2/man.zmm for {rulers}{1} (lines around code; pluk
-         \: docstep1 item 5, docstep2 item 4).
+         \: redefined by pud2/man.zmm for {rulers}{1} (lines around code).
          \: .ne counts two lines for them.
 
          \: verbatim_diversion: the verbatim of aephea up to 12-248, kept as
@@ -901,7 +899,7 @@
       }
 
       {md}{
-         \: Markdown (pluk docstep1 item 6). Every paragraph, carry-on ones included,
+         \: Markdown. Every paragraph, carry-on ones included,
          \: is a block of its own, separated by a blank line.
          \set{{modes}{vw}}{}{
             {par}       {\@{\P}}
@@ -916,8 +914,8 @@
          }
 
          \: A fenced block, literal (level 3, white space not managed). The content
-         \: is printed as given; pluk's \console (pluk.zmm) is the variant that
-         \: handles the newlines after and before the braces.
+         \: is printed as given; a document's own block macro can handle the
+         \: newlines after and before the braces.
          \def{verbatim#1}{
             \@{\P```\w\+{3}}\1\@{\+{1}\W\N```\P}
          }
@@ -931,12 +929,11 @@
 \: brace, so that \verbatim{ can be followed by the first line on a line of its own
 \: (otherwise a blank first line, in roff no-fill mode and in <pre>). A document using
 \: the old idiom \verbatim{\: has no such newline and is unaffected. The regex is ^
-\: and a literal newline; outside \formatted, which would strip that newline. From
-\: pluk's \console (docstep1 item 3; aephea2 since docstep2 item 4). Markdown keeps
-\: it: there it gives the first line its indent inside a list item.
+\: and a literal newline; outside \formatted, which would strip that newline.
+\: Markdown keeps it: there it gives the first line its indent inside a list item.
 \: dotall: without it zoem's \inspect sets REG_NEWLINE, and ^ matches at the start
 \: of every line, so that a block without a leading newline (\verbatim{\ followed by
-\: a newline, as mcl writes) lost its first empty line instead (docstep2 item 4).
+\: a newline, as mcl writes) lost its first empty line instead.
 
 \def{_verbatim_lead#1}{\inspect{{mods}{posix,match-once,dotall}}{^
 }{}{\1}}

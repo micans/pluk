@@ -1,12 +1,10 @@
 /* START aephea2/base.css
  *
  * The stylesheet of aephea2/pud2: embedded in each page by pud2/man.zmm, or linked
- * (pud::man key css_link) and shipped beside the pages. Made for the pluk
- * documentation (pluk/zoem/plan/docstep1.txt, items 4 and 8) and made aephea2's
- * default in docstep2 item 4. It covers the markup of aephea2/pud2: lists and their
- * labels, paragraph classes, pre.verbatim, the table of contents, tables, the faq
- * section headers. System fonts only, no external resources. Colours are variables,
- * so that dark mode and print only redefine them.
+ * (pud::man key css_link) and shipped beside the pages. It covers the markup of
+ * aephea2/pud2: lists and their labels, paragraph classes, pre.verbatim, the table
+ * of contents, tables, the faq section headers. System fonts only, no external
+ * resources. Colours are variables, so that dark mode and print only redefine them.
  */
 
 :root {
@@ -111,7 +109,7 @@ p.car, p.ccar { margin-top: 0; margin-bottom: 0; }
 /* Lists: ul.itemize; items <li> with classes flow-compact or flow-cascade and
  * align-left or align-right, and the variables --indent (itemize's textindent)
  * and --itemmargin (itemmargin), in em; all per item, since a list may change them
- * between its items (docstep2 item 4b). Bullet items: an ordinary list, with a
+ * between its items. Bullet items: an ordinary list, with a
  * little space below each. An item with a label (class labelled, the label in
  * span.itemlabel) is laid out as aephea always did: its text a block indented by
  * --indent, the label in the margin on the first line (flow compact) or on a line
@@ -129,7 +127,7 @@ li.labelled {
 .itemlabel       { white-space: nowrap; }
 /* Child selectors (>), not descendant ones: a list nested in an item of another
  * list must not get the outer list's rules (a compact list inside a cascade item
- * got both and its labels moved out of the text; docstep2 item 4b).
+ * would get both, and its labels would move out of the text).
  * Compact, left-aligned: the label floats in the margin, starting at the list's
  * edge, with at least the margin's width (less a gap); a label that fits leaves the
  * text where it is, a wider one pushes the first line of the text along, the
@@ -176,7 +174,7 @@ nav.toc ul      { list-style: none; margin: 0; padding: 0; }
 nav.toc li      { margin: 0.3em 0; }
 nav.toc a:link, nav.toc a:visited { color: var(--fg); }
 nav.toc a:hover { color: var(--link); }
-/* The sections of the current page (a document split into pages, item 9). */
+/* The sections of the current page (a document split into pages). */
 nav.toc li.here { border-left: 2px solid var(--link); margin-left: calc(-1rem - 3px);
                   padding-left: calc(1rem + 1px); }
 /* Subsections (pud2 sec2, sec3) nest, indented 1rem a level. The mark of the
@@ -234,7 +232,8 @@ th {
 
 .right  { text-align: right; }
 .center { text-align: center; }
-/* Tables (base.zmm, item 10): rowsep none, no rules between the body rows. */
+/* Tables (base.zmm's table environment): rowsep none, no rules between the body
+ * rows. */
 table.rowsep-none td { border-bottom: none; }
 .left   { text-align: left; }
 .nowrap { white-space: nowrap; }
