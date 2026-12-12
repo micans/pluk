@@ -37,7 +37,7 @@ Join the table in file `annot.txt` on the values in input column `foo`, output j
    pluk --join^foo=annot.txt foo annot1 annot2     < data.txt
 ```
 
-Compute new column `tim` and select rows by its value.
+Compute new column `ratio` and select rows by its value.
 ```
    pluk bar tim ratio::bar:tim,div @ratio/gt/1.0   < data.txt
 ```
