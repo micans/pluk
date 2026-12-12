@@ -1,0 +1,119 @@
+/* START contrib2/leftcolumn.css
+ *
+ * A layout for aephea2/simpledocument pages such as aephea's own web index: the text
+ * in base.css's centred column, a title block, and the table of contents in a
+ * coloured panel. On narrow screens the panel follows the title; from 78rem on it is
+ * fixed to the left of the text column, as the contents of pud2 manual pages are.
+ * Inserted after aephea2/base.css and simpledocument.css (css_append). Successor of
+ * contrib/reaper2.css, which stays for 12-248 documents.
+ *
+ * The document provides the hooks (simpledocument writes none of these itself):
+ *   #asd_dateline   a line above the title, with #asd_date and #asd_version
+ *   #asd_title      the title, #asd_subtitle below it
+ *   #asd_leftcolumn the panel, holding the contents (asd::maketoc, nav.asd_toc)
+ * and the classes wordlist and namelist (itemize's class_item, on the labels),
+ * example (a rendered example) and quote_attribution.
+ *
+ * Colours are variables: --lc-accent (the panel's border, the rule under the title)
+ * and --lc-panel (the panel's background), with values for dark mode. (No
+ * backslashes in this file: zoem expands it when it is inserted.)
+ */
+
+:root {
+   --lc-accent: #006600;
+   --lc-panel:  #f2e6e6;
+}
+@media (prefers-color-scheme: dark) {
+   :root {
+      --lc-accent: #5fb35f;
+      --lc-panel:  #2a2125;
+   }
+}
+
+/* The title block. */
+#asd_dateline {
+   display: flex;
+   justify-content: space-between;
+   gap: 1rem;
+   font-size: 0.85rem;
+   color: var(--muted);
+}
+#asd_title {
+   margin: 2rem 0 0.25rem;
+   font-size: 2.4rem;
+   font-weight: 600;
+   line-height: 1.15;
+}
+#asd_subtitle {
+   margin: 0 0 1.5rem;
+   padding-bottom: 0.75rem;
+   border-bottom: 3px solid var(--lc-accent);
+   font-size: 1.2rem;
+   color: var(--muted);
+}
+
+/* The panel with the contents, in the flow after the title. */
+#asd_leftcolumn {
+   margin: 0 0 2rem;
+   padding: 0.6rem 1rem;
+   background: var(--lc-panel);
+   border-left: 4px solid var(--lc-accent);
+   border-radius: 0 6px 6px 0;
+   font-size: 0.9rem;
+}
+#asd_leftcolumn nav.asd_toc { margin: 0; line-height: 1.4; }
+#asd_leftcolumn nav.asd_toc .toc_num { min-width: 2em; }
+#asd_leftcolumn nav.asd_toc .toc_lev2 { margin-left: 2em; }
+#asd_leftcolumn nav.asd_toc .toc_lev3 { margin-left: 4em; }
+#asd_leftcolumn nav.asd_toc a:link,
+#asd_leftcolumn nav.asd_toc a:visited { color: var(--fg); }
+#asd_leftcolumn nav.asd_toc a:hover { color: var(--link); }
+
+/* Wide screens: the panel fixed left of the text column (column 46rem centred, a
+ * gap of 2rem, the panel 13rem: 50% - 23rem - 2rem - 13rem), as base.css places
+ * nav.toc. Its own height, scrolling if the contents are longer. */
+@media (min-width: 78rem) {
+   #asd_leftcolumn {
+      position: fixed;
+      top: 5rem;
+      left: calc(50% - 38rem);
+      width: 13rem;
+      box-sizing: border-box;
+      max-height: calc(100vh - 7rem);
+      overflow-y: auto;
+      margin: 0;
+   }
+   #asd_leftcolumn nav.asd_toc .toc_lev1 { margin-top: 0.3em; }
+   #asd_leftcolumn nav.asd_toc .toc_lev2 { margin-left: 1em; }
+   #asd_leftcolumn nav.asd_toc .toc_lev3 { margin-left: 2em; }
+   #asd_leftcolumn nav.asd_toc .toc_num { min-width: 1.8em; }
+}
+
+/* Document classes. */
+.itemlabel.wordlist { font-style: italic; font-size: 1.05em; }
+.itemlabel.namelist { font-size: 1.05em; }
+.example {
+   margin: 1em 0;
+   padding: 0.2em 0 0.2em 1em;
+   border-left: 3px solid var(--rule);
+}
+.quote_attribution { text-align: right; font-size: smaller; color: var(--muted); }
+abbr.ucase {
+   font-size: smaller;
+   text-transform: uppercase;
+   text-decoration: none;
+   border: none;
+}
+
+/* The recipe block (the document's own source): a bounded height, scrolling. */
+pre.recipe {
+   max-height: 30rem;
+   overflow: auto;
+   border-left: 3px solid var(--lc-accent);
+}
+
+@media print {
+   #asd_leftcolumn { position: static; width: auto; max-height: none; }
+}
+
+/* END contrib2/leftcolumn.css */

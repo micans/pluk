@@ -54,8 +54,9 @@ proposed order of work.
    - contrib2 (the question): reaper2.css styles webindex's own layout (the divs
      #asd_leftcolumn, #asd_document_outer, #asd_title .. that webindex.azm writes
      itself; corrected 2026-12-12, it is not markup of simpledocument) and the old
-     #asd_toc (aephea2 writes nav.asd_toc), with fixed pixel widths, courier, 12pt. Proposal: no contrib2/ for one file; the style lives with
-     webindex in doc/. contrib2/ only if alternative themes are wanted
+     #asd_toc (aephea2 writes nav.asd_toc), with fixed pixel widths, courier,
+     12pt. Proposal: no contrib2/ for one file; the style lives with webindex in
+     doc/. contrib2/ only if alternative themes are wanted
      (plan/zengarden-notes.txt); under the naming rule its file would be
      contrib2/reaper.css. webindex's text that describes contrib/reaper2.css follows
      the decision.
@@ -63,6 +64,31 @@ proposed order of work.
      aephea2/base.css and simpledocument.css; their colour variables (dark mode
      keeps working), title block, wordlist and namelist, a quieter recipe block, no
      fixed widths. No browser here: the user looks.
+   Decided with the user (2026-12-12): contrib2/ with a new name, leftcolumn.css;
+   the page centred like the manual pages (the old one hugged the left edge), the
+   contents collapsing into the flow on narrow screens. Styling hooks (a header
+   element for a background image or pattern) and colours set by the document are
+   for later, after aephea2 is otherwise ready (zengarden-notes.txt). Built with
+   zoem -allow date instead of --unsafe.
+   DONE 2026-12-12:
+   - mac/contrib2/leftcolumn.css: on top of base.css and simpledocument.css; the
+     text in base.css's centred 46rem column; a title block (date line, title,
+     subtitle with an accent rule); the contents in a panel after the title, from
+     78rem on fixed left of the column as pud2's nav.toc; colour variables
+     --lc-accent and --lc-panel (webindex's green and pink) with dark-mode values,
+     which a document can override after the insert; wordlist and namelist labels,
+     example, quote_attribution, abbr.ucase, a recipe block of bounded height.
+   - webindex.azm: imports aephea2/simpledocument.zmm and aephea2.shared (<abbr>);
+     environment simpledocument; inserts contrib2/leftcolumn.css; the COLOUR1/2
+     settings and the Garamond body font dropped (base.css's system fonts, as the
+     manual pages); the panel moved after the title (its place on narrow screens),
+     date and version in one #asd_dateline; the text naming simpledocument2 and
+     reaper2.css updated (shown example code too). Other prose: item 4.
+   - tools/runzoem.sh: ZOEMFLAGS, further zoem options (now differs from
+     ../doc/tools/runzoem.sh by this). make webindex, part of make smoke (tidy;
+     no link check: links into aephea's web site).
+   Check: make clean smoke (14 HTML pages tidy-clean). The look: the user, in a
+   browser (out/doc/webindex.html).
 
 4. mac/doc. Pages with an aephea2/pud2 version: aephea2-base, pud2-man. Without:
    aephea-ref, pud (overview), pud-faq, buzzz, webindex; none yet for simpledocument.

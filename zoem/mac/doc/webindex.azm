@@ -1,9 +1,8 @@
 
-                        \: normally one uses \import{aephea/simpledocument.zmm}
-\import{../aephea/simpledocument2.zmm}
+\import{aephea2/simpledocument.zmm}
 
                         \: import some definitions shared with other documents.
-\import{aephea.shared}
+\import{aephea2.shared}
 
 \: the sequence \: introduces a comment until end of line.
 \: Another way of commenting is this:
@@ -16,10 +15,7 @@
    }
 
 
-\set{{modes}{c}}{COLOUR1}{#F2E6E6}
-\set{{modes}{c}}{COLOUR2}{#006600}
-
-\begin{simpledocument2}{
+\begin{simpledocument}{
 
    {$toc_anchor}{Table of Contents}
    {$day}{\system{date}{{+%e}}}
@@ -40,8 +36,7 @@
    {$css_import}{}
       
    {$css_append}{
-      \zinsert{contrib/reaper2.css}
-      body { font-family: "Garamond", "Gill Sans", "Verdana", sans-serif; }
+      \zinsert{contrib2/leftcolumn.css}
    }
 }
 
@@ -53,19 +48,23 @@
 \:  -----  :::  -----  :::  -----  :::  -----  :::  -----  :::  -----  :/
 
 
-\<div id=asd_leftcolumn>{
-   \"asd::maketoc"
-}
-
 \<div id=asd_document_outer>{
                                        \"asd::add-toc-start"{Start}
 \<div id=asd_document>{
 
-   \<div id="asd_date">{\$toc_date}
-   \<div id="asd_version">{aephea-\finsert{stamp.stamp}}
+   \<div id="asd_dateline">{
+      \<span id="asd_date">{\$toc_date}
+      \<span id="asd_version">{aephea-\finsert{stamp.stamp}}
+   }
 
    \<div id="asd_title">{\$title}
    \<div id="asd_subtitle">{\$subtitle}
+
+                        \: the contents: after the title on narrow screens, in a
+                        \: fixed column left of the text on wide ones.
+\<div id=asd_leftcolumn>{
+   \"asd::maketoc"
+}
 
 \:. .:. .:. .:. .:. .:. .:. .:. .:. .:. .:. .:/
 
@@ -135,16 +134,16 @@
    }
 
 \par{
-   The updated version is now called \v{aephea/simpledocument2}, and
-   is used by this document. All the lay-out rules are contained in
-   a separate style file with the idiosyncratic name \v{reaper2.css}.
-   It is shipped with aephea and can be accessed as \v{contrib/reaper2.css}.
+   The current version is \v{aephea2/simpledocument}, and
+   is used by this document. Its lay-out rules are contained in
+   a separate style file, \v{leftcolumn.css}.
+   It is shipped with aephea and can be accessed as \v{contrib2/leftcolumn.css}.
    The code below shows the essential make-up of an aephea document.
    The \sc{CSS} rules are included in the \sc{HTML} \v{<head>} element
    so that the document is entirely self-contained.
    }
 
-\verbatim{\protect{begin{simpledocument2}{
+\verbatim{\protect{begin{simpledocument}{
 
    {$toc_anchor}{Table of Contents}
    {$day}{\system{date}{{+%e}}}
@@ -163,15 +162,14 @@
    {$css_import}{}
       
    {$css_append}{
-      \zinsert{contrib/reaper2.css}
-      body { font-family: "Garamond", "Gill Sans", "Verdana", sans-serif; }
+      \zinsert{contrib2/leftcolumn.css}
    }
 }}}\:/
 
 
 \car{
-   The file \v{contrib/reaper2.css} can be
-   \lref{src/aephea-latest/mac/contrib/reaper2.css}{viewed here}.
+   The file \v{contrib2/leftcolumn.css} can be
+   \lref{src/aephea-latest/mac/contrib2/leftcolumn.css}{viewed here}.
    The result of omitting these rules from the document can be
    \lref{index-bare.html}{seen here}.
    }
@@ -455,7 +453,7 @@ suggested strongly.}}
 \par{
    The package \v{simpledocument.zmm} is more actively developed. Changes that
    are not compatible with existing documents lead to a new version of the package.
-   It is still early days, so the latest version is \v{simpledocument2.zmm}.
+   The latest version is \v{aephea2/simpledocument.zmm}.
    }
 
 
@@ -737,7 +735,7 @@ $PREFIX/share/aephea/pud/faq.zmm}}
 \"asd::add-toc-end"{End}
 }}
 
-\end{simpledocument2}
+\end{simpledocument}
 
 \:. .:. .:. .:. .:. .:. .:. .:. .:. .:. .:. .:/
 

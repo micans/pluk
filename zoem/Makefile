@@ -7,7 +7,8 @@
 #                through tidy (no errors or warnings allowed) and the link check, and
 #                as Markdown (zoem must run without errors); the references between
 #                man pages (test/xref); simpledocument (test/simpledoc, HTML only);
-#                the documentation of aephea2/pud2 (mac/doc)
+#                the documentation of aephea2/pud2 (mac/doc), with the web index
+#   make webindex  mac/doc/webindex.azm (contrib2/leftcolumn.css) as out/doc/webindex.html
 #   make oldnew  documents of another distribution built with the old macros (pud,
 #                aephea) and the new (pud2, aephea2), out of tree, and compared
 #                (tools/oldnew.sh; docstep2 item 2); e.g.
@@ -25,7 +26,7 @@ export ZOEM
 MACROS   = $(wildcard mac/*/*.zmm) $(wildcard mac/*/*.css)
 STYLE    = mac/aephea2/base.css
 
-.PHONY: smoke xref simpledoc oldnew clean
+.PHONY: smoke xref simpledoc webindex oldnew clean
 
 # A failed zoem run (e.g. a reference to an unknown id) leaves its output file; make
 # must not take that for up to date.
@@ -58,13 +59,14 @@ DOCPATH  = $(ZOEMSEARCHPATH):$(CURDIR)/mac/doc
 
 # The HTML checks take every page in out/test/, including the further pages of a
 # split document. The pages of out/doc/ get groff and tidy, not the link check: they
-# link to sibling pages of the old documentation, which are not built here.
-smoke: $(SMOKE) $(SMOKEHTML) $(SMOKEMD) $(OUT)/test/base.css $(DOC2MAN) $(DOC2HTML) xref simpledoc
+# link to sibling pages of the old documentation and to aephea's web site (webindex),
+# which are not built here.
+smoke: $(SMOKE) $(SMOKEHTML) $(SMOKEMD) $(OUT)/test/base.css $(DOC2MAN) $(DOC2HTML) xref simpledoc webindex
 	@for f in $(SMOKE) $(DOC2MAN) $(XREFMAN); do \
 	  w=$$(groff -t -ww -z -Tutf8 -man $$f 2>&1); \
 	  if [ -n "$$w" ]; then echo "$$f: $$w"; exit 1; fi; \
 	done; echo "smoke: groff clean ($(words $(SMOKE) $(DOC2MAN) $(XREFMAN)) page(s))"
-	@n=0; for f in $(OUT)/test/*.html $(DOC2HTML) $(XREFHTML) $(SDHTML); do \
+	@n=0; for f in $(OUT)/test/*.html $(DOC2HTML) $(XREFHTML) $(SDHTML) $(WEBINDEX); do \
 	  tidy -q -e $$f || exit 1; n=$$((n + 1)); \
 	done; echo "smoke: tidy clean ($$n page(s))"
 	@$(LINKS) $(OUT)/test/*.html && echo "smoke: links resolve"
@@ -117,6 +119,15 @@ simpledoc: $(SDHTML)
 $(SD)/%.html: test/simpledoc/%.azm $(MACROS) | $(OUT)
 	@mkdir -p $(SD)
 	cd $(SD) && $(RUNZOEM) html $(CURDIR)/$< $(notdir $@)
+
+# aephea's web index (simpledocument, HTML only; docstep5 item 3), styled by
+# contrib2/leftcolumn.css. It calls \system{date}: zoem runs with -allow date.
+WEBINDEX = $(OUT)/doc/webindex.html
+
+webindex: $(WEBINDEX)
+
+$(WEBINDEX): mac/doc/webindex.azm mac/doc/aephea2.shared $(MACROS) $(OUT)/doc/stamp.year
+	cd $(OUT)/doc && ZOEMSEARCHPATH=$(DOCPATH) ZOEMFLAGS='-allow date' $(RUNZOEM) html $(CURDIR)/$< $(notdir $@)
 
 $(OUT)/doc/stamp.year: mac/doc/stamp.year | $(OUT)
 	@mkdir -p $(OUT)/doc

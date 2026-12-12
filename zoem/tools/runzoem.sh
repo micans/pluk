@@ -13,6 +13,9 @@ dev=$1
 in=$2
 out=$3
 zoem=${ZOEM:-zoem}
+# Further zoem options, e.g. ZOEMFLAGS='-allow date' for a document that calls
+# \system{date} (split on white space).
+flags=${ZOEMFLAGS:-}
 
 # Markdown: the device directive \I (indent) is worth two spaces, the indent of the
 # continuation lines of a list item ('- '); zoem's default tab length is 0.
@@ -32,7 +35,7 @@ trap 'rm -f "$msgs"' EXIT
 i=0
 while :; do
   before=$(cat "$aux.zmt" "$aux.zmr" | cksum)
-  if ! "$zoem" -tl "$tl" -d "$dev" -i "$in" -o "$out" 2> "$msgs"; then
+  if ! "$zoem" $flags -tl "$tl" -d "$dev" -i "$in" -o "$out" 2> "$msgs"; then
     cat "$msgs" >&2
     exit 1
   fi

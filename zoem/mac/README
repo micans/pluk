@@ -7,7 +7,10 @@ A working copy of what could become the next aephea release (plan/docstep2.txt)
               simpledocument.zmm with simpledocument.css (docstep2 item 6)
   pud2/       the new pud macros (docstep1's changes to pud/man.zmm; faq.zmm, docstep2
               item 3)
-  contrib/    reaper2.css, 12-248 (aephea's webindex.azm inserts it)
+  contrib/    reaper2.css, 12-248 (12-248's webindex.azm inserts it)
+  contrib2/   leftcolumn.css, the successor of reaper2.css: a centred column, the
+              contents in a panel (fixed on the left on wide screens); the new
+              webindex.azm inserts it (docstep5 item 3)
   doc/        the documentation sources of 12-248 (../aephea-12-248/mac/doc) and the
               new pages: aephea2-base.azm, pud2-man.azm, with aephea2.shared
               (docstep2 item 5; built by make smoke into ../out/doc/)
