@@ -1,0 +1,62 @@
+\: Test page for aephea2/simpledocument.zmm (HTML only): the title block, the table
+\: of contents, sections at three levels, a reference by caption, a list, verbatim
+\: and recipe blocks, a table, hrule, prule and center. Made as
+\: out/test/simpledoc/simpletest.html; make smoke runs tidy and the link check on it.
+
+\import{aephea2/simpledocument.zmm}
+
+\begin{simpledocument}{
+   {$html_title}{simpledocument test}
+   {$title}{simpledocument test}
+   {$author}{Stijn van Dongen}
+   {$year}{2026}
+   {$keywords}{test}
+}
+
+\<div class="title">{\$title}
+
+\"asd::maketoc"
+
+\sec1{intro}{Introduction}
+
+\par{A paragraph with \v{inline code}, a reference to \secref{lists}, and a list:}
+
+\begin{itemize}{{flow}{compact}}
+\item
+   A first item, long enough to wrap onto a second line in a narrow window.
+\item{\v{-q}}
+   A labelled item.
+\end{itemize}
+
+\sec2{lists}{Lists and blocks}
+
+\verbatim{
+a verbatim block
+   indented line
+}
+
+\recipe{
+a recipe block
+}
+
+\sec3{deep}{A third level}
+
+\par{Text under a third-level section.}
+
+\prule
+
+\center{Centred text.}
+
+\sec1{tables}{A table}
+
+\begin{table}{{spec}{{l}{r}}}
+\thead{{Name}{Count}}
+\trow{{apple}{3}}
+\trow{{pear}{12}}
+\end{table}
+
+\hrule
+
+\par{The end.}
+
+\end{simpledocument}

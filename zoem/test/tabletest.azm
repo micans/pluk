@@ -1,27 +1,27 @@
-\: Test page for tables (plan/docstep1.txt item 10): alignment, rowsep none, the
-\: roff list form, | in a cell, cells wrapped in the source.
+\: Test page for tables (aephea2's table environment): alignment, rowsep none, the
+\: roff list form, | in a cell, cells wrapped in the source, \wbr in a narrow column.
 
 \import{pud2/man.zmm}
-\import{pluk.zmm}
 
 \begin{pud::man}{
-   {name}{pluk-tabletest}
-   {html_title}{Table test \- pluk}
+   {name}{tabletest}
+   {html_title}{Table test}
    {author}{Stijn van Dongen}
    {section}{7}
    {year}{}
    {month}{}
    {day}{}
-   {tag}{\pluk_version}
-   {source}{pluk \pluk_version}
-   {css_link}{pluk.css}
-   {tocnum}{0}
+   {tag}{test}
+   {css_link}{base.css}
    {rulers}{1}
 }
 
-\plukdoc{pluk-tabletest}{Table test}
+\${html}{\"pud::man::maketoc"}
 
-\docsec{align}{Alignment, no rules}
+\sec{name}{NAME}
+\NAME{tabletest}{table test}
+
+\sec{align}{Alignment, no rules}
 
 \par{Left, centre and right; rowsep none; a | in prose.}
 
@@ -32,7 +32,7 @@
 \trow{{a | b}{1}{12}}
 \end{table}
 
-\docsec{list}{The roff list form}
+\sec{list}{The roff list form}
 
 \par{In the man page this table is a list; elsewhere a table.}
 
@@ -52,10 +52,10 @@
 
 \par{After the table.}
 
-\docsec{wbr}{A long word in a narrow column}
+\sec{wbr}{A long word in a narrow column}
 
-\par{\wbr{} (aephea2; pluk docstep4 item 5) lets a long code word break: without it
-groff -ww warns 'cannot break line' here.}
+\par{\wbr{} lets a long code word break: without it groff -ww warns 'cannot break
+line' here.}
 
 \begin{table}{{spec}{{lx}{lx}{lx}}}
 \thead{{Message}{Meaning}{Section}}

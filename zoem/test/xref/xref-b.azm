@@ -1,4 +1,4 @@
-\: Wrapper of the man page xref-b(7) (plan/docstep3.txt item 2): loads the references
+\: Wrapper of the man page xref-b(7): loads the references
 \: of the all-in-one xref-all.azm, which must be built first (the Makefile).
 
 \import{pud2/man.zmm}
@@ -12,7 +12,7 @@
    {month}{}
    {day}{}
    {tag}{test}
-   {css_link}{pluk.css}
+   {css_link}{base.css}
    {xrefs}{xref-all}
 }
 

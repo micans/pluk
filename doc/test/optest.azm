@@ -1,9 +1,11 @@
-\: Test page for operator entries (plan/docstep3.txt item 3): \op with signatures from
-\: out/ops.zmm (generated from pluk), operators whose names or signatures have
-\: characters special to zoem, roff, HTML or Markdown (backslash, #, *, [ ], |, ~, /,
-\: =), compute and filter operators (ids op- and filt-), a reference to an operator,
-\: and \notest before a console block. The Markdown is checked with opscheck.py
-\: (signatures and markers) and doccheck.py (make smoke).
+\: Test page for operator entries (zoem/plan/docstep3.txt item 3; moved from zoem/test
+\: in docstep5 item 2): \op with signatures from build/ops.zmm (generated from pluk),
+\: operators whose names or signatures have characters special to zoem, roff, HTML or
+\: Markdown (backslash, #, *, [ ], |, ~, /, =), compute and filter operators (ids op-
+\: and filt-), a reference to an operator, and \notest before a console block. Built
+\: in build/test/ by make optest (part of make check): the man page through groff,
+\: the HTML through tidy, the Markdown through opscheck.py (signatures and markers)
+\: and doccheck.py.
 
 \import{pud2/man.zmm}
 \import{pluk.zmm}

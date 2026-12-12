@@ -1,4 +1,4 @@
-\: The all-in-one document of the cross-reference test (plan/docstep3.txt item 2):
+\: The all-in-one document of the cross-reference test (pud2's \manpage, \secref, \xr):
 \: both pages in sequence, each started by \manpage. Run in all three devices; its
 \: reference tables xref-all.<device>.zmr are loaded by the wrappers xref-a.azm and
 \: xref-b.azm.
@@ -14,7 +14,7 @@
    {month}{}
    {day}{}
    {tag}{test}
-   {css_link}{pluk.css}
+   {css_link}{base.css}
 }
 
 \manpage{xref-a}{1}{cross-reference test, page a}

@@ -26,13 +26,35 @@ proposed order of work.
    aephea2/pud2 tests (fonttest, sectest, splittest, styletest, tabletest, xref: groff,
    tidy, link check) and the pluk-specific checks (optest), which may move to pluk's
    doc/ or test/. Add a smoke page for simpledocument (HTML only; tidy, links).
+   DONE 2026-12-12:
+   - zoem/Makefile: ZOEMSEARCHPATH is mac/ only; no PLUK, CARGO, version stamp, ops
+     table, ../doc/src, ../doc/data or pluk/test checkers. tools/runzoem.sh and
+     tools/htmllinks.py are copies of ../doc/tools' (aephea will ship its own);
+     tools/oldnew.sh uses the local runzoem.sh.
+   - splittest, styletest, tabletest use pud2 only (\sec, \NAME, \verbatim instead of
+     pluk.zmm's \docsec, \plukdoc, \console; tag 'test'; styletest links a sibling
+     page and an external URL instead of \file and \plan). All test pages: names
+     without pluk-, css_link base.css (copied beside them), comments without plan
+     references.
+   - make smoke also makes the Markdown of test/*.azm (zoem must run cleanly; not
+     checked further). It showed a pud2 bug: the Markdown header comment printed
+     $source as is, empty when unset; it now falls back to '$name $tag' as .TH does.
+     The pluk manual sets $source and is unchanged.
+   - test/simpledoc/simpletest.azm (title, contents, three section levels, \secref,
+     lists, verbatim, recipe, table, hrule, prule, center): HTML, tidy, links.
+   - optest moved to doc/test/optest.azm; doc/Makefile target optest (groff, tidy,
+     opscheck.py, doccheck.py --in data, in build/test/), part of make check.
+   Check: make clean smoke in zoem (10 man pages groff-clean, 13 HTML pages
+   tidy-clean, links resolve, 6 Markdown pages); make -C ../doc check clean
+   (optest, 272 examples, operators, options); pluk-manual.md unchanged.
 
 3. contrib/ and webindex.
    - webindex.azm onto aephea2 (it imports ../aephea/simpledocument2.zmm). Building it
      needs --unsafe (\system): ask the user first.
-   - contrib2 (the question): reaper2.css styles mostly markup that aephea2 no longer
-     writes (#asd_leftcolumn, #asd_document_outer, the old #asd_toc), with fixed pixel
-     widths, courier, 12pt. Proposal: no contrib2/ for one file; the style lives with
+   - contrib2 (the question): reaper2.css styles webindex's own layout (the divs
+     #asd_leftcolumn, #asd_document_outer, #asd_title .. that webindex.azm writes
+     itself; corrected 2026-12-12, it is not markup of simpledocument) and the old
+     #asd_toc (aephea2 writes nav.asd_toc), with fixed pixel widths, courier, 12pt. Proposal: no contrib2/ for one file; the style lives with
      webindex in doc/. contrib2/ only if alternative themes are wanted
      (plan/zengarden-notes.txt); under the naming rule its file would be
      contrib2/reaper.css. webindex's text that describes contrib/reaper2.css follows

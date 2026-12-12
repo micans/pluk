@@ -9,7 +9,10 @@
 #                through groff and mandoc, the HTML pages through tidy and their links
 #                (tools/htmllinks.py); on pluk-manual.md: the console examples, the
 #                operator and option references against pluk (pluk/test's doccheck.py,
-#                opscheck.py, optcheck.py --strict, as pluk's make test runs them)
+#                opscheck.py, optcheck.py --strict, as pluk's make test runs them);
+#                and make optest
+#   make optest  the operator entry test page test/optest.azm (pluk.zmm's \op), in
+#                build/test/: groff, tidy, opscheck.py and doccheck.py
 #   make update  write the actual output of failing examples back into the parts
 #                (tools/azmupdate.py); then make
 #   make clean   remove build/, html/ and man/ (not pluk-manual.md)
@@ -57,7 +60,7 @@ MD       = pluk-manual.md
 HTML     = $(NAMES:%=html/%.html) html/pluk-manual.html
 MAN      = $(foreach p,$(PAGES),man/man$(subst .,,$(suffix $(p)))/$(p))
 
-.PHONY: all check update clean FORCE
+.PHONY: all check optest update clean FORCE
 
 # A failed zoem run (e.g. a reference to an unknown id) leaves its output file; make
 # must not take that for up to date.
@@ -132,7 +135,7 @@ man/man7/%.7: $(BUILD)/%.7 | man/man7
 # mandoc (the man of macOS and the BSDs; docstep4 item 3), if installed: lint at
 # warning level, its 'skipping paragraph macro' left out (a break or space next to a
 # heading or a blank line that mandoc drops; the output is right).
-check: all
+check: all optest
 	$(PYTHON) tools/azmlint.py $(PARTS)
 	@for f in $(MAN); do \
 	  w=$$(groff -t -ww -z -Tutf8 -man $$f 2>&1); \
@@ -150,6 +153,35 @@ check: all
 	$(PYTHON) -B $(CHECKS)/doccheck.py $(PLUK) --in data $(MD)
 	$(PYTHON) -B $(CHECKS)/opscheck.py $(PLUK) $(MD)
 	$(PYTHON) -B $(CHECKS)/optcheck.py --strict $(PLUK) $(MD)
+
+# The operator entry test page (docstep3 item 3; in zoem/test until docstep5 item 2,
+# where it was the one test of the aephea2 working copy that needed pluk). A few
+# operators, not all: opscheck.py reports the rest as missing, so only its signature
+# and marker complaints count. doccheck.py runs its one example (the other follows
+# \notest).
+OPTEST   = $(BUILD)/test/optest
+
+optest: $(OPTEST).7 $(OPTEST).html $(OPTEST).md
+	@w=$$(groff -t -ww -z -Tutf8 -man $(OPTEST).7 2>&1); \
+	  if [ -n "$$w" ]; then echo "$$w"; exit 1; fi; echo "optest: groff clean"
+	@tidy -q -e $(OPTEST).html && echo "optest: tidy clean"
+	@o=$$($(PYTHON) -B $(CHECKS)/opscheck.py $(PLUK) $(OPTEST).md); \
+	  echo "$$o" | grep -q '^--- operator reference' || { echo "$$o"; exit 1; }; \
+	  if echo "$$o" | grep -e 'signature of' -e 'is not a pluk operator'; then exit 1; fi; \
+	  echo "optest: operator entries as opscheck reads them"
+	@$(PYTHON) -B $(CHECKS)/doccheck.py $(PLUK) --in data $(OPTEST).md
+
+$(OPTEST).7: test/optest.azm $(STAMP) $(MACROS) $(OPS)
+	@mkdir -p $(BUILD)/test
+	cd $(BUILD)/test && $(RUNZOEM) roff $(CURDIR)/$< $(notdir $@)
+
+$(OPTEST).html: test/optest.azm $(STAMP) $(MACROS) $(OPS)
+	@mkdir -p $(BUILD)/test
+	cd $(BUILD)/test && $(RUNZOEM) html $(CURDIR)/$< $(notdir $@)
+
+$(OPTEST).md: test/optest.azm $(STAMP) $(MACROS) $(OPS)
+	@mkdir -p $(BUILD)/test
+	cd $(BUILD)/test && $(RUNZOEM) md $(CURDIR)/$< $(notdir $@)
 
 # The expected output of failing examples rewritten in the parts from pluk's actual
 # output. azmupdate.py pairs the examples of pluk-manual.md with those of the parts,

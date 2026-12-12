@@ -1,36 +1,38 @@
-\: Test page for the HTML style (plan/docstep1.txt item 4): the elements of a pluk
-\: document, and a hand-written HTML table (the table macros are item 10). Made as
-\: out/test/styletest.html beside out/test/pluk.css; in roff the table is left out.
+\: Test page for the HTML style (aephea2/base.css): paragraphs, a verbatim block,
+\: lists (compact, labelled, cascade with a nested list), and a hand-written HTML
+\: table. Made as out/test/styletest.html beside out/test/base.css; in roff the table
+\: is left out.
 
 \import{pud2/man.zmm}
-\import{pluk.zmm}
 
 \begin{pud::man}{
-   {name}{pluk-styletest}
-   {html_title}{Style test \- pluk}
+   {name}{styletest}
+   {html_title}{Style test}
    {author}{Stijn van Dongen}
    {section}{7}
    {year}{}
    {month}{}
    {day}{}
-   {tag}{\pluk_version}
-   {source}{pluk \pluk_version}
-   {css_link}{pluk.css}
-   {tocnum}{0}
+   {tag}{test}
+   {css_link}{base.css}
    {rulers}{1}
 }
 
-\plukdoc{pluk-styletest}{Style test}
+\${html}{\"pud::man::maketoc"}
+
+\sec{name}{NAME}
+\NAME{styletest}{style test}
 
 \par{
-   A paragraph with \v{inline code}, a link to a data file (\file{mixed.sam}) and a
-   link to a plan file (\plan{SAMVIEW.design.txt}). The text runs on for a few lines so
-   that the line length and line height can be judged: pluk keeps the row, writes NA
-   where a value cannot be computed, and counts the reasons.}
+   A paragraph with \v{inline code}, a link to a sibling page
+   (\lref{tabletest.html}{\v{tabletest.html}}) and an external link
+   (\aref{https://www.gnu.org/software/groff/}{groff}). The text runs on for a few
+   lines so that the line length and line height can be judged: the program keeps the
+   row, writes NA where a value cannot be computed, and counts the reasons.}
 
-\docsec{block}{A console block}
+\sec{block}{A verbatim block}
 
-\console{
+\verbatim{
 $ pluk -q --sam 1 n::,ref_trail3p_N l::n,len m::n^1,add k::,ref_trail3p_N,len < mixed.sam
 read1   3    1   4    1
 read2   NA   2   NA   NA
@@ -56,7 +58,7 @@ read2   NA   2   NA   NA
 \end{itemize}
 
 \par{A cascade list (labels on a line of their own) with a compact list nested in an
-   item, as mcl's options list with its log fields (docstep2 item 4b): the inner
+   item, as mcl's options list with its log fields: the inner
    labels must start at the left edge of the outer item's text.}
 
 \begin{itemize}{{flow}{cascade}{interitem}{1}}
@@ -74,7 +76,7 @@ read2   NA   2   NA   NA
    The next option.
 \end{itemize}
 
-\docsec{table}{A table}
+\sec{table}{A table}
 
 \par{The table of SAM-NA, written as HTML by hand:}
 
