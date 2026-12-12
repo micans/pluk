@@ -1,11 +1,11 @@
 # Introduction to pluk
 
-| **Pluk in a nutshell** |
+| **In a nutshell** |
 | :--- |
 | `pluk` is akin to a **column-name** and **column-type aware** `grep` married with `cut` and `sed`. |
 | Using column names as variables `pluk` filters rows, updates and computes new columns or constructs formatted output from the rows. |
 | The `pluk` domain specific language (DSL) is command-line only and designed for brevity and expressiveness. |
-| This software is a Rust rewrite of `pick`, a Perl script I developed to wrangle tabular data including SAM format. This Rust port was implemented in tightly scoped, documented sessions with Claude, preserving the syntax and behaviour of the original script while gaining standalone binary distribution and Rust's performance. |
+| This software is a Rust rewrite of [`pick`](http://github.com/micans/pick), a Perl script I developed to wrangle tabular data including SAM format. This Rust port was tightly scoped, planned, implemented and documented in sessions with Claude, preserving the syntax and behaviour of `pick` while gaining standalone binary distribution and Rust's performance. |
 
 Everything is specified on the command line.
 The DSL naturally types and reads from left to right, using a stack-based syntax for new columns.
@@ -14,32 +14,32 @@ The syntax is idiosyncratic but simple and effective, or possibly simple and eff
 
 ## Examples
 
-These examples illustrate the interface, omitting output. See [a quick tour below](#a-quick-tour) for fully worked examples,
-files for all examples are in [directory doc/data](doc/data).
+These examples illustrate the interface, omitting output. See [a quick tour below](#a-quick-tour) for fully worked examples.
+Files for all examples are in [directory doc/data](doc/data).
 
-Select columns
+Select columns in various ways.
 ```
    pluk -Ah     < data.txt      # all columns, drop headers
    pluk -k 2 3  < data.txt      # columns 2 and 3 from input without headers
    pluk foo bar < data.txt      # columns foo and bar, with headers
 ```
 
-Filter rows on columns `bar` (greater than ten) and `zut` (matching 'done', column `zut` not output)
+Filter rows on columns `bar` (greater than ten) and `zut` (value 'done', column `zut` not output).
 ```
-   pluk foo bar @bar/gt/10 @zut~done < data.txt
+   pluk foo bar @bar/gt/10 @zut=done < data.txt
 ```
 
-Join a table using the values in column `foo`, output joined columns `annot1` and `annot2`
+Join the table in file `annot.txt` on the values in input column `foo`, output joined columns `annot1` and `annot2`.
 ```
    pluk --join^foo=annot.txt foo annot1 annot2     < data.txt
 ```
 
-Compute new column `tim` and select rows by its value
+Compute new column `tim` and select rows by its value.
 ```
    pluk bar tim ratio::bar:tim,div @ratio/gt/1.0   < data.txt
 ```
 
-Use a dictionary for membership test
+Use a dictionary for membership test.
 ```
    pluk --kdict-SET=list.txt foo bar @zut~isin~SET < data.txt
 ```
