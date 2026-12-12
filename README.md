@@ -5,7 +5,7 @@
 | `pluk` is akin to a **column-name** and **column-type aware** `grep` married with `cut` and `sed`. |
 | Using column names as variables `pluk` filters rows, updates and computes new columns or constructs formatted output from the rows. |
 | The `pluk` domain specific language (DSL) is command-line only and designed for brevity and expressiveness. |
-| *This software is a Rust rewrite of `pick`, a Perl utility I wrote and relied on for years for wrangling tabular data including SAM format. This Rust port was implemented in tightly scoped, documented sessions with Claude, preserving the syntax and behaviour of the original script while gaining standalone binary distribution and Rust's performance.* |
+| This software is a Rust rewrite of `pick`, a Perl script I developed to wrangle tabular data including SAM format. This Rust port was implemented in tightly scoped, documented sessions with Claude, preserving the syntax and behaviour of the original script while gaining standalone binary distribution and Rust's performance. |
 
 Everything is specified on the command line.
 The DSL naturally types and reads from left to right, using a stack-based syntax for new columns.
