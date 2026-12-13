@@ -1,0 +1,72 @@
+Zoem updates: hardening, scope handling and filtering
+
+Recorded 2026-12-13 at the user's request, from a discussion of zoem's device filtering
+language. Longer term: possible updates to zoem itself (sources in zoem-21-341/). See
+also zoem-evaluation-notes.txt (2026-12-08), which this extends.
+
+
+Order of interest (the user)
+
+  1. Hardening first: scan for security issues and memory mismanagement (buffer
+     handling, bounds, use after free, leaks), e.g. with sanitizers (ASan, UBSan),
+     valgrind, compiler warnings, static analysis and fuzzing of the parser and filter.
+  2. Then improvements to scope handling and filtering (below).
+
+
+The and scope \&{..}: purpose
+
+  \&{..} exists solely to avoid many fragmented \@{..} blocks: one
+  \@{<a href="\&{\url}">} instead of \@{<a href="}\url\@{">}. It is the right thing to
+  have; point 1 below is about making it fully do that job.
+
+
+Where the filtering language was awkward or limited (docsteps 1-4)
+
+  1. When \&{..} is evaluated. It is expanded when the output is written, not where it
+     stands. Inside a larger block (zum wraps its whole body in one <div>) every
+     heading got the id of the last section (docstep2-notes, item 6). Workarounds: the
+     tag syntax \<h2 id="..">{..} (attributes expanded at once; HTML only), or values
+     in plain scope, which brings back the fragmented \@ blocks \& exists to avoid.
+     Idea: an eager form of \&, or a documented, clear evaluation rule. Of all points
+     here the one that bit hardest.
+
+  2. Special levels are not a stack. \v switches to level 3 and back to 1; inside a
+     level-2 context (a roff item label or .TH field, in quotes) it returns to 1 too
+     early (docstep1-notes). Not hit in the pluk documents, but a trap.
+     Idea: push/pop (enter level n, return to the previous level).
+
+  3. \special maps bytes, not characters. Raw UTF-8 (the middle dot of i·M) cannot be
+     mapped, e.g. to \[pc] for roff; it works only because man-db (preconv) and mandoc
+     cope (docstep4-notes, item 3). Idea: UTF-8 aware keys, so that non-ASCII
+     characters can be mapped per device.
+
+  4. No directive to drop the next white space. Keeping the text after \item on the
+     bullet's line in Markdown needed a fourth special level whose newline maps to
+     \+{1} (docstep1-notes). It works, but it is a trick. Idea: a directive in at scope
+     like roff's \c (or Jinja's '-') that swallows the following white space/newline.
+
+  5. Managed and unmanaged white space are asymmetric. Managed: the \I indent is printed
+     lazily, before the next character after a newline. Unmanaged (\w): a newline from
+     the text prints newline and indent at once, but a pending \N newline gets no
+     indent. Markdown's \console inside list items had to place its newlines precisely
+     because of this (docstep1-notes). Idea: make the two consistent, or document the
+     rule.
+
+  6. The indent width is a command-line setting. -tl (at most 4, default 0) is global;
+     runzoem.sh passes -tl 2 for md. The width belongs to the device and the macro
+     package. Idea: settable from within the document.
+
+  Points 1 and 2 concern meaning; 3-6 are conveniences.
+
+
+What held up (zoem-evaluation-notes.txt)
+
+  The plain/device scope split itself; per-level specials (- to \- only in roff code,
+  Markdown escapes off in code); output layout through \N, \P, \I. Markdown was added
+  as a device decades later without a change to zoem.
+
+
+Directives seen in practice
+
+  \N \P \I \w \W \+{n} in at scope; \@e{ent}; \, (atomic separator). Others listed
+  in zum.azm (section Device scope and the escape list) are not verified here.
