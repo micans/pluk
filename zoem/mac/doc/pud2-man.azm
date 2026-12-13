@@ -56,8 +56,8 @@
    Unlike its predecessor, \v{foo.1} uses a few groff extensions: the font
    \v{CR} for code, written as \v{\\f[CR]}, and the line \v{'\\" t} at its top,
    which makes \v{man} run tbl (for tables, see \sibref{aephea2-base}). groff and
-   mandoc understand both. The pluk build runs zoem until the auxiliary files
-   are stable (\v{tools/runzoem.sh}); twice per device, as above, is usually
+   mandoc understand both. Strictly, zoem has to be run until the auxiliary
+   files no longer change; twice per device, as above, is usually
    enough.}
 
 \par{
@@ -215,7 +215,7 @@
    \mc{secref#1} takes an anchor and outputs the title of the associated
    section: quoted in the manual page, linked in \html and Markdown. A section
    in another manual page of the set (see \mc{xr#1}) is followed by \it{in}
-   and that page, as in \v{"Joins" in pluk-ops(7)}.
+   and that page, as in \v{"Examples" in foo-options(7)}.
    }
 
 \items{
@@ -258,7 +258,7 @@
    \v{xrefs} and loads its reference table for the same device,
    \v{<name>.<device>.zmr}, so that \mc{secref#1} finds the sections of the
    other pages. Ids must be unique across all pages. \mc{xr#1} refers to a
-   whole page of the set, as \v{pluk-ops(7)}: the name in bold in the manual
+   whole page of the set, as \v{foo-options(7)}: the name in bold in the manual
    page, a link to \v{name.html} in \html (in the all-in-one page to the
    page's heading), a link to the page's heading in Markdown. An unknown page
    is an unknown reference.
