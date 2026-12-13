@@ -19,6 +19,7 @@ characters that have no meaning to the shell.
 
 Cargo install coming soon. For now,
 ```sh
+git clone https://github.com && cd pluk
 cargo build --release     # the program: target/release/pluk
 make test                 # build, unit tests, the test suite, the manual's examples
 make test-int128          # the same with 128-bit integers; binary target/release/pluk7
