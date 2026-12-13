@@ -250,9 +250,10 @@
       \'if{\'cmp{eq}{\get{pud::man}{$css_link}}{}}{
          \: Special level 0: no mapping. <style> content is not HTML-decoded, so
          \: the escapes of level 1 (> as &gt;, & as &amp;) would break CSS
-         \: selectors such as ul > li.
+         \: selectors such as ul > li. \finsert, not \zinsert: the stylesheet is
+         \: data, copied as is (backslashes and curlies included), not expanded.
          \<style type="text/css">{
-            \@{\+{0}}\zinsert{aephea2/base.css}
+            \@{\+{0}}\finsert{aephea2/base.css}
             \get{pud::man}{$css_append}\@{\+{1}}
          }
       }{

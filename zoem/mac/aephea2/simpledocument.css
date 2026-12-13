@@ -7,8 +7,7 @@
  */
 
 /* Section headings: h2 for sec1 down to h6; the number links back to the contents
- * and is shown quietly before the title. (No backslashes in this file: zoem
- * expands it when it is inserted.) */
+ * and is shown quietly before the title. */
 h5, h6 { font-weight: 600; line-height: 1.25; margin: 1.4rem 0 0.5rem; }
 h5 { font-size: 1rem; }
 h6 { font-size: 0.95rem; }

@@ -24,7 +24,7 @@
    The following definitions are used by the Aephea \v{simpledocument}
    class as well as the Portable Unix Documentation
    (\pud) manual and \faq classes
-   (see \sibref7{pud2-man} and \sibref7{pud2-faq}).
+   (see \sibref7{aephea2-simpledocument}, \sibref7{pud2-man} and \sibref7{pud2-faq}).
    What is new compared with \v{aephea/ref.zmm} is described in the
    \secref{new} section.
    }

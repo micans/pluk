@@ -139,8 +139,50 @@ proposed order of work.
      here), the DocBook and Info sections.
    - webindex: the Versioning paragraph names pud2; install paths and the import
      example name aephea2/ and pud2/.
-   Open: the simpledocument page (new; no old page to diff against). For the
-   release: whether the pristine old pages ship in mac/doc.
+   For the release: whether the pristine old pages ship in mac/doc.
+   simpledocument page (the user: a pud2 man page, in two versions to compare,
+   2026-12-13): aephea2-simpledocument-rules.azm (the three style rules: main
+   point first, edge cases to the reference parts, no project history) and
+   aephea2-simpledocument-voice.azm (the voice of the existing pages: 'You are
+   advised', asides inline, an ISSUES section). Same facts, from
+   aephea2/simpledocument.zmm: sections and contents, keys (title, subtitle,
+   toc_date and the older toc_anchor, toc_and_date, lc_data, rc_data are not used
+   by the class), stylesheet keys, the small macros, NEW IN AEPHEA2. Both in DOC2;
+   make smoke clean. After the user's choice: one file, aephea2-simpledocument.azm.
+   A third version, aephea2-simpledocument-hybrid.azm (the user found the voice
+   version easier to read): the voice version's prose, with (1) facts instead of
+   vague asides (entries in the order written; the key defaults, html_title's
+   placeholder; what the viewport setting does), (2) the section gap in the
+   \sec entry (ISSUES keeps only the device restriction, which concerns the whole
+   class), (3) the minimal example first, the class's goals and webindex as a
+   larger example after it.
+   DECIDED (the user, 2026-12-13): the hybrid version, now
+   aephea2-simpledocument.azm (rules and voice versions deleted, never
+   committed). Style for these pages from now on: the voice of the existing pages,
+   but a fact where an aside would be vague, edge cases in the entry they belong
+   to (ISSUES only for what concerns the whole package), a minimal example before
+   background. aephea2-base and aephea2-ref link to the new page. make clean smoke
+   clean (7 doc pages).
+
+   Found on the way: a roff item label with \v{\\"name"} prints a bare backslash
+   (zoem-updates-notes.txt point 2: \v inside the quoted label returns to special
+   level 1); the labels use \bf instead.
+   Stylesheets with \finsert (the user, 2026-12-13): \finsert reads a file as data
+   (zoem escapes \ { } on reading), \zinsert expands it; at special level 0 the
+   \finsert text comes out byte for byte. Changed: pud2/man.zmm (base.css),
+   aephea2/simpledocument.zmm (base.css, simpledocument.css, css_file_in);
+   webindex's css_append uses \finsert{contrib2/leftcolumn.css}; the 'no
+   backslashes' comments out of simpledocument.css and leftcolumn.css; both
+   simpledocument pages say so (and NEW IN AEPHEA2: css_file_in no longer
+   expanded). css_append stays zoem text. Checks: a css_file_in with \sec1 in a
+   comment and "\2014" copied as is; make smoke clean; zoem/out and the pluk manual
+   (doc/html, doc/man, doc/pluk-manual.md) identical but for the removed comments
+   and webindex's own source.
+   pud2-man without pluk (2026-12-13): 'the pluk build runs zoem until the auxiliary
+   files are stable (tools/runzoem.sh)' became 'strictly, zoem has to be run until
+   the auxiliary files no longer change'; the \secref and \xr examples name
+   foo-options(7) instead of pluk-ops(7). No pluk left in the doc pages; mac/README
+   still mentions pluk (item 6).
 
 5. Open features from docstep1.txt 'Open, for later', in or out of the release:
    a 'Top' entry in the side table of contents; $textindent per list (CSS variable);

@@ -36,7 +36,7 @@
    {$css_import}{}
       
    {$css_append}{
-      \zinsert{contrib2/leftcolumn.css}
+      \finsert{contrib2/leftcolumn.css}
    }
 }
 
@@ -162,7 +162,7 @@
    {$css_import}{}
       
    {$css_append}{
-      \zinsert{contrib2/leftcolumn.css}
+      \finsert{contrib2/leftcolumn.css}
    }
 }}}\:/
 

@@ -15,8 +15,7 @@
  * example (a rendered example) and quote_attribution.
  *
  * Colours are variables: --lc-accent (the panel's border, the rule under the title)
- * and --lc-panel (the panel's background), with values for dark mode. (No
- * backslashes in this file: zoem expands it when it is inserted.)
+ * and --lc-panel (the panel's background), with values for dark mode.
  */
 
 :root {

@@ -42,7 +42,7 @@
    \it{aephea2-base} \- A description of Aephea2 base definitions, the macros
    of \v{aephea2/base.zmm}. They are ported to \html, troff and Markdown.
 
-   This package is used by the Aephea \v{simpledocument} class
+   This package is used by the Aephea \v{simpledocument} class (\sibref{aephea2-simpledocument})
    and by the Portable Unix Documentation (\pud) mini-languages
    of the second generation, for authoring manual pages (\sibref{pud2-man}) and
    for \faq authoring (\v{pud2/faq.zmm}). What is new compared with

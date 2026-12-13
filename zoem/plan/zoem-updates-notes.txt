@@ -32,7 +32,9 @@ Where the filtering language was awkward or limited (docsteps 1-4)
 
   2. Special levels are not a stack. \v switches to level 3 and back to 1; inside a
      level-2 context (a roff item label or .TH field, in quotes) it returns to 1 too
-     early (docstep1-notes). Not hit in the pluk documents, but a trap.
+     early (docstep1-notes). Not hit in the pluk documents, but a trap. Hit
+     2026-12-13 in the simpledocument page: an item label \v{\\"asd::maketoc"}
+     printed a bare backslash in roff; worked around with \bf.
      Idea: push/pop (enter level n, return to the previous level).
 
   3. \special maps bytes, not characters. Raw UTF-8 (the middle dot of i·M) cannot be

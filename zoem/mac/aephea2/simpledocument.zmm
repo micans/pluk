@@ -188,15 +188,17 @@
 \: The stylesheet. css_file_in replaces the default (aephea2/base.css and
 \: aephea2/simpledocument.css); css_append is added. Special level 0: nothing in
 \: the CSS is escaped (> in selectors). css_file_out other than the output file:
-\: the CSS goes there and is linked, as before.
+\: the CSS goes there and is linked, as before. The files are inserted with
+\: \finsert: data, copied as is (backslashes and curlies included), not expanded;
+\: css_append is zoem text and is expanded.
 
 \def{_asd_css}{
    \@{\+{0}}
    \if{\length{\$css_file_in}}{
-      \zinsert{\$css_file_in}
+      \finsert{\$css_file_in}
    }{
-      \zinsert{aephea2/base.css}
-      \zinsert{aephea2/simpledocument.css}
+      \finsert{aephea2/base.css}
+      \finsert{aephea2/simpledocument.css}
    }
    \$css_append
    \@{\+{1}}

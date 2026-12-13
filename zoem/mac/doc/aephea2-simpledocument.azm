@@ -1,0 +1,358 @@
+\import{pud2/man.zmm}
+\import{aephea2.shared}
+
+\begin{pud::man}{
+
+   {name}{aephea2-simpledocument}
+   {html_title}{The Aephea2 simpledocument class}
+   {author}{Stijn van Dongen}
+   {section}{7}
+   {defstyle}{long}
+   {synstyle}{long}
+
+   \man_share
+}
+
+\${html}{\"pud::man::maketoc"}
+
+\sec{name}{NAME}
+\NAME{aephea2-simpledocument}{a description of the Aephea2 simpledocument class}
+
+\par{
+   The class in this package produces \html only.}
+
+
+\sec{description}{DESCRIPTION}
+
+\par{
+   \it{aephea2-simpledocument} \- A description of the Aephea2 \v{simpledocument}
+   class, the definitions in \v{aephea2/simpledocument.zmm}. It is used for
+   writing \html documents that are not manual pages, such as the Aephea web
+   index. It builds on the generic macros described in \sibref{aephea2-base},
+   so paragraphs, itemize, verbatim, tables and links are all available.
+   What is new compared with \v{aephea/simpledocument.zmm} and
+   \v{aephea/simpledocument2.zmm} is described in the \secref{new} section.}
+
+\par{
+   The structure of a document typically looks like this:}
+
+\verbatim{\protect{\import{aephea2/simpledocument.zmm}
+
+\begin{simpledocument}{
+   {$html_title}{My page}
+   {$title}{My page}
+   {$author}{A. U. Thor}
+   {$year}{2026}
+}
+
+\<div class="title">{\$title}
+\"asd::maketoc"
+
+\sec1{intro}{Introduction}
+\par{Text, and a reference to \secref{more}.}
+
+\sec2{more}{More}
+\par{More text.}
+
+\end{simpledocument}}}
+
+\car{
+   Note that the class does not write a title for you; the document writes its
+   own, using whatever keys it likes. If you are writing \it{mypage.azm}, create
+   \it{mypage.html} as follows:}
+
+\verbatim{\
+   zoem -d html -i mypage
+   zoem -d html -i mypage}
+
+\car{
+   zoem is run twice, so that the table of contents and the references, which
+   are written to auxiliary files in the first run, are found in the second.}
+
+\par{
+   The class is deliberately simple. It takes care of the page frame, the
+   section numbering and the table of contents, and leaves most of the rest to
+   the document and to its \css rules. The first goal is to push as much
+   control as possible to the stylesheet, the second is for the class to be an
+   example, to be extended, varied, or replaced wholesale. A larger example is
+   the source of the Aephea web index, \v{webindex.azm}, which ships with
+   Aephea.}
+
+
+\sec{sections}{SECTIONS AND THE TABLE OF CONTENTS}
+
+\par{
+   Sections are numbered automatically, in the style 2, 2.1, 2.1.3, and there
+   are six levels. The table of contents is placed wherever you put the macro
+   \v{\\"asd::maketoc"}, usually just after the title. In the \html output the
+   number of each section links back to the table of contents, to the entry
+   of the level-one section it belongs to.}
+
+\begin{itemize}{
+   {flow}{cascade}
+   {interitem}{1}
+}
+
+\items{
+   {\defmac{sec1#2}}
+   {\v{..}}
+   {\defmac{sec6#2}}
+}
+\car{
+   These start a section at levels one to six. The first argument is the
+   anchor for that section, the second argument is the caption. The anchor may
+   be left empty, in which case one is made up from the section number (e.g.
+   \v{section_2_1} for section 2.1), although you will then not be able to
+   refer to it by a name of your own choosing. In \html a level-one section is
+   an \v{<h2>} heading, a level-two section an \v{<h3>}, and so on; levels five
+   and six both end up as \v{<h6>}, since \html has nothing deeper.
+   Levels cannot be skipped: a \mc{sec3#2} directly following a \mc{sec1#2}
+   makes zoem stop with a \it{Section gap} message.}
+
+\items{
+   {\defmac{sec1#3}}
+   {\v{..}}
+   {\defmac{sec6#3}}
+}
+\car{
+   The same, but with an extra first argument. If it is a \v{*}, the section is
+   left out of the table of contents. It is still numbered though.}
+
+\item{\defmac{secref#1}}
+\car{
+   This takes an anchor and outputs the caption of the associated section,
+   carrying a link to it.}
+
+\items{
+   {\bf{\\"asd::add-toc-start"#1}}
+   {\bf{\\"asd::add-toc-end"#1}}
+}
+\car{
+   These add an unnumbered entry to the start or the end of the table of
+   contents, with the argument as its text, linking to the place where the
+   macro is used. Entries appear in the table of contents in the order in
+   which they are written, so the first should be used before the first section
+   and the second after the last.}
+
+\end{itemize}
+
+
+\sec{keys}{KEYS}
+
+\par{
+   Keys are passed in the first argument of \v{\\begin\{simpledocument\}}, in
+   the form \v{\{$key\}\{value\}}. Inside the document they can be retrieved
+   as \v{\\$key}. A key that is not set is empty, unless a default is given
+   below.}
+
+\begin{itemize}{
+   {flow}{cascade}
+   {interitem}{1}
+}
+
+\item{\v{html_title}}
+\car{
+   The title of the \html page, as shown in the title bar or tab of a browser.
+   It defaults to the placeholder \v{html-title}, so it should always be set.}
+
+\item{\v{author}, \v{year}}
+\car{
+   These are used for a copyright notice, written as a comment at the top of
+   the page. Their defaults are the placeholders \v{author} and \v{1000}.}
+
+\item{\v{keywords}}
+\car{
+   The keywords for the \v{<meta>} element in the page head.}
+
+\item{\v{title}, \v{subtitle}, \v{toc_date}}
+\car{
+   The class itself does nothing with these. They are there for the document,
+   which can use them in its own title block, as the Aephea web index does.
+   Older documents may also set \v{toc_anchor}, \v{toc_and_date},
+   \v{lc_data} or \v{rc_data}; these are accepted and likewise not used.}
+
+\item{\v{css_append}, \v{css_file_in}, \v{css_file_out}, \v{css_import}}
+\car{
+   These control the stylesheet and are described in the \secref{style}
+   section.}
+
+\item{\v{head_append}}
+\car{
+   Anything that should go at the end of the page head. Note that markup has
+   to be written in zoem's tag syntax or in at scope, as anywhere else.}
+
+\item{\v{body}}
+\car{
+   The body tag, without the angle brackets. It defaults to \v{body}; set it to
+   for example \v{body class="wide"} if you want to style the body.}
+
+\item{\v{charset}, \v{doctype}}
+\car{
+   These default to \v{utf-8} and \v{<!DOCTYPE html>}.}
+
+\end{itemize}
+
+
+\sec{style}{STYLE SHEETS}
+
+\par{
+   By default the stylesheets \v{aephea2/base.css} and
+   \v{aephea2/simpledocument.css} are embedded in the page, so that a page is
+   self-contained and can be moved around or mailed as a single file. The
+   following keys change that.}
+
+\begin{itemize}{
+   {flow}{cascade}
+   {interitem}{1}
+}
+
+\item{\v{css_append}}
+\car{
+   \css that is added after the default stylesheet. This is the easiest way
+   to change the look of a document. For example, the Aephea web index uses
+   \v{\{$css_append\}\{\\finsert\{contrib2/leftcolumn.css\}\}}, which puts the
+   table of contents in a column to the left of the text on wide screens.
+   Since \v{css_append} is zoem text, a file is best included with
+   \mc{finsert#1}, which copies it as it is; \mc{zinsert#1} would expand it.}
+
+\item{\v{css_file_in}}
+\car{
+   The name of a file that replaces the default stylesheet altogether.}
+
+\item{\v{css_file_out}}
+\car{
+   If set to a file name, the stylesheet is written to that file and linked
+   from the page, rather than embedded in it.}
+
+\item{\v{css_import}}
+\car{
+   A list of stylesheets to link, in the form \v{\{\{url1\}\{url2\}\}}.}
+
+\end{itemize}
+
+\par{
+   Stylesheet files are copied into the page as they are; zoem does not
+   expand them, so they may contain backslashes and curly braces like any
+   other \css.}
+
+
+\sec{macros}{MACROS}
+
+\par{
+   The following macros are defined in addition to those described in
+   \sibref{aephea2-base}.}
+
+\begin{itemize}{
+   {flow}{cascade}
+   {interitem}{1}
+}
+
+\items{
+   {\defmac{hrule}}
+   {\defmac{prule}}
+}
+\car{
+   Both draw a horizontal rule. \mc{prule} is meant to separate paragraphs and
+   has a little less space above it.}
+
+\items{
+   {\defmac{center#1}}
+   {\v{\\begin\{center\}}}
+}
+\car{
+   Centred text. The macro form is convenient for a single line, the
+   environment for longer stretches.}
+
+\items{
+   {\v{\\begin\{quote\}}}
+   {\v{\\begin\{cite\}}}
+}
+\car{
+   A block quotation and a citation, mapping to \v{<blockquote>} and
+   \v{<cite>}.}
+
+\item{\v{\\*\{'e\}}, \v{\\*\{`e\}}, \v{\\*\{(c)\}}, \v{\\*\{+-\}}}
+\car{
+   A few constants, for e with an acute accent, e with a grave accent, the
+   copyright sign, and the plus-minus sign.}
+
+\item{\defmac{tocentry#5}}
+\car{
+   This macro writes a single entry in the table of contents. It is not meant
+   to be used directly, but you can redefine it if you want the table of
+   contents to look different. Its arguments are the anchor, the level, the
+   type, the number and the caption.}
+
+\end{itemize}
+
+\par{
+   The default stylesheet also knows the classes \v{box} and \v{flushright},
+   for which there are no macros. They can be used with \mc{div#2}, as in
+   \v{\\div\{box\}\{..\}}.}
+
+
+\sec{new}{NEW IN AEPHEA2}
+
+\par{
+   Aephea2 \v{simpledocument} is the successor of both
+   \v{aephea/simpledocument.zmm} and \v{aephea/simpledocument2.zmm}. A document
+   moves over by changing its import line to
+   \v{\\import\{aephea2/simpledocument.zmm\}}; an environment called
+   \v{simpledocument2} is still accepted. What changes:}
+
+\begin{itemize}{
+   {flow}{cascade}
+   {interitem}{1}
+}
+
+\item{\bf{HTML5}}
+\car{
+   The page is HTML5 and has a viewport setting, so that phones and tablets
+   show it at its own width rather than as a shrunken desktop page. Sections are real headings, \v{<h2>} to \v{<h6>}, and the
+   anchor is the id of the heading rather than a separate \v{<a name>}.}
+
+\item{\bf{The stylesheet}}
+\car{
+   The default stylesheet is now \v{aephea2/base.css} with
+   \v{aephea2/simpledocument.css}, which the manual pages share in part
+   (\v{base.css}): system fonts, a text column of limited width, a dark mode and a
+   print style. A file given with \v{css_file_in} is now copied into the page
+   as it is, where it used to be expanded by zoem.}
+
+\item{\bf{Base macros}}
+\car{
+   The class is built on \v{aephea2/base.zmm}. \v{aephea/base2.zmm} is no
+   longer needed; its \mc{recipe#1} is now one of the base macros.}
+
+\item{\bf{Auxiliary files}}
+\car{
+   The table of contents and the references are written to
+   \v{<base>.html.zmt} and \v{<base>.html.zmr}, named after the device, as pud2
+   does.}
+
+\end{itemize}
+
+
+\sec{issues}{ISSUES}
+
+\begin{itemize}{
+   {margintop}{0}
+   {flow}{cascade}
+   {interitem}{1}
+}
+
+\item{\bf{Devices}}
+\car{
+   Only \html is supported. Processing a simpledocument with any other device
+   makes zoem stop with an error.}
+
+\end{itemize}
+
+
+\sec{seealso}{SEE ALSO}
+
+\par{
+   \sibref{aephea2-base} documents the generic macros, \sibref{aephea2-ref} the
+   referencing macros, and \sibref{pud2-man} the manual page macros.}
+
+\end{pud::man}
