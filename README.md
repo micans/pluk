@@ -71,6 +71,7 @@ Use a dictionary for membership test.
 ## Where pluk fits
 
 | Compared to | Why pluk |
+| --- | --- |
 | `awk` | Column names, type inference, and table joins without brittle `$1 $2` indexing and quote headaches. |
 | `mlr` (miller) | Much terser, quote-free command lines for everyday filtering and column math, plus native sequence alignment support. |
 | `xsv` / `qsv` | Goes beyond fast CSV slicing and summary stats to offer an inline stack language for computed columns, dictionary mapping, and row assertions. |
