@@ -256,13 +256,13 @@ A ruler, the reference, the alignment (`|` match, `x` mismatch, `~` insertion, `
 deletion) and the read. Alignment context can be narrowed or widened. Below shows
 the context along the clipped bases with `--sam-aln-context=5`:
 
-```console
+````console
 $ pluk -q --sam/doc/data/transgene.fa --sam-aln-context=5 a::,aln_all < doc/data/reads.sam
       10        20        30           40        50
 TACAGGCTTAACGGTACCATGAGCTAG---CTAAGGTTCCATGCAATTCGAGG
 ``...||||||||||||x|||||||||~~~||||||||---|||||||||```
 --CCAGCTTAACGGTACAATGAGCTAGTTTCTAAGGTT---TGCAATTCG---
-```
+````
 
 Or zoom in on a region and tally what happens there (positions 20 to 35: one mismatch,
 three inserted bases):
