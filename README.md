@@ -1,3 +1,16 @@
+• # pluk (Intro & tagline)
+• ## In a nutshell
+• ## Install
+• ## Examples
+• ## Where pluk fits
+• ## Features
+• ## Quick tour
+• ## SAM and BAM support
+• ## Documentation
+• ## Implementation notes
+• ## License
+
+
 # Introduction to pluk
 
 | **In a nutshell** |
@@ -13,6 +26,26 @@ The DSL naturally types and reads from left to right, using a stack-based syntax
 The syntax is idiosyncratic but simple and effective, or possibly simple and effective but idiosyncratic.
 In most cases no quoting is needed as `pluk` syntax avoids white space and sparingly uses a few select
 characters that have no meaning to the shell.
+
+
+## Install
+
+Cargo install coming soon. For now,
+```sh
+cargo build --release     # the program: target/release/pluk
+make test                 # build, unit tests, the test suite, the manual's examples
+make test-int128          # the same with 128-bit integers; binary target/release/pluk7
+```
+
+On Macos I've used brew for installing rust:
+```sh
+brew install rustup-init
+rustup-init
+rustup update stable
+```
+
+On Linux I've used the scary `curl`-pipe-to-`sh` command line that seems the installation
+advice front, right and center everywhere. It does lead to a lingering feeling of queasiness.
 
 
 ## Examples
@@ -47,6 +80,24 @@ Use a dictionary for membership test.
    pluk --kdict-SET=list.txt foo bar @zut~isin~SET < data.txt
 ```
 
+
+## Where pluk fits
+
+| Compared to | Why pluk |
+| `awk` | Column names, type inference, and table joins without brittle `$1 $2` indexing and quote headaches. |
+| `mlr` (miller) | Much terser, quote-free command lines for everyday filtering and column math, plus native sequence alignment support. |
+| `xsv` / `qsv` | Goes beyond fast CSV slicing and summary stats to offer an inline stack language for computed columns, dictionary mapping, and row assertions. |
+| `bioawk` | Upgrades awk's bioinformatics convenience variables with full column-name awareness, type safety, and built-in alignment operators. |
+| `samtools` | Ideal for short-reference workflows (amplicons, plasmids, transgenes), turning CIGAR parsing and mismatch/indel quantification into simple column expressions. |
+
+For example, computing a new column and filtering on two others in `mlr` vs. `pluk`:
+```
+mlr --tsv put '$lb = $kg * 2.20462' then filter '$fruit == "apple" && $kg > 15' then cut -f picker,lb harvest.txt
+
+pluk picker lb::kg^2.20462,mul @fruit=apple @kg/gt/15 < harvest.txt
+```
+
+
 ## Features
 
 `pluk` distinguishes strings, integer and floats, infers types from operators and filters, and issues appropriate conversions
@@ -60,27 +111,8 @@ the above `pluk` supports
 -  tables without headers, including ragged data
 -  SAM/BAM input with compute operators to extract alignment information
 -  spliting a table into files
--  a large set of data operations and and further conveniences
+-  a large set of data operations and further conveniences
 
-
-## Install
-
-```sh
-cargo build --release     # the program: target/release/pluk
-make test                 # build, unit tests, the test suite, the manual's examples
-make test-int128          # the same with 128-bit integers; binary target/release/pluk7
-```
-
-On Macos I've used brew for installing rust:
-
-```sh
-brew install rustup-init
-rustup-init
-rustup update stable
-```
-
-On Linux I've used the scary `curl`-pipe-to-`sh` command line that seems the installation
-advice front, right and center everywhere. It does lead to a lingering feeling of queasiness.
 
 
 ## Example data
@@ -236,13 +268,13 @@ A ruler, the reference, the alignment (`|` match, `x` mismatch, `~` insertion, `
 deletion) and the read. Alignment context can be narrowed or widened. Below shows
 the context along the clipped bases with `--sam-aln-context=5`:
 
-````console
+```console
 $ pluk -q --sam/doc/data/transgene.fa --sam-aln-context=5 a::,aln_all < doc/data/reads.sam
       10        20        30           40        50
 TACAGGCTTAACGGTACCATGAGCTAG---CTAAGGTTCCATGCAATTCGAGG
 ``...||||||||||||x|||||||||~~~||||||||---|||||||||```
 --CCAGCTTAACGGTACAATGAGCTAGTTTCTAAGGTT---TGCAATTCG---
-````
+```
 
 Or zoom in on a region and tally what happens there (positions 20 to 35: one mismatch,
 three inserted bases):
