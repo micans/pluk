@@ -42,6 +42,11 @@ Compute new column `ratio` and select rows by its value.
    pluk bar tim ratio::bar:tim,div @ratio/gt/1.0   < data.txt
 ```
 
+Compute new column `ratio` without outputting it, select rows by its value (use `:=` rather than `::`).
+```
+   pluk bar tim ratio:=bar:tim,div @ratio/gt/1.0   < data.txt
+```
+
 Use a dictionary for membership test.
 ```
    pluk --kdict-SET=list.txt foo bar @zut~isin~SET < data.txt
