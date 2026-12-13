@@ -86,6 +86,24 @@ mlr --tsv put '$lb = $kg * 2.20462' then filter '$fruit == "apple" && $kg > 15' 
 pluk picker lb::kg^2.20462,mul @fruit=apple @kg/gt/15 < harvest.txt
 ```
 
+Joining tables onto the input:
+```
+# miller (inner join, filter, compute, select)
+mlr --tsv join -j tree -f trees.txt   \
+  then filter '$planted > 2010'       \
+  then put '$yield = $kg / $expected' \
+  then cut -f picker,yield harvest.txt
+
+# pluk (exact equivalent)
+pluk --join-inner^tree=trees.txt picker yield::kg:expected,div @planted/gt/2010 < harvest.txt
+```
+
+Even for a straightforward inner join, miller requires chaining four separate subcommands (`join`, `filter`, `put`, and `cut`)
+connected with then, alongside explicit `$` variable sigils and single-quoted expressions. `pluk` trades away `mlr`'s broader
+relational flexibility—such as multi-way joins or nested JSON reshaping in exchange for an implicit execution order:
+joined columns immediately enter the row namespace, allowing column selection, stack-based math, and filtering to happen
+in a single flat, quote-free pass.
+
 
 ## Features
 
