@@ -2,7 +2,7 @@
 
 | **In a nutshell** |
 | :--- |
-| `pluk` is akin to a **column-name** and **column-type aware** `grep` married with `cut` and `sed`. |
+| `pluk` is akin to a **column-name** and **column-type aware** `grep` married with `cut` and `sed`, firmly in the family of Unix text streaming/filter tools. |
 | Using column names as variables `pluk` filters rows, updates and computes new columns or constructs formatted output from the rows. |
 | The `pluk` domain specific language (DSL) is command-line only and designed for brevity and expressiveness. |
 | Reduce simple Python or R programs involving transformation of tabular data to short, scriptless command lines that use minimal memory. |
