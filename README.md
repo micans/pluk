@@ -1,16 +1,3 @@
-• # pluk (Intro & tagline)
-• ## In a nutshell
-• ## Install
-• ## Examples
-• ## Where pluk fits
-• ## Features
-• ## Quick tour
-• ## SAM and BAM support
-• ## Documentation
-• ## Implementation notes
-• ## License
-
-
 # Introduction to pluk
 
 | **In a nutshell** |
