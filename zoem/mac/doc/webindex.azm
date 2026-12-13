@@ -446,8 +446,10 @@ suggested strongly.}}
    }
 
 \par{
-   The Aephea packages \v{pud/man.zmm} and \v{pud/faq.zmm} are very stable. For
-   now there is just a single stable version.
+   The Aephea packages \v{pud/man.zmm} and \v{pud/faq.zmm} are very stable.
+   Their second generation, \v{pud2/man.zmm} and \v{pud2/faq.zmm}, built on
+   \v{aephea2/base.zmm}, keeps their macros and keys; a document moves over by
+   changing its import lines.
    }
 
 \par{
@@ -672,19 +674,19 @@ July 01, 2001, Dr.Dobb's Journal.}
    }
 
 \verbatim{\protect{\:/
-$PREFIX/share/aephea/aephea/simpledocument.zmm
-$PREFIX/share/aephea/aephea/simpledocument.css
-$PREFIX/share/aephea/pud/man.zmm
-$PREFIX/share/aephea/pud/faq.zmm}}
+$PREFIX/share/aephea/aephea2/simpledocument.zmm
+$PREFIX/share/aephea/aephea2/simpledocument.css
+$PREFIX/share/aephea/pud2/man.zmm
+$PREFIX/share/aephea/pud2/faq.zmm}}
 
 \par{
    Definition files are loaded in Aephea documents like this:}
 
 
 \verbatim{\protect{\:/
-\import{aephea/simpledocument.zmm}     \: for HTML document.
-\import{pud/man.zmm}                   \: for (Unix) manual page.
-\import{pud/faq.zmm}                   \: for FAQ.
+\import{aephea2/simpledocument.zmm}    \: for HTML document.
+\import{pud2/man.zmm}                  \: for (Unix) manual page.
+\import{pud2/faq.zmm}                  \: for FAQ.
 }}
 
 \par{

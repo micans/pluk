@@ -52,7 +52,7 @@ SMOKEMD   = $(SMOKE:.7=.md)
 # The documentation of aephea2/pud2 (docstep2 item 5): mac/doc/<page>.azm, built out
 # of tree in out/doc/, with mac/doc on the search path (aephea2.shared) and its stamp
 # files copied there (aephea2.shared inserts them from the working directory).
-DOC2     = aephea2-base pud2-man
+DOC2     = aephea2-base aephea2-ref pud2 pud2-man pud2-faq buzzz
 DOC2MAN  = $(DOC2:%=$(OUT)/doc/%.7)
 DOC2HTML = $(DOC2:%=$(OUT)/doc/%.html)
 DOCPATH  = $(ZOEMSEARCHPATH):$(CURDIR)/mac/doc

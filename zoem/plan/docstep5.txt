@@ -121,6 +121,26 @@ proposed order of work.
    contains a backtick (before: single backticks, broken Markdown). make smoke
    clean; doc/pluk-manual.md unchanged. Still undocumented: \div#2, \span#2 (HTML
    only).
+   The other pages (2026-12-13; the styling comes from the imports alone, the text
+   changes where a page describes the macros). New pages beside the pristine ones,
+   for vimdiff; all in DOC2 of zoem/Makefile, so make smoke builds them (groff,
+   tidy); mandoc lint clean but for the .TH date format.
+   - buzzz: an example page for an imaginary program; import line only, in place.
+   - pud2-faq.azm: imports, name, pud2-* references, the layout example (pud2
+     imports, pud::man::maketoc, which was man::maketoc), a short NEW IN PUD2
+     (h3.faqsec instead of a centred div; html and troff only, no Markdown).
+   - aephea2-ref.azm: imports, name, references, the per-device .zmr (and
+     reference#1, which the old page called reference#2), NEW IN AEPHEA2 (per-device
+     .zmr; no warning for labels of another page's table loaded via xrefs).
+   - pud2.azm (overview): imports, name, Markdown for manual pages, pud2-* and
+     aephea2-* references, local pud2-faq.* links. Left as they were: the install
+     recipe (configure, --with-includepath; the release decides), the links to
+     micans.org and mdcc.cx (.ps/.txt files, mcl pages; not checked: no browsing
+     here), the DocBook and Info sections.
+   - webindex: the Versioning paragraph names pud2; install paths and the import
+     example name aephea2/ and pud2/.
+   Open: the simpledocument page (new; no old page to diff against). For the
+   release: whether the pristine old pages ship in mac/doc.
 
 5. Open features from docstep1.txt 'Open, for later', in or out of the release:
    a 'Top' entry in the side table of contents; $textindent per list (CSS variable);
