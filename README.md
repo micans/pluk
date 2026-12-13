@@ -15,27 +15,6 @@ In most cases no quoting is needed as `pluk` syntax avoids white space and spari
 characters that have no meaning to the shell.
 
 
-## Install
-
-Cargo install coming soon. For now,
-```sh
-git clone https://github.com && cd pluk
-cargo build --release     # the program: target/release/pluk
-make test                 # build, unit tests, the test suite, the manual's examples
-make test-int128          # the same with 128-bit integers; binary target/release/pluk7
-```
-
-On Macos I've used brew for installing rust:
-```sh
-brew install rustup-init
-rustup-init
-rustup update stable
-```
-
-On Linux I've used the scary `curl`-pipe-to-`sh` command line that seems the installation
-advice front, right and center everywhere. It does lead to a lingering feeling of queasiness.
-
-
 ## Examples
 
 These examples illustrate the interface, omitting output. See [a quick tour below](#a-quick-tour) for fully worked examples.
@@ -99,15 +78,36 @@ pluk --join-inner^tree=trees.txt picker yield::kg:expected,div @planted/gt/2010 
 ```
 
 Even for a straightforward inner join, miller requires chaining four separate subcommands (`join`, `filter`, `put`, and `cut`)
-connected with then, alongside explicit `$` variable sigils and single-quoted expressions. `pluk` trades away `mlr`'s broader
-relational flexibility—such as multi-way joins or nested JSON reshaping in exchange for an implicit execution order:
+connected with `then`, alongside explicit `$` variable sigils and single-quoted expressions. `pluk` trades away `mlr`'s broader
+relational flexibility such as multi-way joins or nested JSON reshaping in exchange for an implicit execution order:
 joined columns immediately enter the row namespace, allowing column selection, stack-based math, and filtering to happen
 in a single flat, quote-free pass.
 
 
+## Install
+
+Cargo install coming soon. For now,
+```sh
+git clone https://github.com && cd pluk
+cargo build --release     # the program: target/release/pluk
+make test                 # build, unit tests, the test suite, the manual's examples
+make test-int128          # the same with 128-bit integers; binary target/release/pluk7
+```
+
+On MacOS I've used brew for installing rust:
+```sh
+brew install rustup-init
+rustup-init
+rustup update stable
+```
+
+On Linux I've used the scary `curl`-pipe-to-`sh` command line that seems the installation
+advice front, right and center everywhere. It does lead to a lingering feeling of queasiness.
+
+
 ## Features
 
-`pluk` distinguishes strings, integer and floats, infers types from operators and filters, and issues appropriate conversions
+`pluk` distinguishes strings, integers and floats, infers types from operators and filters, and issues appropriate conversions
 and warnings as necessary.  Errors propagate to `NA` and are summarised in diagnostic messages.
 It processes the input line by line and **munches through large data fast using almost no memory**.  In addition to
 the above `pluk` supports
@@ -117,7 +117,7 @@ the above `pluk` supports
 -  in-place editing of columns
 -  tables without headers, including ragged data
 -  SAM/BAM input with compute operators to extract alignment information
--  spliting a table into files
+-  splitting a table into files
 -  a large set of data operations and further conveniences
 
 
@@ -250,16 +250,17 @@ pluk: assertion @assert@ripeness/ge/0.65 failed: column ripeness value [0.61] at
 `pluk -l TERM` finds them by name.
 
 
-## SAM and BAM support.
+## SAM and BAM support
 
 pluk reads SAM and BAM. Given the reference sequences it computes the trailing and aligned parts of both
 query and reference, counts edits, and supports similar quantification and output of sub-regions of aligned parts.
 It is intended for relatively short non-genomic references such as transcripts, transgenes, plasmids and amplicons.
 Here is [one read](doc/data/reads.sam) against a [53-base transgene](doc/data/transgene.fa) in this case showing
-the full alignment. Below `aln_posinfo` gives _Mismatch and indel positions; indel sequences up to length n_.
+the full alignment.  Below, `aln_nedit` counts the edits and `aln_posinfo` lists the mismatch and indel positions,
+with indel sequences up to length 10 (argument 0 would report all indels).
 
 ```console
-$ pluk --sam/doc/data/transgene.fa 1 6 n::,aln_nedit p::^0,aln_posinfo < doc/data/reads.sam
+$ pluk --sam/doc/data/transgene.fa 1 6 n::,aln_nedit p::^10,aln_posinfo < doc/data/reads.sam
 read1   3S22M3I8M3D9M   7   x=21,c=CA:i=31,n=3,s=TTT:d=39,n=3,s=CCA
 ```
 
@@ -298,8 +299,8 @@ a Perl program I developed to wrangle tabular data including SAM format and heav
 This Rust port was tightly scoped, planned, implemented and documented in sessions with Claude, preserving the syntax
 and behaviour of `pick` while gaining standalone binary distribution and Rust's performance.
 All code was written by Claude from Anthropic in dialogue with me.  The work was staged into steps, each a set of related items.
-Every step was discussed and its decisions written down, then implemented item by item, tested against pick and
-committed over a period of about four days. The `plan/` directory retains that history.  Corner cases in pick
+Every step was discussed and its decisions written down, then implemented item by item and tested against pick.
+The `plan/` directory retains that history.  Corner cases in pick
 were settled and sometimes fixed, syntax was made cleaner in a few places, tests and features were added.  Some
 rarely-used pick options were renamed in pluk to improve interface consistency.  Nearly all pick command lines are also
 valid pluk invocations.
