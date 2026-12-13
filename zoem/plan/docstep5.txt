@@ -163,6 +163,11 @@ proposed order of work.
    to (ISSUES only for what concerns the whole package), a minimal example before
    background. aephea2-base and aephea2-ref link to the new page. make clean smoke
    clean (7 doc pages).
+   \div#2 and \span#2 documented in aephea2-base MACROS as HTML only (defined in
+   the html branch of aephea2/base.zmm alone; not defined for troff and Markdown,
+   so a document using them is HTML only). Used by \sc (span smallcaps), webindex
+   (\example, quote_attribution), and suggested in aephea2-simpledocument
+   (\div{box}). No fallbacks for the other devices (not asked for).
 
    Found on the way: a roff item label with \v{\\"name"} prints a bare backslash
    (zoem-updates-notes.txt point 2: \v inside the quoted label returns to special
@@ -194,5 +199,8 @@ proposed order of work.
    - Version number; old aephea/ and pud/ shipped beside aephea2/ and pud2/ (the
      design assumes so: a document loads one version); how mac/ lands in the aephea
      tarball's own build and install.
+   - The old doc pages (aephea-base, aephea-ref, pud, pud-man, pud-faq) ship in the
+     source tree beside the new ones, for history and to document the evolution,
+     but are not installed (the user, 2026-12-13).
    - Afterwards pluk's doc/Makefile could find the installed aephea2 instead of
      ../zoem/mac (with the packaging work).

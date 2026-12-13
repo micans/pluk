@@ -475,6 +475,20 @@
    }
 
 \items{
+   {\defmac{div2}{div#2}}
+   {\defmac{span2}{span#2}}
+}
+\car{
+   These exist for \html only. The first argument is a class, the second the content:
+   \v{\\div\{box\}\{..\}} gives \v{<div class="box">..</div>}, and
+   \mc{span#2} gives a \v{<span>} in the same way, for text within a line.
+   They are meant for documents that are \html only, such as those of the
+   \v{simpledocument} class (\sibref{aephea2-simpledocument}), with the class
+   styled in the stylesheet. In troff and Markdown they are not defined, so a
+   document that uses them cannot be made for those devices.
+   }
+
+\items{
    {\defmac{verbatim1}{verbatim#1}}
    {\defmac{verbatix1}{verbatix#1}}
    {\defmac{recipe1}{recipe#1}}
