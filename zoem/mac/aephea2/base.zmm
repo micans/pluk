@@ -157,7 +157,7 @@
    {md}{
          \: Inline code at special level 3: no escaping inside backticks. \v of code
          \: that itself contains a backtick uses double backticks and spaces,
-         \: `` ` ``; the other code macros do not.
+         \: `` ` ``; the other code macros are \v.
          \set{{modes}{vw}}{}{
 {bf#1}      {\@{**}\1\@{**}}
 {em#1}      {\@{*}\1\@{*}}
@@ -165,9 +165,9 @@
 {sc#1}      {\1}
 {it#1}      {\@{*}\1\@{*}}
 {v#1}       {\if{\cmp{eq}{\tr{{delete}{`}}{\1}}{\1}}{\@{`\+{3}}\1\@{\+{1}`}}{\@{`` \+{3}}\1\@{\+{1} ``}}}
-{vq#1}      {\@{`\+{3}}\1\@{\+{1}`}}
-{m#1}       {\@{`\+{3}}\1\@{\+{1}`}}
-{tt#1}      {\@{`\+{3}}\1\@{\+{1}`}}
+{vq#1}      {\v{\1}}
+{m#1}       {\v{\1}}
+{tt#1}      {\v{\1}}
 
 {ftinc#2}   {\2}
 {ftdec#2}   {\2}
@@ -819,7 +819,7 @@
 
 \: recipe: a verbatim block with a class of its own (from 12-248's base2.zmm, where
 \: it was a <div class="recipe">; aephea's webindex.azm shows its own source in it,
-\: styled by contrib/reaper2.css).
+\: styled by contrib/leftcolumn.css).
 
          \def{recipe#1}{
             \@{\N<pre class="verbatim recipe">\w}\_verbatim_lead{\1}

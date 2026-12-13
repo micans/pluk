@@ -1,6 +1,3 @@
-\: pud2-man: the documentation of pud2/man.zmm, made from pud-man.azm (12-248) in
-\: pluk/zoem docstep2 item 5. Imports through the search path (not ../pud2/man.zmm),
-\: so that it can be built out of tree.
 \import{pud2/man.zmm}
 \import{aephea2.shared}
 

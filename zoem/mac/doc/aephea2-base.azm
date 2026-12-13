@@ -1,6 +1,6 @@
 \: aephea2-base: the documentation of aephea2/base.zmm, made from aephea-base.azm
-\: (12-248) in pluk/zoem docstep2 item 5. Imports through the search path (not
-\: ../pud2/man.zmm), so that it can be built out of tree.
+\: (12-248). Imports through the search path (not ../pud2/man.zmm), so that it can
+\: be built out of tree.
 \import{pud2/man.zmm}
 \import{aephea2.shared}
 
@@ -33,8 +33,8 @@
 \NAME{aephea2-base}{a description of Aephea2 base definitions}
 
 \par{
-   The macros in this package have been ported to both \html and
-   troff.}
+   The macros in this package have been ported to \html, troff and
+   Markdown.}
 
 
 \sec{description}{DESCRIPTION}
@@ -42,7 +42,8 @@
    \it{aephea2-base} \- A description of Aephea2 base definitions, the macros
    of \v{aephea2/base.zmm}. They are ported to \html, troff and Markdown.
 
-   This package is used by the Portable Unix Documentation (\pud) mini-languages
+   This package is used by the Aephea \v{simpledocument} class
+   and by the Portable Unix Documentation (\pud) mini-languages
    of the second generation, for authoring manual pages (\sibref{pud2-man}) and
    for \faq authoring (\v{pud2/faq.zmm}). What is new compared with
    \v{aephea/base.zmm} is described in the \secref{new} section.}
@@ -458,14 +459,35 @@
    }
 
 \items{
+   {\defmac{m1}{m#1}}
+   {\defmac{vq1}{vq#1}}
+   {\defmac{em1}{em#1}}
+   {\defmac{strong1}{strong#1}}
+   {\defmac{sc1}{sc#1}}
+}
+\car{
+   \mc{m#1} is code like \mc{v#1}, and so is \mc{vq#1}, which troff puts in
+   single quotes. In Markdown all code macros behave as \mc{v#1}: code that
+   contains a backtick is enclosed in double backticks.
+   \mc{em#1} and \mc{strong#1} mark emphasis and strong emphasis (\v{<em>} and
+   \v{<strong>} in \html, italic and bold elsewhere). \mc{sc#1} sets small capitals
+   in \html (the class \v{smallcaps}); troff and Markdown print the text as is.
+   }
+
+\items{
    {\defmac{verbatim1}{verbatim#1}}
    {\defmac{verbatix1}{verbatix#1}}
+   {\defmac{recipe1}{recipe#1}}
 }
 \car{
    Make the device output the contents verbatim in a mono-spaced font,
    obeying spaces and newlines.  This does not prohibit expansion of
    macros, use \mc{protect#1} for that.  The macro \mc{verbatim#1} will
    create a non-breaking environment.
+   \mc{recipe#1} is \mc{verbatim#1} with a class of its own in \html,
+   \v{<pre class="verbatim recipe">}, for a block that a stylesheet sets
+   apart, such as the source of the document itself; in troff and Markdown
+   it is \mc{verbatim#1}.
    }
 
 
@@ -512,7 +534,9 @@
    In troff the block is kept on one page with \v{.ne} and its number of lines,
    counted by zoem, instead of a diversion: mandoc (the \v{man} of macOS and the
    BSDs) implements no diversions. The old version stays in the source as
-   \v{\\verbatim_diversion}, as documentation of the technique.}
+   \v{\\verbatim_diversion}, as documentation of the technique.
+   \v{\\recipe}, a verbatim block with a class of its own, was in
+   \v{aephea/base2.zmm} and is now part of the base macros.}
 
 \item{\bf{Itemize in troff}}
 \car{

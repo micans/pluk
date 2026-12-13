@@ -97,6 +97,30 @@ proposed order of work.
    the rules taken from that diff are recorded (memory and the notes) and the other
    pages are written to them: main point first, edge cases to the reference parts,
    no project history in the reader's text.
+   Workflow changed 2026-12-13 (the user lacks the overview to start a page cold):
+   where a page has an old version, the new page is an evolution of it, written by
+   Claude with the diff kept in check; the user reviews with vimdiff (new file on
+   the left: vimdiff pud2-man.azm pud-man.azm). Unchanged paragraphs keep their
+   line breaks (no reflowing), so the diff shows only real changes. Two passes,
+   committed separately: (a) content, minimal diff; (b) style, reviewed with git
+   diff. Kept for the other pages too.
+   pud2-man: pass (a) done (the user, 2026-12-13); the section NEW IN PUD2 stays,
+   all in one place (what changed between versions is for the reader, not project
+   history). Pass (b) skipped for pud2-man (the user, 2026-12-13).
+   aephea2-base pass (a) 2026-12-13: the page was already an evolution of
+   aephea-base (13 lines out, 110 in, mostly NEW IN AEPHEA2). Checked against
+   aephea2/base.zmm: every macro of the MACROS section exists in all three devices.
+   Changes: the NAME paragraph names Markdown; the simpledocument class is back in
+   the 'used by' sentence; \recipe#1 (from 12-248's base2.zmm, undocumented) added
+   to MACROS beside verbatim, and one sentence in NEW IN AEPHEA2; the docstep
+   reference out of the header comment. make smoke clean.
+   Then (the user: option 1): the undocumented inline macros \m#1, \vq#1, \em#1,
+   \strong#1, \sc#1 (all in 12-248 already) added to MACROS, in an \items block of
+   their own after the font item (so its 'first four items' still holds). In
+   Markdown, \m, \tt and \vq are now \v, which uses double backticks for code that
+   contains a backtick (before: single backticks, broken Markdown). make smoke
+   clean; doc/pluk-manual.md unchanged. Still undocumented: \div#2, \span#2 (HTML
+   only).
 
 5. Open features from docstep1.txt 'Open, for later', in or out of the release:
    a 'Top' entry in the side table of contents; $textindent per list (CSS variable);
