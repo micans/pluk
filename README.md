@@ -234,10 +234,8 @@ pluk: assertion @assert@ripeness/ge/0.65 failed: column ripeness value [0.61] at
 
 Excluding `pluk`'s SAM/BAM support, `mlr` (Miller) is its closest peer. While `mlr` is a far broader, general-purpose data
 engine, `pluk` targets a narrower tabular streaming niche where concise syntax and lazy column evaluation give it distinct
-advantages.
-
-First, by focusing on everyday tabular transformations rather than general-purpose relational or nested formats, its
-implicit data model eliminates boilerplate. Second, `pluk` only evaluates the columns it needs—pass-through columns are
+advantages. First, by focusing on everyday tabular transformations rather than general-purpose relational or nested formats, its
+implicit data model eliminates boilerplate. Second, `pluk` only parses the columns it needs—pass-through columns are
 copied directly from the input without parsing, and unreferenced columns are never touched at all.
 
 ### Brevity
@@ -289,7 +287,7 @@ $ zcat tempest-100000x90.txt.gz | /usr/bin/time -v pluk -c @c50/gt/50 @c70/lt/50
 
 Because `pluk` only parses the columns actually referenced on the command line rather than materializing full row maps,
 filtering 100,000 rows × 90 columns takes ~0.03s of CPU time and ~5 MB of RAM (compared to ~2.39s and ~366 MB in mlr).
-The wall clock timings tell us that `pluk`'s elapsed time is mostly `zcat`'s decompression.
+`pluk`'s wall clock time is mostly `zcat`'s decompression.
 
 
 ## SAM and BAM support
