@@ -42,7 +42,7 @@ Compute new column `ratio` and select rows by its value.
    pluk bar tim ratio::bar:tim,div @ratio/gt/1.0   < data.txt
 ```
 
-Compute new column `ratio` without outputting it, select rows by its value (use `:=` rather than `::`).
+Compute new value `ratio` without outputting it, select rows by its value (use `:=` rather than `::`).
 ```
    pluk bar tim ratio:=bar:tim,div @ratio/gt/1.0   < data.txt
 ```
@@ -92,7 +92,7 @@ in a single flat, quote-free pass.
 
 Cargo install coming soon. For now,
 ```sh
-git clone https://github.com && cd pluk
+git clone https://github.com/micans/pluk && cd pluk
 cargo build --release     # the program: target/release/pluk
 make test                 # build, unit tests, the test suite, the manual's examples
 make test-int128          # the same with 128-bit integers; binary target/release/pluk7
@@ -298,7 +298,7 @@ $ pluk -q --sam/doc/data/transgene.fa --sam-rbt-region=20,35 e::,rbt_nedit < doc
 
 ## Implementation notes
 
-This software is a Rust reimplementation of [pick](http://github.com/micans/pick),
+This software is a Rust reimplementation of [pick](https://github.com/micans/pick),
 a Perl program I developed to wrangle tabular data including SAM format and heavily used for years.
 This Rust port was tightly scoped, planned, implemented and documented in sessions with Claude, preserving the syntax
 and behaviour of `pick` while gaining standalone binary distribution and Rust's performance.
