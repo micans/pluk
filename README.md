@@ -63,29 +63,7 @@ Use a dictionary for membership test.
 | `bioawk` | Upgrades awk's bioinformatics convenience variables with full column-name awareness, type safety, and built-in alignment operators. |
 | `samtools` | Ideal for short-reference workflows (amplicons, plasmids, transgenes), trail/mismatch/indel quantification, alignments and excised alignments. |
 
-For example, computing a new column and filtering on two others in `mlr` vs. `pluk`:
-```
-mlr --tsv put '$lb = $kg * 2.20462' then filter '$fruit == "apple" && $kg > 15' then cut -f picker,lb harvest.txt
-
-pluk picker lb::kg^2.20462,mul @fruit=apple @kg/gt/15 < harvest.txt
-```
-
-Joining tables onto the input:
-```
-# miller (inner join, filter, compute, select)
-mlr --tsv join -j tree -f trees.txt then filter '$planted > 2010'   \
-  then put '$yield = $kg / $expected' then cut -f picker,yield harvest.txt
-
-# pluk (exact equivalent)
-pluk --join-inner^tree=trees.txt picker yield::kg:expected,div      \
-   @planted/gt/2010 < harvest.txt
-```
-
-Even for a straightforward inner join, miller requires chaining four separate subcommands (`join`, `filter`, `put`, and `cut`)
-connected with `then`, alongside explicit `$` variable sigils and single-quoted expressions. `pluk` trades away `mlr`'s broader
-relational flexibility such as multi-way joins or nested JSON reshaping in exchange for an implicit execution order:
-joined columns immediately enter the row namespace, allowing column selection, stack-based math, and filtering to happen
-in a single flat, quote-free pass.
+See the [Miller (`mlr`) comparison](#miller-mlr-comparison) below for how `pluk` stacks up compared to `mlr`.
 
 
 ## Install
@@ -295,6 +273,67 @@ three inserted bases):
 $ pluk -q --sam/doc/data/transgene.fa --sam-rbt-region=20,35 e::,rbt_nedit < doc/data/reads.sam
 4
 ```
+
+
+
+## Miller (mlr) comparison
+
+Excluding `pluk`'s SAM/BAM support, `mlr` (Miller) is its closest peer. While `mlr` is a far broader, general-purpose data
+engine, `pluk` targets a narrower tabular streaming niche where concise syntax and lazy column evaluation give it distinct
+advantages.
+
+First, by focusing on everyday tabular transformations rather than general-purpose relational or nested formats, its
+implicit data model eliminates boilerplate. Second, `pluk` only evaluates the columns it needs—pass-through columns are
+copied directly from the input without parsing, and unreferenced columns are never touched at all.
+
+For brevity of expression, consider computing a new column and filtering on two others in `mlr` vs. `pluk`:
+```
+mlr --tsv put '$lb = $kg * 2.20462' then filter '$fruit == "apple" && $kg > 15' then cut -f picker,lb harvest.txt
+
+pluk picker lb::kg^2.20462,mul @fruit=apple @kg/gt/15 < harvest.txt
+```
+
+Joining tables onto the input:
+```
+# miller (inner join, filter, compute, select)
+mlr --tsv join -j tree -f trees.txt then filter '$planted > 2010'   \
+  then put '$yield = $kg / $expected' then cut -f picker,yield harvest.txt
+
+# pluk (exact equivalent)
+pluk --join-inner^tree=trees.txt picker yield::kg:expected,div      \
+   @planted/gt/2010 < harvest.txt
+```
+
+For a straightforward inner join, miller requires chaining four separate subcommands (`join`, `filter`, `put`, and `cut`)
+connected with `then`, alongside explicit `$` variable sigils and single-quoted expressions. `pluk` trades away `mlr`'s broader
+relational flexibility such as multi-way joins or nested JSON reshaping in exchange for an implicit execution order:
+joined columns immediately enter the row namespace, allowing column selection, stack-based math, and filtering to happen
+in a single flat, quote-free pass.
+
+
+To illustrate `pluk`'s lazy evaluation, [`pluk/test/mkdata.py`](pluk/test/mkdata.py) was used to construct a table with 100k rows
+and 90 columns. Timing a simple count of rows subject to two filters:
+
+```
+$ zcat tempest-100000x90.txt.gz | /usr/bin/time -v mlr --tsv --headerless-csv-output filter '$c50 > 50 && $c70 < 50' then count
+24320
+        User time (seconds): 2.39
+        System time (seconds): 0.16
+        Elapsed (wall clock) time (h:mm:ss or m:ss): 0:01.75
+        Maximum resident set size (kbytes): 375164
+
+$ zcat tempest-100000x90.txt.gz | /usr/bin/time -v pluk -c @c50/gt/50 @c70/lt/50
+24320
+        User time (seconds): 0.03
+        System time (seconds): 0.00
+        Elapsed (wall clock) time (h:mm:ss or m:ss): 0:00.19
+        Maximum resident set size (kbytes): 5336
+```
+
+Because `pluk` only parses the columns actually referenced on the command line rather than materializing full row maps,
+filtering 100,000 rows × 90 columns takes ~0.03s of CPU time and ~5 MB of RAM (compared to ~2.5s and ~366 MB in mlr).
+
+
 
 ## Implementation notes
 
