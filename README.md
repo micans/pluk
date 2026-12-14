@@ -61,7 +61,7 @@ Use a dictionary for membership test.
 | `mlr` (miller) | Much terser, quote-free command lines for everyday filtering and column math, plus native sequence alignment support. |
 | `xsv` / `qsv` | Goes beyond fast CSV slicing and summary stats to offer an inline stack language for computed columns, dictionary mapping, and row assertions. |
 | `bioawk` | Upgrades awk's bioinformatics convenience variables with full column-name awareness, type safety, and built-in alignment operators. |
-| `samtools` | Ideal for short-reference workflows (amplicons, plasmids, transgenes), turning CIGAR parsing and mismatch/indel quantification into simple column expressions. |
+| `samtools` | Ideal for short-reference workflows (amplicons, plasmids, transgenes), trail/mismatch/indel quantification, alignments and excised alignments. |
 
 For example, computing a new column and filtering on two others in `mlr` vs. `pluk`:
 ```
