@@ -73,13 +73,12 @@ pluk picker lb::kg^2.20462,mul @fruit=apple @kg/gt/15 < harvest.txt
 Joining tables onto the input:
 ```
 # miller (inner join, filter, compute, select)
-mlr --tsv join -j tree -f trees.txt   \
-  then filter '$planted > 2010'       \
-  then put '$yield = $kg / $expected' \
-  then cut -f picker,yield harvest.txt
+mlr --tsv join -j tree -f trees.txt then filter '$planted > 2010'   \
+  then put '$yield = $kg / $expected' then cut -f picker,yield harvest.txt
 
 # pluk (exact equivalent)
-pluk --join-inner^tree=trees.txt picker yield::kg:expected,div @planted/gt/2010 < harvest.txt
+pluk --join-inner^tree=trees.txt picker yield::kg:expected,div      \
+   @planted/gt/2010 < harvest.txt
 ```
 
 Even for a straightforward inner join, miller requires chaining four separate subcommands (`join`, `filter`, `put`, and `cut`)
