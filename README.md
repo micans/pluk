@@ -58,12 +58,12 @@ Use a dictionary for membership test.
 | Compared to | Why pluk |
 | --- | --- |
 | `awk` | Column names, type inference, and table joins without brittle `$1 $2` indexing and quote headaches. |
-| `mlr` (miller) | Much terser, quote-free command lines for everyday filtering and column math, parses minimal set of columns needed. |
+| `mlr` (miller) | Much terser, quote-free command lines for everyday filtering and column math, and parses only the columns it needs. |
 | `xsv` / `qsv` | Goes beyond fast CSV slicing and summary stats to offer an inline stack language for computed columns, dictionary mapping, and row assertions. |
 | `bioawk` | Upgrades awk's bioinformatics convenience variables with full column-name awareness, type safety, and built-in alignment operators. |
 | `samtools` | Ideal for short-reference workflows (amplicons, plasmids, transgenes), trail/mismatch/indel quantification, alignments and excised alignments. |
 
-See the [Miller (`mlr`) comparison](#miller-mlr-comparison) below for how `pluk` compares to `mlr`.
+See the [Miller (`mlr`) comparison](#miller-mlr-comparison) below for how `pluk` compares to `mlr`, including a speed and memory benchmark.
 
 
 ## Features
@@ -72,7 +72,7 @@ See the [Miller (`mlr`) comparison](#miller-mlr-comparison) below for how `pluk`
 and warnings as necessary.  Errors propagate to `NA` and are summarised in diagnostic messages.
 It processes the input line by line and **munches through large data fast using almost no memory**.
 Only the columns referenced on the command line are parsed; all others are passed through
-untouched (100k × 90 table: 0.03 s / 5 MB vs. mlr's 2.5 s / 366 MB, [see below](#speed-and-memory)).
+untouched (100k × 90 table: 0.03 s / 5 MB vs. mlr's 2.39 s / 366 MB, [see below](#speed-and-memory)).
 In addition to the above `pluk` supports
 
 -  filters and assertions over input data and output data
@@ -236,13 +236,13 @@ Excluding `pluk`'s SAM/BAM support, `mlr` (Miller) is its closest peer. While `m
 engine, `pluk` targets a narrower tabular streaming niche where concise syntax and lazy column evaluation give it distinct
 advantages.
 
-### Brevity
-
 First, by focusing on everyday tabular transformations rather than general-purpose relational or nested formats, its
 implicit data model eliminates boilerplate. Second, `pluk` only evaluates the columns it needs—pass-through columns are
 copied directly from the input without parsing, and unreferenced columns are never touched at all.
 
-For brevity of expression, consider computing a new column and filtering on two others in `mlr` vs. `pluk`:
+### Brevity
+
+Computing a new column and filtering on two others in `mlr` vs. `pluk`:
 ```
 mlr --tsv put '$lb = $kg * 2.20462' then filter '$fruit == "apple" && $kg > 15' then cut -f picker,lb harvest.txt
 
@@ -269,7 +269,7 @@ in a single flat, quote-free pass.
 ### Speed and memory
 
 To illustrate `pluk`'s lazy evaluation, [`pluk/test/mkdata.py`](pluk/test/mkdata.py) was used to construct a table with 100k rows
-and 90 columns (`./mkdata.py 100000 9`). Timing a simple count of rows subject to two filters:
+and 90 columns (`./mkdata.py 100000 90`). Timing a simple count of rows subject to two filters:
 
 ```
 $ zcat tempest-100000x90.txt.gz | /usr/bin/time -v mlr --tsv --headerless-csv-output filter '$c50 > 50 && $c70 < 50' then count
@@ -289,9 +289,7 @@ $ zcat tempest-100000x90.txt.gz | /usr/bin/time -v pluk -c @c50/gt/50 @c70/lt/50
 
 Because `pluk` only parses the columns actually referenced on the command line rather than materializing full row maps,
 filtering 100,000 rows × 90 columns takes ~0.03s of CPU time and ~5 MB of RAM (compared to ~2.39s and ~366 MB in mlr).
-The wall clock timings tell us that `pluk` keeps pace with `zcat`.
-
-
+The wall clock timings tell us that `pluk`'s elapsed time is mostly `zcat`'s decompression.
 
 
 ## SAM and BAM support
