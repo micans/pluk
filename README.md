@@ -55,7 +55,7 @@ Use a dictionary for membership test.
 
 ## Where pluk fits
 
-| Compared to | Why pluk |
+| Compared&nbsp;to | Why pluk |
 | --- | --- |
 | `awk` | Column names, type inference, and table joins without brittle `$1 $2` indexing and quote headaches. |
 | `mlr` (miller) | Much terser, quote-free command lines for everyday filtering and column math, and parses only the columns it needs. |
