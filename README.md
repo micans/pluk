@@ -52,6 +52,20 @@ Use a dictionary for membership test.
    pluk --kdict-SET=list.txt foo bar @zut~isin~SET < data.txt
 ```
 
+## Execution model
+
+`pluk`'s execution model is simple and useful as a mental map.
+
+- **Setup:** set modalities and load lookup sets, maps, and join tables into memory.
+- **Header:** read the header row (unless running in headerless mode).
+- **Stream (line by line):**
+  - join annotation tables onto the input row.
+  - run pre-filters (`@@`) and pre-assertions on input/joined columns.
+  - run compute expressions (`::` / `:=`) to create or update columns or values.
+  - run post-filters (`@`) and post-assertions on computed columns or values.
+  - emit output (to stdout or demuxed files) or increment row counts.
+- **Summary:** print diagnostic tallies to `stderr` (such as `NA` events or join misses, if any).
+
 
 ## Where pluk fits
 
@@ -267,7 +281,7 @@ in a single flat, quote-free pass.
 ### Speed and memory
 
 To illustrate `pluk`'s lazy evaluation, [`pluk/test/mkdata.py`](pluk/test/mkdata.py) was used to construct a table with 100k rows
-and 90 columns (`./mkdata.py 100000 90`). Timing a simple count of rows subject to two filters:
+and 90 columns (`./mkdata.py 100000 90`). Timing a simple count of rows subject to two filters (`mlr` version 6.11):
 
 ```
 $ zcat tempest-100000x90.txt.gz | /usr/bin/time -v mlr --tsv --headerless-csv-output filter '$c50 > 50 && $c70 < 50' then count
@@ -343,8 +357,8 @@ All code was written by Claude from Anthropic in dialogue with me.  The work was
 Every step was discussed and its decisions written down, then implemented item by item and tested against pick.
 The `plan/` directory retains that history.  Corner cases in pick
 were settled and sometimes fixed, syntax was made cleaner in a few places, tests and features were added.  Some
-rarely-used pick options were renamed in pluk to improve interface consistency.  Nearly all pick command lines are also
-valid pluk invocations.
+rarely-used pick options were dropped or renamed in pluk to improve interface consistency.  Nearly all pick command
+lines are also valid pluk invocations.
 
 
 ## Where next
