@@ -47,6 +47,12 @@ export ZOEM
 PAGES    = pluk.1 pluk-sam.7 pluk-pick.7 pluk-options.7 pluk-ops.7
 NAMES    = $(basename $(PAGES))
 PARTS    = $(NAMES:%=src/parts/%.azm)
+
+# Draft pages (pluk-devel, the man-page-style rework of pluk(1)): a wrapper and a part
+# like the pages above, published as HTML and man page, but not in the all-in-one, so
+# pluk-manual.md, its example checks and make update do not see them.
+DEVEL    = pluk-devel.1
+DEVPARTS = $(patsubst %,src/parts/%.azm,$(basename $(DEVEL)))
 MANUAL   = $(BUILD)/pluk-manual
 MACROS   = $(wildcard $(MACDIR)/*/*.zmm) src/pluk.zmm
 STAMP    = $(BUILD)/stamp.version
@@ -57,8 +63,8 @@ OPS      = $(BUILD)/ops.zmm
 
 DATA     = $(wildcard data/*)
 MD       = pluk-manual.md
-HTML     = $(NAMES:%=html/%.html) html/pluk-manual.html
-MAN      = $(foreach p,$(PAGES),man/man$(subst .,,$(suffix $(p)))/$(p))
+HTML     = $(patsubst %,html/%.html,$(basename $(PAGES) $(DEVEL))) html/pluk-manual.html
+MAN      = $(foreach p,$(PAGES) $(DEVEL),man/man$(subst .,,$(suffix $(p)))/$(p))
 
 .PHONY: all check optest update clean FORCE
 
@@ -89,7 +95,7 @@ $(OPS): $(PLUK) tools/mkops.py | $(BUILD)
 # table of contents, and .zmr, the references) for the next run to read;
 # tools/runzoem.sh reruns it until they are stable.
 RUNZOEM  = sh $(CURDIR)/tools/runzoem.sh
-DEPS     = $(PARTS) $(STAMP) $(MACROS) $(OPS)
+DEPS     = $(PARTS) $(DEVPARTS) $(STAMP) $(MACROS) $(OPS)
 
 # The all-in-one first (explicit rules: they take precedence over the patterns).
 $(MANUAL).7: src/pluk-manual.azm $(DEPS)
@@ -136,7 +142,7 @@ man/man7/%.7: $(BUILD)/%.7 | man/man7
 # warning level, its 'skipping paragraph macro' left out (a break or space next to a
 # heading or a blank line that mandoc drops; the output is right).
 check: all optest
-	$(PYTHON) tools/azmlint.py $(PARTS)
+	$(PYTHON) tools/azmlint.py $(PARTS) $(DEVPARTS)
 	@for f in $(MAN); do \
 	  w=$$(groff -t -ww -z -Tutf8 -man $$f 2>&1); \
 	  if [ -n "$$w" ]; then echo "$$f: $$w"; exit 1; fi; \

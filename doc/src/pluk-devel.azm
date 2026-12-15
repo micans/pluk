@@ -1,0 +1,34 @@
+\: Draft man page pluk-devel(1): the man-page-style rework of pluk(1), text in
+\: parts/pluk-devel.azm. Published as html/pluk-devel.html and man/man1/pluk-devel.1,
+\: not part of the all-in-one. References to the other pages come from pluk-manual's
+\: table ({xrefs}), made first (the Makefile).
+
+\import{pud2/man.zmm}
+\import{pluk.zmm}
+
+\begin{pud::man}{
+   {name}{pluk-devel}
+   {html_title}{pluk-devel(1) \- pluk (draft)}
+   {author}{Stijn van Dongen}
+   {section}{1}
+   {year}{}
+   {month}{}
+   {day}{}
+   {date}{\pluk_date}
+   {tag}{\pluk_version}
+   {source}{pluk \pluk_version}
+   {css_link}{pluk.css}
+   {tocnum}{0}
+   {rulers}{1}
+   {xrefs}{pluk-manual}
+}
+
+\plukpage{pluk}{select, filter and compute table columns by name}
+
+\input{parts/pluk-devel.azm}
+
+\sec{pluk-seealso}{SEE ALSO}
+
+\par{\xr{pluk-sam}, \xr{pluk-pick}, \xr{pluk-options}, \xr{pluk-ops}.}
+
+\end{pud::man}
