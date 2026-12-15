@@ -52,18 +52,19 @@ Use a dictionary for membership test.
    pluk --kdict-SET=list.txt foo bar @zut~isin~SET < data.txt
 ```
 
+
 ## Execution model
 
 `pluk`'s execution model is simple and useful as a mental map.
 
-- **Setup:** set modalities and load lookup sets, maps, and join tables into memory.
+- **Setup:** set modalities and load lookup sets, maps, and annotation tables into memory.
 - **Header:** read the header row (unless running in headerless mode).
 - **Stream (line by line):**
   - join annotation tables onto the input row.
-  - run pre-filters (`@@`) and pre-assertions on input/joined columns.
+  - run pre-filters (`@@`) and pre-assertions on input and joined columns.
   - run compute expressions (`::` / `:=`) to create or update columns or values.
-  - run post-filters (`@`) and post-assertions on computed columns or values.
-  - emit output (to stdout or demuxed files) or increment row counts.
+  - run post-filters (`@`) and post-assertions on all availabe values (input, joined, computed).
+  - emit output (to stdout or demuxed files) or increment row count.
 - **Summary:** print diagnostic tallies to `stderr` (such as `NA` events or join misses, if any).
 
 
