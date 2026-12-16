@@ -20,6 +20,43 @@
 
 \sec{description}{DESCRIPTION}
 
+\par{This manual describes all facets of pluk. To create some familiarity early on the following examples illustrate
+several common and useful pluk applications, followed by systematic descriptions.
+The examples can be run under \v{doc/data} in the pluk source repository.}
+\begin{itemize}{
+   {flow}{compact}
+   {interitem}{0}
+   {mark}{\*{itembullet}}
+}
+\item \car{Select columns in various ways.}
+\verbatim{\:/
+   pluk -Ah     < data.txt      # all columns, drop headers
+   pluk -k 2 3  < data.txt      # columns 2 and 3 from input without headers
+   pluk foo bar < data.txt      # columns foo and bar, with headers}
+
+\item \car{Filter rows on columns \v{bar} (greater than ten) and \v{zut} (value \v{done}, column \v{zut} not output).}
+\verbatim{
+   pluk foo bar @bar/gt/10 @zut=done < data.txt}
+
+\item \car{Join the table in file \v{annot.txt} on the values in input column \v{foo}, output joined columns \v{annot1} and \v{annot2}.}
+\verbatim{
+   pluk --join^foo=annot.txt foo annot1 annot2     < data.txt}
+
+\item \car{Compute new column \v{ratio} and select rows by its value.}
+\verbatim{
+   pluk bar tim ratio::bar:tim,div @ratio/gt/1.0   < data.txt}
+
+\item \car{Compute new value \v{ratio} without outputting it, select rows by its value (use `:=` rather than `::`).}
+\verbatim{
+   pluk bar tim ratio:=bar:tim,div @ratio/gt/1.0   < data.txt}
+
+\item \car{Use a dictionary for membership test.}
+\verbatim{
+   pluk --kdict-SET=list.txt foo bar @zut~isin~SET < data.txt}
+\end{itemize}
+
+\: \par{The example files are in \datadir; \readme has a short tour.}
+
 \par{
    Column names are taken from the input data as the default. The first (non-skipped) input row
    is taken as the header. For data lacking a header row, use \v{-k}. In this case column names
@@ -27,50 +64,49 @@
 
 \par{Pluk accepts options, then arguments. The four types of arguments are:}
 \begin{itemize}{
+   {margintop}{0}
    {flow}{compact}
    {interitem}{0}
    {mark}{\*{itembullet}}
 }
-   \item \car{a plain column name; select for output}
+   \item \car{a plain column name; with \v{-k} an index or a range (select for output)}
    \item \car{a regular expression (preceded by \v{+}) that selects from the set of all column names}
    \item \car{a filter (it starts with \v{@})}
-   \item \car{a compute (it contains \v{::} or \v{:=}) for new values (\v{:=}) or new columns (\v{::})}
+   \item \car{a compute; it contains \v{:=} (new value, not output) or \v{::} (new column, output)}
 \end{itemize}
 
-\par{This manual describes all facets of pluk. To create a measure of familiarity the following examples illustrate
-several common and useful pluk applications.}
+\par{The execution model is this:}
+
 \begin{itemize}{
-   {flow}{compact}
-   {interitem}{0}
-   {mark}{\*{itembullet}}
+   {flow}{cascade}
+   {interitem}{1}
+   {textindent}{2}
 }
-\item \car{Select columns in various ways.
-\verbatim{
-   pluk -Ah     < data.txt      # all columns, drop headers
-   pluk -k 2 3  < data.txt      # columns 2 and 3 from input without headers
-   pluk foo bar < data.txt      # columns foo and bar, with headers}}
+\item{\bf{Setup}}\car{Set modalities and load lookup sets, maps, and annotation tables into memory.}
+\item{\bf{Header}}\car{Read the header row (unless in headerless mode) to obtain column names.}
+\item{\bf{Stream (line by line)}}
+  \begin{itemize}{
+     {flow}{compact}
+     {margintop}{0}
+     {interitem}{0}
+     {mark}{\*{itembullet}}
+  }
+  \item\car{join annotation onto the input row.}
+  \item\car{run pre-filters (\v{@@}) and pre-assertions (\v{@@assert@}) on input and joined values.}
+  \item\car{run compute expressions (\v{::} / \v{:=}) to create or update values.}
+  \item\car{run post-filters (\v{@}) and post-assertions (\v{@assert@}) on all availabe values (input, joined, computed).}
+  \item\car{emit output (to stdout or demuxed files) or increment row count.}
+  \end{itemize}
+\item{\bf{Summary}}\car{Print diagnostic tallies, if any, to \v{stderr} (such as \v{NA} events or join misses).}
 
-\item \car{Filter rows on columns \v{bar} (greater than ten) and \v{zut} (value \v{done}, column \v{zut} not output).
-\verbatim{
-   pluk foo bar @bar/gt/10 @zut=done < data.txt}}
+\end{itemize}
 
-\item \car{Join the table in file \v{annot.txt} on the values in input column \v{foo}, output joined columns \v{annot1} and \v{annot2}.
-\verbatim{
-   pluk --join^foo=annot.txt foo annot1 annot2     < data.txt}}
-
-\item \car{Compute new column \v{ratio} and select rows by its value.
-\verbatim{
-   pluk bar tim ratio::bar:tim,div @ratio/gt/1.0   < data.txt}}
-
-\item \car{Compute new value \v{ratio} without outputting it, select rows by its value (use `:=` rather than `::`).
-\verbatim{
-   pluk bar tim ratio:=bar:tim,div @ratio/gt/1.0   < data.txt}}
-
-\item \car{Use a dictionary for membership test.
-\verbatim{
-   pluk --kdict-SET=list.txt foo bar @zut~isin~SET < data.txt}}
-
-\: \par{The example files are in \datadir; \readme has a short tour.}
+\par{Column names and specifications, filters and computes can be intermingled.
+  Computes are executed in the order that they are specified. Later (reading left to right) computes can refer to all input columns
+  and all earlier computed values. Pre-compute filters (\v{@@}) are evaluated in the order that they are specified,
+  as are post-compute filters (\v{@}). Post-compute filters can refer to computes that are not yet
+  specified (reading left to right).
+  }
 
 \sec{selecting-columns}{COLUMNS}
 
@@ -79,22 +115,26 @@ several common and useful pluk applications.}
    compute), these forms work:}
 
 \begin{itemize}{{flow}{compact}{textindent}{10}}
-\item{\v{NAME}}
-   one column.
-\item{\v{A:B:C}}
-   a list.
-\item{\v{+REGEX}}
-   every column whose whole name matches \v{REGEX}.
-\item{\v{2-4}}
-   with \v{-k}: a range; also \v{5-} (to the last) and \v{O+S-E*M} (columns \v{O+i*M},
-   \v{i} from \v{S} to \v{E}).
+\item{\v{NAME}}\car{one column name.}
+\item{\v{A:B:C}}\car{a list of column names.}
+\item{\v{+REGEX}}\car{all column names that fully match \v{REGEX}.}
+\set{$interitem}{1}
+
+\intermezzo{Accepted forms with headerless input (\v{-k}):}
+\set{$interitem}{0}
+\item{\v{x}}\car{A numerical index within the range of the number of columns.}
+\item{\v{x-y}}\car{An index range.}
+\item{\v{x-}}\car{All columns with index \v{x} and higher.}
+\item{\v{o+x-y}}\car{Index range \v{o+x-o+y}.}
+\item{\v{x-y*m}}\car{Index range \v{x*m .. y*m} with steps \v{m}.}
+\item{\v{o+x-y*m}}\car{Index range \v{o+x*m .. o+y*m} with steps \v{m}.}
 \end{itemize}
 
 \par{
    A name, pattern or range that selects nothing is an error. A column selected twice is
    output once, at its first place.}
 
-\begin{itemize}{{flow}{compact}{textindent}{14}}
+\begin{itemize}{{flow}{compact}{textindent}{10}}
 \item{\v{-A}}
    all input columns; computed columns follow.
 \item{\v{-A<N>}}
@@ -139,31 +179,82 @@ Bert   0   0.75
 
 \sec{filters-and-assertions}{FILTERS}
 
-\par{
-   A filter is \v{@COLUMN OP VALUE}, written without spaces. A row is output when it
-   passes every filter. \v{VALUE} is a constant, or \v{:OTHER} for column \v{OTHER} of the
+\par{Filters and assertions come in four flavours}
+
+\begin{itemize}{{flow}{compact}{textindent}{14}{margintop}{0}}
+\item{\v{@COLUM OP ..}}             \car{Applied after computes, failure leads to skip}
+\item{\v{@assert@COLUM OP ..}}      \car{Applied after computes, failure leads to halt}
+\item{\v{@@assert@COLUMN OP ..}}    \car{Applied before computes, failure leads to skip}
+\item{\v{@@COLUM OP ..}}            \car{Applied before computes, failure leads to halt}
+\end{itemize}
+
+\par{The description below uses \v{@COLUMN OP}, without repeating its meaning
+   for the three other variants (assertions and pre-filtering).
+   Filters applied before compute (\v{@@}) have access only to input columns including
+   joined annotation. Filters applied after compute have access to all input columns,
+   joined annotation, and computed values, whether output or not.
+   }
+
+\par{\v{VALUE} is a constant, or \v{:OTHER} for the value in column \v{OTHER} of the
    same row; a leading \v{^} marks a constant explicitly. \v{VALUE} is %-decoded after that
    \v{:} or \v{^}. A \v{COLUMN} that names several columns (list, pattern, range) passes when
-   each passes.}
+   each passes.
+   With option \v{-o} only a single
+   succesful filter is needed for acceptance for regular (post-) filters, with \v{-s} only a
+   single succesful filter is needed for acceptance for pre-filters.}
 
-\begin{itemize}{{flow}{cascade}}
+\par{
+   The majority of filters are tripartite of the shape \v{@COLUMN OP VALUE} (written without spaces).
+   Three pairs of filters and their negations take a fourth \v{VALUE2} element.
+   These are for testing dictionary values and numeric proximity and are described separately.
+   Two pairs of filters and their negations are of the shape \v{@COLUMN OP}.
+   These are for testing type membership and are described last.}
+
+\par{
+   Filters that perform tests on strings are sign-posted by tildes, e.g. \v{@foo~eq~done}
+   or \v{@bar~isin~MYSET}. Filters that perform tests on numbers are sign-posted by forward slash
+   characters, e.g. \v{@zut/gt/10} or \v{@zut/ISNUM}.
+   The slash character is overloaded to indicate negation in the \v{/~} regex test (\it{does not match})
+   and the \v{/=} synonym for \v{~ne~} (\it{strings not equal}).
+   }
+
+\par{Filters of the form \v{@COLUMN OP VALUE}}
+\begin{itemize}{{flow}{cascade}{interitem}{0}{margintop}{0}}
 \item{\v{/lt/ /le/ /eq/ /ge/ /gt/ /ne/}}
-   numeric comparison; a value that is not a number fails, and is counted.
+   \car{Numeric comparisons; a value that is not a number fails, and is counted and summarised
+     in a diagnostic message. The comparisons are 'less than', 'less than or equal', 'equal',
+     'greater than or equal', 'greater than' and 'not equal'; their names are identical
+     to the perl equivalents for string comparisons.}
 \item{\v{= /=}}
-   string equal, not equal.
+   \car{String equal, not equal; these are synonyms for \v{~eq~} and \v{~ne~} respectively.}
 \item{\v{~lt~ ~le~ ~eq~ ~ge~ ~gt~ ~ne~}}
-   string comparison.
+   \car{String comparisons, following the same naming system as the numeric comparisons.}
 \item{\v{~PATTERN /~PATTERN}}
-   regex match, no match. With \v{:OTHER} the value is matched as a fixed string.
-\item{\v{~isin~ ~isnotin~ ~hasval~ ~hasnotval~}}
-   key in dictionary, key with a value; \v{~notin~} and \v{~notval~} are synonyms of the
-   negations (\secref{dictionaries-joins-and-quantiles}).
-\item{\v{/ep/V/E /om/V/K}}
-   within \v{E} of \v{V}, within a factor \v{K} of \v{V}; negations \v{/epx/ /omx/}.
+   \car{Regular expression match filter and its negation. With \v{:OTHER} the value is matched as a fixed string.}
+\item{\v{~isin~ ~isnotin~ ~notin~}}
+   \car{Filter on dictionary presence/absence. The value in \v{COLUMN} is the key that is searched, \v{VALUE}
+   is the name of a dictionary. The last two (\v{~isnotin~} and \v{~notin~}) are synonyms.}
 \item{\v{/all/ /any/ /notall/ /none/}}
    bit masks.
+   \set{$interitem}{1}
+
+\intermezzo{Filters of the form \v{@COLUMN OP VALUE VALUE2}}
+\item{\v{~hasval~ ~hasnotval~ ~notval~}}
+   \car{Filter on the value that the value in \v{COLUMN} maps to.
+   The value in \v{COLUMN} is the key that is searched, \v{VALUE}
+   is the name of a dictionary, \v{VALUE2} is the expected value that the key is mapped to.
+   The last two (\v{~hasnotval~} and \v{~notval~}) are synonyms.}
+   \set{$interitem}{0}
+\item{\v{/ep/V/E /om/V/K}}
+   \car{Filter on additive (\v{/ep/} for epsilon) and multiplicative (\v{/om/} for order-of-magnitude) numeric bands.
+     The filters are respectively within \v{E} of \v{V} for \v{/ep/}
+     and within a factor \v{K} of \v{V} for \v{/om/}; their negations are \v{/epx/ /omx/}.}
+   \set{$interitem}{1}
+
+\intermezzo{Filters of the form \v{@COLUMN OP}}
 \item{\v{/ISINT /NOTINT /ISNUM /NOTNUM}}
-   predicates, no value.
+   \car{These test whether the value in \v{COLUMN} satisfies the predicate.}
+   \set{$interitem}{0}
 \end{itemize}
 
 \par{
@@ -477,7 +568,7 @@ Fenna   18.0
 \item{\bf{Regular expressions}}
    Use rust regular expression syntax, everywhere pluk takes a pattern.
    Rust regex uses a Perl-like regular expression syntax, omitting backtracking-dependent constructs such as
-   backreferences (\v{\1}) and arbitrary lookaround (\v{(?=...)}, \v{(?!...)}, \v{(?<=...)}, \v{(?<!...)}), along with several
+   backreferences (\v{\\1}) and arbitrary lookaround (\v{(?=...)}, \v{(?!...)}, \v{(?<=...)}, \v{(?<!...)}), along with several
    Perl/PCRE-specific escapes, assertions, and group extensions, while adding character-class
    set operations (\v{&&}, \v{--}, \v{~~}, e.g. \v{[a-z--[aeiou]]}).
    Use \v{\\Q...\\E} to create a literal pattern that neutralises any characters meaningful in regular expression syntax.
