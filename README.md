@@ -58,11 +58,11 @@ Use a dictionary for membership test.
 `pluk`'s execution model is simple and useful as a mental map.
 
 - **Setup:** set modalities and load lookup sets, maps, and annotation tables into memory.
-- **Header:** read the header row (unless running in headerless mode).
+- **Header:** read the header row (unless in headerless mode) to obtain column names.
 - **Stream (line by line):**
-  - join annotation tables onto the input row.
-  - run pre-filters (`@@`) and pre-assertions on input and joined columns.
-  - run compute expressions (`::` / `:=`) to create or update columns or values.
+  - join annotation onto the input row.
+  - run pre-filters (`@@`) and pre-assertions on input and joined values.
+  - run compute expressions (`::` / `:=`) to create or update values.
   - run post-filters (`@`) and post-assertions on all availabe values (input, joined, computed).
   - emit output (to stdout or demuxed files) or increment row count.
 - **Summary:** print diagnostic tallies to `stderr` (such as `NA` events or join misses, if any).

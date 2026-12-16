@@ -6,83 +6,71 @@
 \sec{synopsis}{SYNOPSIS}
 
 \par{
-   \bf{pluk} [\it{options}] \it{argument}... < \it{file}}
+   \bf{pluk} [\it{options}] \it{argument} ... < \it{file}}
 
 \par{
-   An argument is a column to output, a compute (it contains \v{::} or \v{:=}) or a filter (it
-   starts with \v{@}). Options come first: an option after an argument is taken as a column
-   name.}
+   \bf{pluk} processes tabular data: files with TAB-separated values.
+   Using column names or indexes as variables it filters rows and columns, updates and computes new columns or
+   constructs formatted output from the rows.
+
+   An argument is the name of a column to output, a compute (it contains \v{::} or \v{:=}) or a filter (it
+   starts with \v{@}). Options come first: an option after an argument is taken as a column name.}
+
+   Pluk reads from STDIN and writes to STDOUT.
 
 \sec{description}{DESCRIPTION}
 
 \par{
-   pluk reads a table (a header line naming the columns, then rows of TAB-separated fields)
-   and writes the columns named in the arguments, for the rows that pass the filters.
-   Computes add columns, written in a small stack language. pluk reads its input once and
-   keeps only the current row. SAM and BAM input is described in \xr{pluk-sam}, the
-   operators in \xr{pluk-ops}, all options in \xr{pluk-options}.}
+   Column names are taken from the input data as the default. The first (non-skipped) input row
+   is taken as the header. For data lacking a header row, use \v{-k}. In this case column names
+   are the indexes 1, 2 ... \v{<NUM>} where \v{<NUM>} is the number of columns.}
 
-\console{
-$ pluk picker kg @fruit=apple < harvest.txt
-picker  kg
-Annie   14.5
-Chen    22.1
-Fenna   18.0
-$ pluk -A '@picker~^[A-C]' < harvest.txt
-picker  fruit  tree  kg    bruised  ripeness
-Annie   apple  A12   14.5  2        0.92
-Bert    pear   P03   9.0   0        0.75
-Chen    apple  A07   22.1  5        0.88
-$ pluk picker lb::kg^2.20462,mul^1,dd < harvest.txt
-picker  lb
-Annie   32.0
-Bert    19.8
-Chen    48.7
-...
+\par{Pluk accepts options, then arguments. The four types of arguments are:}
+\begin{itemize}{
+   {flow}{compact}
+   {interitem}{0}
+   {mark}{\*{itembullet}}
 }
-
-\par{
-   The example files are in \datadir; \readme has a short tour.}
-
-\sec{concepts}{SYNTAX}
-
-\begin{itemize}{{flow}{cascade}}
-\item{\bf{Fields}}
-   Fields are bytes: no character encoding is assumed, lengths count bytes, comparisons
-   compare bytes.
-\item{\bf{Special characters}}
-   \v{: ^ , / ~ = @ + %} and white space are pluk syntax. In a name or value write them
-   %-encoded: \v{%3A} for \v{:}, \v{%2C} for \v{,}, \v{%20} for a space. \v{pluk -% ARG}
-   encodes, \v{pluk -%% ARG} decodes, \v{pluk -%} lists the codes.
-\item{\bf{Quoting}}
-   pluk syntax means nothing to the shell. Quote arguments with \v{* ? [ ] \\ ( ) $ | & ; < >
-   !} or white space, and in zsh with \v{extendedglob} also \v{^} and \v{~}.
-\item{\bf{Regular expressions}}
-   Rust regex syntax, everywhere pluk takes a pattern; \v{\\Q...\\E} quotes literal text.
-\item{\bf{Numbers}}
-   A field is a number if it reads as one: \v{7}, \v{-3}, \v{0.1}, \v{1e300}, \v{nan},
-   \v{inf}. Integers are exact (64-bit; 128-bit in the int128 build) and become floating
-   point when a result does not fit. Floats are written so that they read back unchanged;
-   \v{--num-perl} writes 15 significant digits, as Perl does.
-\item{\bf{NA}}
-   The value of a compute that cannot be computed: an arithmetic operand that is not a
-   number, a SAM value of an unmapped read. An operator with an \v{NA} operand gives \v{NA}; a
-   numeric filter fails on \v{NA}. A later compute, or a later run, reads it as the text
-   \v{NA}.
+   \item \car{a plain column name; select for output}
+   \item \car{a regular expression (preceded by \v{+}) that selects from the set of all column names}
+   \item \car{a filter (it starts with \v{@})}
+   \item \car{a compute (it contains \v{::} or \v{:=}) for new values (\v{:=}) or new columns (\v{::})}
 \end{itemize}
 
-\console{
-$ pluk id x y sum::x:y,add < numbers.txt
-id  x                    y     sum
-A   7                    2     9
-B   -3                   4     1
-C   9223372036854775807  1     9.223372036854776e+18
-D   0.1                  0.2   0.30000000000000004
-E   nan                  1     nan
-F                        3     NA
-G   fox                  5     NA
-H   1e300                1e10  1e+300
+\par{This manual describes all facets of pluk. To create a measure of familiarity the following examples illustrate
+several common and useful pluk applications.}
+\begin{itemize}{
+   {flow}{compact}
+   {interitem}{0}
+   {mark}{\*{itembullet}}
 }
+\item \car{Select columns in various ways.
+\verbatim{
+   pluk -Ah     < data.txt      # all columns, drop headers
+   pluk -k 2 3  < data.txt      # columns 2 and 3 from input without headers
+   pluk foo bar < data.txt      # columns foo and bar, with headers}}
+
+\item \car{Filter rows on columns \v{bar} (greater than ten) and \v{zut} (value \v{done}, column \v{zut} not output).
+\verbatim{
+   pluk foo bar @bar/gt/10 @zut=done < data.txt}}
+
+\item \car{Join the table in file \v{annot.txt} on the values in input column \v{foo}, output joined columns \v{annot1} and \v{annot2}.
+\verbatim{
+   pluk --join^foo=annot.txt foo annot1 annot2     < data.txt}}
+
+\item \car{Compute new column \v{ratio} and select rows by its value.
+\verbatim{
+   pluk bar tim ratio::bar:tim,div @ratio/gt/1.0   < data.txt}}
+
+\item \car{Compute new value \v{ratio} without outputting it, select rows by its value (use `:=` rather than `::`).
+\verbatim{
+   pluk bar tim ratio:=bar:tim,div @ratio/gt/1.0   < data.txt}}
+
+\item \car{Use a dictionary for membership test.
+\verbatim{
+   pluk --kdict-SET=list.txt foo bar @zut~isin~SET < data.txt}}
+
+\: \par{The example files are in \datadir; \readme has a short tour.}
 
 \sec{selecting-columns}{COLUMNS}
 
@@ -471,6 +459,50 @@ picker  kg
 Annie   14.5
 Chen    22.1
 Fenna   18.0
+}
+
+\sec{concepts}{SYNTAX DETAILS}
+
+\begin{itemize}{{flow}{cascade}}
+\item{\bf{Fields}}
+   Fields are bytes: no character encoding is assumed, lengths count bytes, comparisons compare bytes.
+\item{\bf{Special characters}}
+   \v{: ^ , / ~ = @ + %} and white space are pluk syntax. In a name or value write them
+   %-encoded: \v{%3A} for \v{:}, \v{%2C} for \v{,}, \v{%20} for a space. \v{pluk -% ARG}
+   encodes, \v{pluk -%% ARG} decodes, \v{pluk -%} lists the codes.
+\item{\bf{Quoting}}
+   pluk syntax is not interpreted by the shell and does not need quoting. Shell quoting is needed
+   for arguments containg any of \v{* ? [ ] \\ ( ) $ | & ; < > !} or white space,
+   and in zsh with \v{extendedglob} also \v{^} and \v{~}.
+\item{\bf{Regular expressions}}
+   Use rust regular expression syntax, everywhere pluk takes a pattern.
+   Rust regex uses a Perl-like regular expression syntax, omitting backtracking-dependent constructs such as
+   backreferences (\v{\1}) and arbitrary lookaround (\v{(?=...)}, \v{(?!...)}, \v{(?<=...)}, \v{(?<!...)}), along with several
+   Perl/PCRE-specific escapes, assertions, and group extensions, while adding character-class
+   set operations (\v{&&}, \v{--}, \v{~~}, e.g. \v{[a-z--[aeiou]]}).
+   Use \v{\\Q...\\E} to create a literal pattern that neutralises any characters meaningful in regular expression syntax.
+\item{\bf{Numbers}}
+   A field is a number if it reads as one: \v{7}, \v{-3}, \v{0.1}, \v{1e300}, \v{nan},
+   \v{inf}. Integers are exact (64-bit; 128-bit in the int128 build) and become floating
+   point when a result does not fit. Floats are written so that they read back unchanged;
+   \v{--num-perl} writes 15 significant digits, as Perl does.
+\item{\bf{NA}}
+   The value of a compute that cannot be computed: for example an arithmetic operand that is not a
+   number or a SAM value of an unmapped read. An operator with an \v{NA} operand gives \v{NA}; a
+   numeric filter fails on \v{NA}. A later compute, or a later run, reads it as the text \v{NA}.
+\end{itemize}
+
+\console{
+$ pluk id x y sum::x:y,add < numbers.txt
+id  x                    y     sum
+A   7                    2     9
+B   -3                   4     1
+C   9223372036854775807  1     9.223372036854776e+18
+D   0.1                  0.2   0.30000000000000004
+E   nan                  1     nan
+F                        3     NA
+G   fox                  5     NA
+H   1e300                1e10  1e+300
 }
 
 \sec{messages-and-reports}{EXIT STATUS AND DIAGNOSTICS}

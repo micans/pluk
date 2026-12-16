@@ -18,13 +18,13 @@
    {source}{pluk \pluk_version}
    {css_link}{pluk.css}
    {tocnum}{0}
-   {rulers}{1}
+   {rulers}{0}
    {xrefs}{pluk-manual}
 }
 
 \plukpage{pluk}{select, filter and compute table columns by name}
 
-\input{parts/pluk.azm}
+\input{parts/pluk-devel.azm}
 
 \sec{pluk-seealso}{SEE ALSO}
 
