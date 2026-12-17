@@ -122,9 +122,17 @@ ul.itemize       { margin: 0; padding-left: 1.5em; }
 ul.itemize > li:not(.labelled) { margin-bottom: 0.35em; }
 li::marker       { color: var(--muted); }
 li.labelled, li.intermezzo { list-style: none; }
+/* pluk (plan/doc-restructure.txt; not in aephea2's base.css): textindent is in
+ * character cells in roff (.ZI Nm; nroff's m is one cell) but came to HTML as N em,
+ * about two characters of the body font, so HTML lists were twice as wide as the
+ * man page. --ti, the indent of labelled items, is --indent scaled to about one
+ * code character (0.875em monospace) per unit; the rules below use it. A fix in
+ * aephea2 itself (textindent in ch, or a unitless --indent) would change every
+ * aephea2 document; for later. */
 li.labelled {
+   --ti: calc(var(--indent, 2em) * 0.55);
    position: relative;
-   margin-left: calc(var(--indent, 2em) - 1.5em);
+   margin-left: calc(var(--ti) - 1.5em);
 }
 .itemlabel       { white-space: nowrap; }
 /* Child selectors (>), not descendant ones: a list nested in an item of another
@@ -139,17 +147,17 @@ li.labelled {
 ul.itemize > li.labelled.flow-compact { clear: left; }
 ul.itemize > li.labelled.flow-compact.align-left > .itemlabel {
    float: left;
-   margin-left: calc(-1 * var(--indent, 2em));
-   min-width: calc(var(--indent, 2em) - 0.3em);
+   margin-left: calc(-1 * var(--ti));
+   min-width: calc(var(--ti) - 0.3em);
    padding-right: 0.3em;
 }
 ul.itemize > li.labelled.flow-compact.align-right > .itemlabel {
    position: absolute;
-   right: calc(100% + var(--indent, 2em) - var(--itemmargin, 1em));
+   right: calc(100% + var(--ti) - var(--itemmargin, 1em) * 0.55);
 }
 ul.itemize > li.labelled.flow-cascade > .itemlabel {
    display: block;
-   margin-left: calc(-1 * var(--indent, 2em));
+   margin-left: calc(-1 * var(--ti));
 }
 /* Cascade, right-aligned: the label on its own line ends at --itemmargin from the
  * list's edge, as in troff (.ZJ) and the old HTML; flex-end alignment lets a wider
@@ -157,7 +165,7 @@ ul.itemize > li.labelled.flow-cascade > .itemlabel {
 ul.itemize > li.labelled.flow-cascade.align-right > .itemlabel {
    display: flex;
    justify-content: flex-end;
-   width: var(--itemmargin, 1em);
+   width: calc(var(--itemmargin, 1em) * 0.55);
 }
 li.intermezzo    { margin-left: -1.5em; }
 
@@ -236,6 +244,25 @@ th {
 .center { text-align: center; }
 /* Tables (base.zmm, item 10): rowsep none, no rules between the body rows. */
 table.rowsep-none td { border-bottom: none; }
+/* Operator summaries (pluk.zmm's \opsummary): four columns, no header, no rules, no
+ * shading; the first three (name, operands, result) code, not wrapped, with the same
+ * widths in all tables of a page (--w1..--w3, set on the table), the description
+ * prose that wraps. */
+table.opsum {
+   display: table;
+   margin: 0.4em 0 1em;
+   font-size: inherit;
+   line-height: 1.4;
+}
+table.opsum td {
+   border: none;
+   padding: 0.05em 1.4em 0.05em 0;
+}
+table.opsum td:nth-child(-n+3) { white-space: nowrap; }
+table.opsum td:nth-child(1) { width: var(--w1); }
+table.opsum td:nth-child(2) { width: var(--w2); }
+table.opsum td:nth-child(3) { width: var(--w3); }
+table.opsum code { background: none; padding: 0; }
 .left   { text-align: left; }
 .nowrap { white-space: nowrap; }
 .smallcaps { font-size: smaller; text-transform: uppercase; }
