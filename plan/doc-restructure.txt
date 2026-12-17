@@ -134,3 +134,13 @@ Open
   - The old guide parts/pluk.azm: material for pluk(1) and a possible pluk-intro(7).
   - Reference-only all-in-one versus merged per-page tables (pud2, docstep material).
   - Wording of the references in OPTIONS (some now point at a neighbouring section).
+  - aephea2, roff: a compact-list label wider than textindent is overwritten by its
+    text ('--after=NAas -A, ...' in pluk(1) COLUMNS, textindent 10; also the
+    @@assert@COLUMN labels in FILTERS). In .ZI (aephea2/base.zmm) the label is
+    followed by \h'\n(xbu' with xb = indent - width(label); a wider label makes xb
+    negative, and the move goes back over the label. Wanted, as HTML does it: the
+    label sticks into the text and pushes the first line to the right. Likely fix:
+    clamp xb to at least a space's width (.if \n(xb<\w' ' .nr xb \w' '); the
+    following lines keep the indent. .ZJ (right-aligned) to be checked likewise.
+    For the aephea2 release work; until then a wider textindent avoids it.
+    Filed in zoem/plan/docstep5.txt item 5, with the textindent units below.

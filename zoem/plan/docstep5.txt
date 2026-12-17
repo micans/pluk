@@ -193,6 +193,21 @@ proposed order of work.
    a 'Top' entry in the side table of contents; $textindent per list (CSS variable);
    {rowsep}{blank} for tables; tables as lists on narrow screens.
 
+   Found in the pluk documentation restructuring (2026-12-17; pluk's
+   plan/doc-restructure.txt), both itemize:
+   - roff: a compact-list label wider than $textindent is overwritten by its text
+     (pluk(1): '--after=NAas -A, ...' with textindent 10). In .ZI (aephea2/base.zmm)
+     the label is followed by \h'\n(xbu', xb = indent - width(label); a wider label
+     makes xb negative and the text starts back over the label. Wanted, as in HTML:
+     the label sticks into the text and pushes the first line to the right, the
+     following lines keep the indent. Likely fix: clamp xb to at least a space
+     (.if \n(xb<\w' ' .nr xb \w' '). Check .ZJ (right-aligned) likewise.
+   - Units: $textindent and $itemmargin are character cells in roff (.ZI Nm; nroff's
+     m is one cell) but reach HTML as N em (--indent), about two characters of the
+     body font, so HTML lists are twice as wide as the man page. pluk's pluk.css
+     works around it (--ti = --indent * 0.55). Fix here: emit the indent in ch, or
+     unitless with the unit in base.css; then pluk.css can drop its scaling.
+
 6. Release.
    - mac/README, a working-copy log, becomes aephea's release notes (the change list
      with the reasons trimmed to a line each).
