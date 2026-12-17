@@ -5,12 +5,19 @@
 \: The top-level section ids are those of parts/pluk.azm, which the other parts
 \: reference. Placeholders (SELECT, VALUE, NA, N, ...) are \v{} in running text too.
 
+\: demote pluk-pick (retain, do not build).
+
 \: todo: move this to its place or not if redundant
 \: \item\car{Use \v{-K} if headerless input should be output with headers. Named computes are the only way to create header entries.
 \:    The simplest way to do is e.g. \v{pluk -K foo::1 bar::2 < data.txt}.
 \:    }
 
-\: todo: move this to its place.
+\: check --join^KEY/P/SELECT/S=FILE (?!)
+
+\: important:
+\: : ^ , / ~ = @ + % and white space are pluk syntax. In a name or value write them %-encoded: %3A for :, %2C for ,, %20 for a space.
+
+\: todo: move this to its place. Advanced features.
 \: \begin{itemize}{{flow}{cascade}}
 \: \item{\v{P/SELECT/S::...}}
 \:    for each column of \v{SELECT} (\v{__}), a new column named \v{P} + name + \v{S}; \v{P} or
@@ -18,6 +25,12 @@
 \:    With a \v{+REGEX} as \v{SELECT}, capture group 1 replaces the name.
 \: \item{\v{--seed=N}}
 \:    seed for \v{rand}; otherwise the clock.
+\: \end{itemize}
+
+\: \item \car{\v{--quant-NAME=FILE}: quantile steps for \v{qnl} and \v{qnu}.}
+\: \begin{itemize}{{flow}{cascade}}
+\: \item{\v{--quant-NAME=FILE}}
+\:    quantile steps for \v{qnl} and \v{qnu}, one number per line, non-decreasing.
 \: \end{itemize}
 
 \sec{synopsis}{SYNOPSIS}
@@ -44,6 +57,7 @@
 
 \par{This manual describes all functionality of pluk except BAM/SAM support (\xr{pluk-sam}).
    A few examples in this section illustrate several common and useful pluk applications, followed by systematic documentation.
+   Several sections end with a small examples subsection, and this documents concludes with a larger set of use cases.
    All examples can be run under \v{doc/data} in the pluk source repository.
    The full option reference is under \secref{options}, grouped by functionality.
    The operator reference is under \secref{operators}, also grouped by functionality. The SAM operator
@@ -88,20 +102,23 @@
 
 \sec2{descr-model}{Execution model}
 
-\par{Pluk accepts options, then specs (specifications). The four types of spec are:}
+\par{Pluk accepts options, then specs (specifications). The three types of spec are:}
 \begin{itemize}{
    {margintop}{0}
    {flow}{compact}
    {interitem}{0}
+   {textindent}{10}
    {mark}{\*{itembullet}}
 }
-   \item \car{a plain column name; with \v{-k} an index or a range (select for output)}
-   \item \car{a regular expression (preceded by \v{+}) that selects from the set of all column names}
-   \item \car{a filter (it starts with \v{@})}
-   \item \car{a compute; it contains \v{:=} (new value, not output) or \v{::} (new column, output)}
+   \item{COLUMN} \car{A plain column name; a regular expression (preceded by \v{+}) that selects from the set of all column names;
+                     with \v{-k} an index or a range. This selects columns for output.}
+   \item{FILTER} \car{It starts with \v{@}, specifies a clause invoking at least one column and filters rows.}
+   \item{COMPUTE} \car{It contains \v{::} (new column, output) or \v{:=} (an intermediate value, not output).}
 \end{itemize}
 
 \par{
+   Each of these has its own section below: \secref{selecting-columns}, \secref{filters-and-assertions}
+   and \secref{computes}.
    Column names are taken from the input data. The first (non-skipped) input row
    is taken as the header. For data lacking a header row, use \v{-k}. In this case column names
    are the indexes 1, 2 ... \v{<NUM>} where \v{<NUM>} is the number of columns.
@@ -192,6 +209,9 @@
    kept in column \v{N}, TABs included. \v{--sam} implies \v{-k -O12}.
 \end{itemize}
 
+\sec2{columns-examples}{Examples}
+
+\par{Some examples}
 
 \sec{filters-and-assertions}{FILTERS}
 
@@ -247,8 +267,8 @@
 \begin{itemize}{{flow}{cascade}{interitem}{0}{margintop}{0}}
 \item{\v{/lt/ /le/ /eq/ /ge/ /gt/ /ne/}}
    \car{Numeric comparisons; a value that is not a number fails, and is counted and summarised
-     in a diagnostic message. The comparisons are 'less than', 'less than or equal', 'equal',
-     'greater than or equal', 'greater than' and 'not equal'; their names are identical
+     in a diagnostic message. The comparisons are \it{less than}, \it{less than or equal}, \it{equal},
+     \it{greater than or equal}, \it{greater than} and \it{not equal}; their names are identical
      to the perl equivalents for string comparisons.}
 \item{\v{~lt~ ~le~ ~eq~ ~ge~ ~gt~ ~ne~}}
    \car{String comparisons, following the same naming system as the numeric comparisons.}
@@ -288,12 +308,12 @@
 
 \sec2{filt-log}{Logging filters and assertions}
 
-\begin{itemize}{{flow}{cascade}}
-\item{\v{--rejected=FILE}}
-   write rejected rows to \v{FILE}.
-\item{\v{--assert-failed=FILE}}
-   write rows that fail an assertion to \v{FILE} and go on.
-\end{itemize}
+\par{
+   With \v{--rejected=FILE} rows that fail the filter stage are written to file \v{FILE}.
+   Use \v{--assert-failed=FILE} to write all rows that fail any assertion to \v{FILE}.
+   The latter option changes pluk's behaviour as it keeps processing when assertions fail.
+   It can be used for debugging or a similar purpose.
+   }
 
 
 \sec2{filt-examples}{Examples}
@@ -464,17 +484,16 @@ Examples
 \item \car{\v{--demux-dir=PATH}: the directory for the \v{--demux} files.}
 \end{itemize}
 
-\sec2{opt-state-quantiles-progress-column-lists}{State, quantiles, progress, column lists}
+\sec2{opt-state-progress-column-lists}{State, progress, column lists}
 
 \par{Reference sections describing functionality related to these options are
-      \secref{state-across-rows}, \secref{dictionaries-joins-and-quantiles} and \secref{input-and-output}.
+      \secref{state-across-rows} and \secref{input-and-output}.
     }
 
 \begin{itemize}{{flow}{compact}}
 \item \car{\v{--pstore}: keep the columns of each row for the next, read with \v{pload}; also \v{--pstore/LIST/DEFAULT}.}
 \item \car{\v{--group=COL}: groups of consecutive rows with the same value in COL; \v{pload} reads the previous row.}
 \item \car{\v{--group-first-ref=COL}: as \v{--group}, and \v{pload} reads the group's first row.}
-\item \car{\v{--quant-NAME=FILE}: quantile steps for \v{qnl} and \v{qnu}.}
 \item \car{\v{--progress}: dots on stderr while reading, also \v{--progress=K/N}.}
 \item \car{\v{--idx-list}: write the input indexes of the output columns, and stop.}
 \item \car{\v{--name-list}, \v{--idx-map}: write the output column names, or index and name per line, and stop.}
@@ -517,7 +536,7 @@ Examples
 
 \sec2{opt-dictionaries}{Dictionaries}
 
-\par{The reference section describing functionality related to these options is \secref{dictionaries-joins-and-quantiles}.
+\par{The reference section describing functionality related to these options is \secref{dictionaries}.
     }
 
 \begin{itemize}{{flow}{compact}}
@@ -529,9 +548,9 @@ Examples
 \item \car{\v{--kd-}, \v{--fd-}, \v{--cd-}, \v{--td}, \v{--table-dict}: short forms of \v{--kdict-}, \v{--fdict-}, \v{--cdict-} and \v{--tdict}.}
 \end{itemize}
 
-\sec2{opt-joins}{Joins}
+\sec2{opt-joins}{Joining tables}
 
-\par{The reference section describing functionality related to these options is \secref{dictionaries-joins-and-quantiles}.
+\par{The reference section describing functionality related to these options is \secref{joins}.
     }
 
 \begin{itemize}{{flow}{compact}}
@@ -557,14 +576,34 @@ Examples
 \end{itemize}
 
 
-\sec{dictionaries-joins-and-quantiles}{DICTIONARIES AND JOINS}
+\sec{dictionaries}{USING DICTIONARIES}
 
 \par{
    A dictionary maps keys to values. It is loaded before the input and used by \v{map},
-   \v{dord} and the dictionary filters. A dictionary name has letters, digits and \v{_}. A
-   \v{FILE} may be gzip-compressed; in a file a later key replaces an earlier one.}
+   \v{dord} and the dictionary filters. When using a dictionary its \bf{source} must be specified.
+   For most loading options this is a file. With bash process substitution syntax this extends to the output of a process.
+   Additionally a dictionary is always given a \bf{name} which is the handle used later to map values.
+   Finally a \bf{default} value is optional. If specified, a failed map lookup will use the default value.
+   If not specified, a failed map lookup will leave the key itself in place. The default value \v{__EXIT__}
+   is special. If used, a failed lookup will cause \v{pluk} to stop with an error.
+   The two basic forms used to specify a dictionary are: 
+   }
+   
+\par{\v{--fd-NAME=FILE}\|
+     \v{--fd-NAME/default=FILE}
+     }
 
-\begin{itemize}{{flow}{cascade}}
+\par{
+   With this a value is mapped for example with \v{:foo^NAME,map}.
+   The characters in \v{NAME} must all be from the set of letters, digits and \v{_} (underscore).
+   \v{FILE} may be gzip-compressed.
+   Different dictionaries may share the same name and will be merged. Later maps
+   overwite earlier maps.
+   There are several ways to load a dictionary, listed below. All forms \v{--**-NAME} accept
+   the \v{--**-NAME/default} variant.
+   }
+
+\begin{itemize}{{flow}{compact}{textindent}{20}}
 \item{\v{--kd-NAME=FILE}}     \car{keys from column 1, value 1.}
 \item{\v{--fd-NAME=FILE}}     \car{keys and values from columns 1 and 2.}
 \item{\v{--cd-NAME=k:v,k:v}}  \car{from the command line; a key without \v{:v} has value 1.}
@@ -574,14 +613,28 @@ Examples
 \end{itemize}
 
 \par{
-   Long forms: \v{--kdict-}, \v{--fdict-}, \v{--cdict-}, \v{--tdict}, \v{--table-dict}.
-   A \v{NAME} given twice is merged, later values winning.}
+   The option with prefix \v{--fd} ('file dictionary') is used for files with at least two columns.
+   The first two columns are used as key and value.
+   The option with prefix \v{--kd} (mnemonic 'key dictionary') only reads the first column and sets the value to \v{1}.
+   It is intended to test set membership.
+   The option with prefix \v{--cd} (mnemonic 'constant' or 'command-line' dictionary) specifies all keys and values on
+   the command line itself.
+   Long form synonyms exist for all the short forms: \v{--kdict-}, \v{--fdict-}, \v{--cdict-}, \v{--tdict}, \v{--table-dict}.
+   }
 
 \par{
-   A key that is not found: \v{map} gives the key itself, or the default given as
-   \v{--fd-NAME/DEFAULT=FILE} (also \v{--td/DEFAULT=}, \v{--td^KEY/DEFAULT=}). The default
-   \v{__EXIT__} makes it an error; it is the default of \v{--fasta-dict}. Filters ignore defaults.}
+   The option with prefix \v{--td} (mnemonic 'table' dictionary) loads a table. The key is 
+   the first column, unless the form \v{--td^key} is used in which case it is the column named \v{key}.
+   All non-key columns specify the values for a dictionary for which the name is the column header.
+   }
 
+\par{
+   The form \v{--fasta-dict-NAME} uses identifiers and sequences as key and value. A failed lookup
+   is by default set to \v{__EXIT__} but can be overriden using the \v{/default} syntax.
+   }
+
+
+\sec{joins}{JOINING TABLES}
 
 \begin{itemize}{{flow}{cascade}}
 \item{\v{--join^KEY=FILE}}
@@ -601,11 +654,6 @@ Examples
    The table is read whole; a repeated key or a ragged line is an error. Keys compare as
    text (\v{01} is not \v{1}).}
 
-
-\begin{itemize}{{flow}{cascade}}
-\item{\v{--quant-NAME=FILE}}
-   quantile steps for \v{qnl} and \v{qnu}, one number per line, non-decreasing.
-\end{itemize}
 
 \sec{state-across-rows}{STATE ACROSS ROWS}
 
@@ -742,3 +790,5 @@ H   1e300                1e10  1e+300
    pick command lines are valid pluk command lines; \xr{pluk-pick} lists the differences.
    }
 
+
+\sec{dictionaries-joins-and-quantiles}{DICTIONARIES AND JOINS}
