@@ -16,13 +16,6 @@
    \bf{pluk} [\it{options}] \it{spec} ... < \it{file}}
 
 \par{
-   \bf{pluk} processes tabular data: files with TAB-separated values.
-   Using column names or indexes as variables it filters rows and columns, updates and computes new columns or
-   constructs formatted output from the rows.
-   It processes input line-by-line and uses lazy evaluation where possible and thus is fast and low-memory.
-   }
-
-\par{
    A \it{spec} is the name of a column to output, a compute (it contains \v{::} or \v{:=}) or a filter (it
    starts with \v{@}).  Options and specs cannot be mixed.
    }
@@ -31,6 +24,13 @@
    Pluk reads from STDIN and writes to STDOUT.}
 
 \sec{description}{DESCRIPTION}
+
+\par{
+   \bf{pluk} processes tabular data: files with TAB-separated values.
+   Using column names or indexes as variables it filters rows and columns, updates and computes new columns or
+   constructs formatted output from the rows.
+   It processes input line-by-line and uses lazy evaluation where possible and thus is fast and low-memory.
+   }
 
 \par{This manual describes all functionality of pluk except BAM/SAM support (\xr{pluk-sam}).
    A few examples in this section illustrate several common and useful pluk applications, followed by systematic documentation.
@@ -185,8 +185,8 @@
 \begin{itemize}{{flow}{compact}{textindent}{14}{margintop}{0}}
 \item{\v{@COLUM OP ..}}             \car{Applied after computes, failure leads to skip}
 \item{\v{@assert@COLUM OP ..}}      \car{Applied after computes, failure leads to halt}
-\item{\v{@@assert@COLUMN OP ..}}    \car{Applied before computes, failure leads to skip}
-\item{\v{@@COLUM OP ..}}            \car{Applied before computes, failure leads to halt}
+\item{\v{@@assert@COLUMN OP ..}}    \car{Applied before computes, failure leads to halt}
+\item{\v{@@COLUM OP ..}}            \car{Applied before computes, failure leads to skip}
 \end{itemize}
 
 \par{The description below uses \v{@COLUMN OP}, without repeating its meaning

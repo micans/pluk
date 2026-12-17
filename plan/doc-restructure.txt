@@ -106,6 +106,18 @@ Phase 2: editing (now)
     OPERATORS leaves out); pluk-pick.azm (/ISINT etc., a filter
     matter; and its section Operators).
 
+  List indents in HTML (2026-12-17): itemize's textindent and itemmargin are
+  character cells in roff (.ZI Nm) but reached HTML as N em, twice as wide. pluk.css
+  scales them (--ti = --indent * 0.55, about one 0.875em monospace character per
+  unit); the textindent values in the parts are the roff ones and stay. aephea2's own
+  fix (textindent in ch or unitless) is for the aephea2 release work; then pluk.css
+  can drop the scaling.
+
+  Stylesheet link (2026-12-17): pluk.css?v=SUM, SUM the cksum of src/pluk.css in
+  build/stamp.css (Makefile; pluk.zmm's \pluk_css, used as {css_link} by the
+  wrappers and test/optest.azm; htmllinks.py ignores the query). The browser kept a
+  cached pluk.css twice (the nowrap of the summary cells, the list indents).
+
 Phase 3: reinstate (with the example work)
   1. pud2: Markdown links across files (\secref and \xr to <man>.md#id instead of an
      anchor in the same document); record in zoem/plan.

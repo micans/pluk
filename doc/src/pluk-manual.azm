@@ -21,7 +21,7 @@
    {date}{\pluk_date}
    {tag}{\pluk_version}
    {source}{pluk \pluk_version}
-   {css_link}{pluk.css}
+   {css_link}{\pluk_css}
    {tocnum}{0}
    {rulers}{1}
 }

@@ -50,6 +50,7 @@ PARTS    = src/parts/pluk-devel.azm src/parts/pluk-sam.azm src/parts/pluk-pick.a
 MANUAL   = $(BUILD)/pluk-manual
 MACROS   = $(wildcard $(MACDIR)/*/*.zmm) src/pluk.zmm
 STAMP    = $(BUILD)/stamp.version
+CSSSTAMP = $(BUILD)/stamp.css
 
 # The operator table of pluk (docstep3 item 3): the signatures of \op (pluk.zmm),
 # generated from the pluk binary at build time, remade when pluk is.
@@ -78,6 +79,12 @@ $(STAMP): FORCE | $(BUILD)
 	if [ -z "$$v" ]; then echo "no version in $(CARGO)" >&2; exit 1; fi; \
 	if [ "$$(cat $@ 2>/dev/null)" != "$$v" ]; then echo "$$v" > $@; echo "version $$v"; fi
 
+# The checksum of the stylesheet, for its link in the HTML pages (pluk.css?v=SUM,
+# pluk.zmm's \pluk_css): a new stylesheet gets a new URL, so that browsers do not
+# keep a cached copy. Remade, and the HTML with it, only when src/pluk.css changes.
+$(CSSSTAMP): src/pluk.css | $(BUILD)
+	cksum < src/pluk.css | cut -d ' ' -f 1 > $@
+
 $(BUILD) html html/data man/man1 man/man7:
 	mkdir -p $@
 
@@ -94,7 +101,7 @@ DEPS     = $(PARTS) $(STAMP) $(MACROS) $(OPS)
 $(MANUAL).7: src/pluk-manual.azm $(DEPS)
 	cd $(BUILD) && $(RUNZOEM) roff $(CURDIR)/$< $(notdir $@)
 
-$(MANUAL).html: src/pluk-manual.azm $(DEPS)
+$(MANUAL).html: src/pluk-manual.azm $(DEPS) $(CSSSTAMP)
 	cd $(BUILD) && $(RUNZOEM) html $(CURDIR)/$< $(notdir $@)
 
 # The man pages, after the all-in-one of their device.
@@ -104,7 +111,7 @@ $(BUILD)/%.1: src/%.azm $(DEPS) $(MANUAL).7
 $(BUILD)/%.7: src/%.azm $(DEPS) $(MANUAL).7
 	cd $(BUILD) && $(RUNZOEM) roff $(CURDIR)/$< $(notdir $@)
 
-$(BUILD)/%.html: src/%.azm $(DEPS) $(MANUAL).html
+$(BUILD)/%.html: src/%.azm $(DEPS) $(CSSSTAMP) $(MANUAL).html
 	cd $(BUILD) && $(RUNZOEM) html $(CURDIR)/$< $(notdir $@)
 
 # The outputs, from build/ to their places. (pluk-manual.md is frozen: no rule makes it.)
@@ -166,7 +173,7 @@ $(OPTEST).7: test/optest.azm $(STAMP) $(MACROS) $(OPS)
 	@mkdir -p $(BUILD)/test
 	cd $(BUILD)/test && $(RUNZOEM) roff $(CURDIR)/$< $(notdir $@)
 
-$(OPTEST).html: test/optest.azm $(STAMP) $(MACROS) $(OPS)
+$(OPTEST).html: test/optest.azm $(STAMP) $(CSSSTAMP) $(MACROS) $(OPS)
 	@mkdir -p $(BUILD)/test
 	cd $(BUILD)/test && $(RUNZOEM) html $(CURDIR)/$< $(notdir $@)
 

@@ -38,6 +38,8 @@ def check(page):
                 failures.append('%s:%d: link to the site root: %s' % (page, n, target))
                 continue
             name, _, fragment = target.partition('#')
+            # A query names no other file (pluk.css?v=SUM, the stylesheet's checksum).
+            name = name.partition('?')[0]
             path = os.path.join(here, name) if name else os.path.abspath(page)
             if not os.path.isfile(path):
                 failures.append('%s:%d: no such file: %s' % (page, n, target))

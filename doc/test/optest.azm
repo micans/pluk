@@ -19,7 +19,7 @@
    {month}{}
    {day}{}
    {tag}{test}
-   {css_link}{pluk.css}
+   {css_link}{\pluk_css}
 }
 
 \${html}{\"pud::man::maketoc"}
