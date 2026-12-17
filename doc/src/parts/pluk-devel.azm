@@ -49,6 +49,9 @@
    The operator reference is under \secref{operators}, also grouped by functionality. The SAM operator
    reference is in \secref{sam-operators}.
    }
+
+\sec2{descr-common}{A few common use cases}
+
 \begin{itemize}{
    {flow}{compact}
    {interitem}{0}
@@ -83,10 +86,7 @@
 
 \: \par{The example files are in \datadir; \readme has a short tour.}
 
-\par{
-   Column names are taken from the input data. The first (non-skipped) input row
-   is taken as the header. For data lacking a header row, use \v{-k}. In this case column names
-   are the indexes 1, 2 ... \v{<NUM>} where \v{<NUM>} is the number of columns.}
+\sec2{descr-model}{Execution model}
 
 \par{Pluk accepts options, then specs (specifications). The four types of spec are:}
 \begin{itemize}{
@@ -101,16 +101,21 @@
    \item \car{a compute; it contains \v{:=} (new value, not output) or \v{::} (new column, output)}
 \end{itemize}
 
-\par{The execution model is this:}
+\par{
+   Column names are taken from the input data. The first (non-skipped) input row
+   is taken as the header. For data lacking a header row, use \v{-k}. In this case column names
+   are the indexes 1, 2 ... \v{<NUM>} where \v{<NUM>} is the number of columns.
+   Input is processed as follows:
+   }
 
 \begin{itemize}{
    {flow}{cascade}
    {interitem}{1}
    {textindent}{2}
 }
-\item{\bf{Setup}}\car{Set modalities and load lookup sets, maps, and annotation tables into memory.}
-\item{\bf{Header}}\car{Read the header row (unless in headerless mode) to obtain column names.}
-\item{\bf{Stream (line by line)}}
+\item{1. Setup}\car{Set modalities and load lookup sets, maps, and annotation tables into memory.}
+\item{2. Header}\car{Read the header row (unless in headerless mode) to obtain column names.}
+\item{3. Stream (line by line)}
   \begin{itemize}{
      {flow}{compact}
      {margintop}{0}
@@ -123,7 +128,7 @@
   \item\car{run post-filters (\v{@}) and post-assertions (\v{@assert@}) on all availabe values (input, joined, computed).}
   \item\car{emit output (to stdout or demuxed files) or increment row count.}
   \end{itemize}
-\item{\bf{Summary}}\car{Print diagnostic tallies, if any, to \v{stderr} (such as \v{NA} events or join misses).}
+\item{4. Summary}\car{Print diagnostic tallies, if any, to \v{stderr} (such as \v{NA} events or join misses).}
 
 \end{itemize}
 
