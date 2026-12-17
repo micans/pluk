@@ -67,6 +67,45 @@ Phase 2: editing (now)
   - The OPTIONS paragraph says the test suite checks the list against pluk --help;
     untrue until phase 3.
 
+  Operator summaries (2026-12-17, done):
+  - pluk(1) has OPERATORS after OPTIONS: \opsummary{except}{{filter}{sam}} (121
+    operators, 13 categories). pluk-sam(7) has 'SAM and bio operator summary' before
+    its NA section: \opsummary{only}{{sam}{bio}} (73). bio is on both pages.
+  - Generated from pluk --list-ops-tsv at build time, no hand-kept table:
+    tools/mkops.py also writes, per category, pluk::opcat (the items) and pluk::opcatw
+    (longest name), and _pluk_opcats (the categories in listing order) into
+    build/ops.zmm; \opsummary in pluk.zmm selects and renders. A new operator or
+    category appears by itself (in pluk(1), unless excluded).
+  - Per category a \sec2 (id <page>-op-<category>: pluk-op-bio, pluk-sam-op-bio) and a
+    table of four columns: name, operands, result, description; no header row, no
+    rules, no arrow or dash (the user: the list with → and — looked busy and
+    misaligned). The first three columns have the same widths in all tables of a
+    page: the longest name, operands and result of the selected categories
+    (pluk::opcatw from mkops.py, a first pass in \opsummary). HTML: table.opsum with
+    the widths as CSS variables in ch (pluk.css); roff: tbl, lw(N) per column, the
+    description a text block; Markdown: the list form for now (phase 3). Written in
+    pluk.zmm, not with aephea2's table environment (header required and styled, no
+    column widths). In 80 columns the description gets about 30 characters in
+    pluk(1); the result column (17) is wide because of a few operators
+    (Stack-joined-by-s, x[#x-k:#x-1], p-match-of-x, x =~ s/p/s/g).
+    No links to pluk-ops(7) (the user: its form is in doubt), no op- ids, no opscheck
+    markers.
+  - Filters are left out: FILTERS is to be their complete reference. Completeness is
+    not checked yet (a generated list there, or a check in phase 3).
+  - Selection by a word match in the list (\inspect): data keys set or tested inside
+    \apply's anonymous macro did not behave.
+  - The Markdown branch of the items is not built yet (no md output in phase 2).
+  - Long descriptions wrap; to shorten them, edit pluk's source (ops.rs). That
+    changes pluk/test's o.list-ops*.ref and the signature lines opscheck compares in
+    the frozen pluk-manual.md: rewrite those with opscheck.py --update.
+  - \xr{pluk-ops} replaced by \secref{operators} in pluk-devel.azm (",OP" in COMPUTES)
+    and in pluk-sam.azm's bio section; pluk-sam.azm's six SAM references point at
+    \secref{sam-operators} (wording adjusted where it promised more than the summary
+    gives: "says which", "all are described", "has the details"). Still pointing to pluk-ops(7): pluk-devel.azm
+    in FILTERS ("\xr{pluk-ops} describes each operator": the filter operators, which
+    OPERATORS leaves out); pluk-pick.azm (/ISINT etc., a filter
+    matter; and its section Operators).
+
 Phase 3: reinstate (with the example work)
   1. pud2: Markdown links across files (\secref and \xr to <man>.md#id instead of an
      anchor in the same document); record in zoem/plan.

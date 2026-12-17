@@ -10,7 +10,7 @@
 
 \par{
    With \v{--sam} pluk reads SAM or BAM: the alignment records are rows, the fields are
-   columns 1 to 12, and the operators of the \v{sam} category (\xr{pluk-ops}) compute from the
+   columns 1 to 12, and the operators of the \v{sam} category (\secref{sam-operators}) compute from the
    CIGAR string, the sequence and the reference. A column is named by its number, as with
    \v{-k}; filters work as on any table. The bio operators work on sequences given as
    text, with or without \v{--sam} (\secref{bio}). Where a SAM value cannot be computed,
@@ -67,7 +67,7 @@ read2  16  transgene  30  60  2H4S12M3S  *  0  0  GGTTGCTAAAGTTCCACCC  IIIIIIIII
 
 \par{
    Some operators need the reference sequence (the alignment display, edits, patchiness,
-   the reference parts of a read; \xr{pluk-ops} says which). \v{--sam/FILE} and \v{--sam-header/FILE}
+   the reference parts of a read; \secref{sam-operators}). \v{--sam/FILE} and \v{--sam-header/FILE}
    read the references from fasta FILE into the dictionary \v{SAMFA}, keyed by name, with
    default \v{__EXIT__}. The lengths in the \v{@SQ} lines are compared with those in FILE; a
    message gives the number of references in the header and in FILE, the number in both,
@@ -173,7 +173,7 @@ pluk: [a::,aln_ref]: operator aln_ref needs the reference sequence (--sam/FILE o
 \end{itemize}
 
 \par{
-   All are described in \xr{pluk-ops}. Some uses:}
+   All are listed in \secref{sam-operators}. Some uses:}
 
 \console{
 $ pluk --sam 1 6 cgr5::,aln_trail5p_cgr cgr::,aln_matched_cgr cgr3::,aln_trail3p_cgr @2/none/4 < align.sam
@@ -227,7 +227,7 @@ gap1     10M3N10M    0  3   e=40,n=3,s=CAT
 
 \par{
    \v{patchiness} and \v{patchiness2} score how clustered the differences of an alignment line
-   are (\xr{pluk-ops}, and the alignment display below).}
+   are (\secref{sam-operators}, and the alignment display below).}
 
 \sec2{optional-fields}{Optional fields: sam_get and sam_put}
 
@@ -262,8 +262,8 @@ read1  0  transgene  9  60  3S22M3I8M3D9M  *  0  0  CCAGCTTAACGGTACAATGAGCTAGTTT
    lines in one field (separated by newlines), \v{aln_allq} adds the quality line, and
    \v{aln_ref} \v{aln_aln} \v{aln_qry} \v{aln_rlr} \v{aln_qlt} give the lines one by one. In the
    match line \v{|} is a match, \v{x} a mismatch, \v{~} an insertion, \v{-} a deletion and \v{=} an
-   N; dangling ends are drawn \v{`} and \v{_}, added context \v{.} (\xr{pluk-ops} has the
-   details). Soft clips are not drawn.}
+   N; dangling ends are drawn \v{`} and \v{_}, added context \v{.} (\secref{sam-operators}).
+   Soft clips are not drawn.}
 
 \console{
 $ pluk -q --sam/transgene.fa a::,aln_all @1=read1 @@2=0 < align.sam
@@ -358,7 +358,7 @@ CCAGCTTAACGGTACAATGAGCTAGTTTCTAAGGTT---TGCAATTCG---
    The \v{rbt_} operators describe the alignment within a region of the reference: its
    positions on reference and read, the read's sequence, the numbers of matches,
    mismatches, insertions and deletions, and the alignment lines, all cut to the region
-   (\xr{pluk-ops}). They need \v{--sam/FILE}. The region is set for every row with \v{--sam-rbt-region=X,Y}, or in a compute with
+   (\secref{sam-operators}). They need \v{--sam/FILE}. The region is set for every row with \v{--sam-rbt-region=X,Y}, or in a compute with
    \v{sam_rbt} (taking X and Y from the stack, so that they can come from columns), for the
    rest of the row. A region is clipped to the matched part; \v{rbt_dx} and \v{rbt_dy} say how
    much was cut off.}
@@ -376,7 +376,7 @@ read2  40  41  0  4
 
 \par{
    The bio operators work on sequences given as text: a column, a constant, or the result of
-   a SAM operator. They do not need \v{--sam} (\xr{pluk-ops} describes each).}
+   a SAM operator. They do not need \v{--sam} (\secref{operators}).}
 
 \begin{itemize}{{flow}{compact}}
 \item
@@ -458,6 +458,16 @@ ZZZZZZZZZZZZ
 $ pluk -q --sam/transgene.fa 1 ref::,ref_matched read::,qry_matched cmp::,ref_matched,qry_matched,strpair @1=read2 < align.sam
 read2  GCTAAGGTTCCA  GCTAAAGTTCCA  |||||x||||||
 }
+
+\: Generated from pluk --list-ops-tsv (\opsummary, pluk.zmm); bio is in pluk(1) too.
+
+\sec{sam-operators}{SAM and bio operator summary}
+
+\par{
+   The SAM and bio operators, in the order of \v{pluk -l}: name, operands, result and a
+   short description.}
+
+\opsummary{only}{{sam}{bio}}
 
 \sec{na}{NA in SAM processing}
 

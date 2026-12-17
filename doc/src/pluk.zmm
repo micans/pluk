@@ -168,6 +168,90 @@ $}{}{\1}\@{\+{1}\W\N```\P}
    }
 }
 
+\: __o__o__o__O  operator summaries (plan/doc-restructure.txt)
+
+\: \opsummary{MODE}{{CATEGORY}..}: the operators of pluk by category, in the order of
+\: pluk -l, MODE only (the categories listed) or except (all others): per category a
+\: \sec2 (caption the category, id <page>-op-<category>) and a table of four columns,
+\: one row per operator: NAME, OPERANDS, RESULT, DESCRIPTION; no header row, no rules
+\: (the section's paragraph names the columns). All from build/ops.zmm
+\: (tools/mkops.py, from pluk --list-ops-tsv), so a new operator or category shows up
+\: by itself. No links to the entries of pluk-ops(7), no op- ids, no markers: the
+\: entries of pluk-ops(7) stay the only ones opscheck.py reads. The page in the id keeps
+\: a category on two pages (bio in pluk(1) and pluk-sam(7)) apart.
+\:
+\: Not aephea2's table environment: it requires a header row, styles it, and sizes
+\: each table by itself. Here the first three columns have the same widths in all
+\: tables of a call (the longest name, operands and result of the selected
+\: categories, found in a first pass): HTML <table class="opsum"> with the widths as
+\: CSS variables (pluk.css), roff tbl with lw(N) entries and the description a text
+\: block; Markdown keeps a compact list, NAME then OPERANDS → RESULT — DESCRIPTION
+\: (phase 3 decides).
+\:
+\: A category is selected by a word match in the list (\_pluk_opchosen): \apply would
+\: be the idiom, but data keys set or tested in its anonymous macro did not behave
+\: (2026-12-17).
+
+\'def{opsummary#2}{
+   \'if{\'defined{key}{_pluk_ops}}{}{\'set{_pluk_ops}{1}\'import{ops.zmm}}
+   \'switch{\1}{
+      {only}{}
+      {except}{}
+      {\'write{stderr}{txt}{\\opsummary{\1}: mode is only or except\|}\'exit}
+   }
+   \'set{_pluk_opmode}{\1}
+   \'set{_pluk_opsel}{\2}
+   \'set{_pluk_opw_name}{1}
+   \'set{_pluk_opw_in}{1}
+   \'set{_pluk_opw_out}{1}
+   \'set{_pluk_oppass}{width}
+   \_pluk_opcats
+   \'set{_pluk_oppass}{out}
+   \_pluk_opcats
+}
+
+\: The width pass: column \2 (name, in, out) of category \1.
+\'def{_pluk_opwidth#2}{\'if{\'let{\%{pluk::opcatw}{\1}{\2} > \_pluk_opw_\2}}{\'setx{_pluk_opw_\2}{\%{pluk::opcatw}{\1}{\2}}}{}}
+
+\: 1 if category \1 is selected: (\1 in the list) equals (mode is only).
+\'def{_pluk_opchosen#1}{\'cmp{eq}{\'cmp{ne}{\'inspect{{mods}{posix,match-once}}{(^|[^a-z0-9_])\1([^a-z0-9_]|$)}{@}{\_pluk_opsel}}{\_pluk_opsel}}{\'cmp{eq}{\_pluk_opmode}{only}}}
+
+\: Called by _pluk_opcats (ops.zmm) for each category.
+\'def{_pluk_opcat#1}{
+   \'if{\_pluk_opchosen{\1}}{
+      \'switch{\_pluk_oppass}{
+         {width}{\_pluk_opwidth{\1}{name}\_pluk_opwidth{\1}{in}\_pluk_opwidth{\1}{out}}
+         {out}{
+            \sec2{\_pud_man_page-op-\1}{\1}
+            \_pluk_optable{\%{pluk::opcat}{\1}}
+         }
+      }
+   }{}
+}
+
+\: \_pluk_optable{ROWS} and \_pluk_opitem{NAME} (a row), per device. The lines that
+\: write a table are single lines: no stray newlines inside .TS .. .TE. roff: the
+\: period of the format line in \@{} (roff's mapping would make it \&.); @ separates
+\: the cells (mkops.py makes sure the first three have none).
+
+\'switch{\__device__}{
+   {html}{
+      \'def{_pluk_optable#1}{\@{\P<table class="opsum" style="--w1:\s}\_pluk_opw_name\@{ch; --w2:\s}\_pluk_opw_in\@{ch; --w3:\s}\_pluk_opw_out\@{ch">\N<tbody>}\1\@{\N</tbody>\N</table>\P}}
+      \'def{_pluk_opitem#1}{\@{\N<tr><td>}\v{\1}\@{</td><td>}\v{\_pluk_nbsp{\%{pluk::op::\1}{in}}}\@{</td><td>}\v{\_pluk_nbsp{\%{pluk::op::\1}{out}}}\@{</td><td>}\%{pluk::op::\1}{doc}\@{</td></tr>}}
+      \: Spaces as &nbsp;: operands and result never wrap, whatever the stylesheet
+      \: does (the user saw 'x p s' wrap in a browser, with td nowrap in pluk.css).
+      \'def{_pluk_nbsp#1}{\'inspect{{mods}{posix}}{ }{\@{&nbsp;}}{\1}}
+   }
+   {roff}{
+      \'def{_pluk_optable#1}{\@{\P.ad l\N.TS\Ntab(@);\Nlw(}\_pluk_opw_name\@{n)\slw(}\_pluk_opw_in\@{n)\slw(}\_pluk_opw_out\@{n)\slx.}\1\@{\N.TE\N.ad\P}}
+      \'def{_pluk_opitem#1}{\@{\N}\v{\1}\@{@}\v{\%{pluk::op::\1}{in}}\@{@}\v{\%{pluk::op::\1}{out}}\@{@T\{\N}\%{pluk::op::\1}{doc}\@{\NT\}}}
+   }
+   {md}{
+      \'def{_pluk_optable#1}{\begin{itemize}{{flow}{compact}{textindent}{\'let{\_pluk_opw_name + 2}}}\1\end{itemize}}
+      \'def{_pluk_opitem#1}{\item{\v{\1}}\v{\%{pluk::op::\1}{in}} → \v{\%{pluk::op::\1}{out}} — \%{pluk::op::\1}{doc}}
+   }
+}
+
 \: __o__o__o__O  links
 
 \: A data file: a relative link on the web, into data/ beside the document (doc/data/

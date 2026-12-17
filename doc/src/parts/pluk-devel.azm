@@ -19,11 +19,13 @@
    \bf{pluk} processes tabular data: files with TAB-separated values.
    Using column names or indexes as variables it filters rows and columns, updates and computes new columns or
    constructs formatted output from the rows.
-   It processes input line-by-line and uses lazy evaluation where possible and thus is fast and low-memory.}
+   It processes input line-by-line and uses lazy evaluation where possible and thus is fast and low-memory.
+   }
 
 \par{
    A \it{spec} is the name of a column to output, a compute (it contains \v{::} or \v{:=}) or a filter (it
-   starts with \v{@}).  Options and specs cannot be mixed.}
+   starts with \v{@}).  Options and specs cannot be mixed.
+   }
 
 \par{
    Pluk reads from STDIN and writes to STDOUT.}
@@ -31,9 +33,11 @@
 \sec{description}{DESCRIPTION}
 
 \par{This manual describes all functionality of pluk except BAM/SAM support (\xr{pluk-sam}).
-   A few examples illustrate several common and useful pluk applications, followed by systematic documentation.
-   All examples throughout can be run under \v{doc/data} in the pluk source repository.
-   \: The full option reference is under \secref{options}, grouped by functionality.
+   A few examples in this section illustrate several common and useful pluk applications, followed by systematic documentation.
+   All examples can be run under \v{doc/data} in the pluk source repository.
+   The full option reference is under \secref{options}, grouped by functionality.
+   The operator reference is under \secref{operators}, also grouped by functionality. The SAM operator
+   reference is in \secref{sam-operators}.
    }
 \begin{itemize}{
    {flow}{compact}
@@ -308,7 +312,7 @@ A computed column can be used by later computes and by any \v{@} filter wherever
    push a column. A list, \v{+REGEX} or range pushes each column (operators ending in
    \v{all} take the whole stack).
 \item{\v{,OP}}
-   apply an operator (\xr{pluk-ops}; \v{pluk -l} lists them).
+   apply an operator (\secref{operators}; \v{pluk -l} lists them).
 \end{itemize}
 
 \par{
@@ -365,8 +369,8 @@ Chen    488.4100000000001  0.7744
 
 \par{
    Every option of \v{pluk --help}, in its order, with the section that explains it. Short
-   options combine (\v{-kO12/^#}) and options take effect from left to right. The test suite
-   checks that this list and \v{pluk --help} name the same options.}
+   options combine (e.g. \v{-AkO12/^#}) and options take effect from left to right.
+   }
 
 \sec2{opt-input-header-and-columns}{Input, header and columns}
 
@@ -585,6 +589,18 @@ Chen    488.4100000000001  0.7744
 \item
    \v{--version}: print the version (\secref{input-and-output}).
 \end{itemize}
+
+\: OPERATORS: generated from pluk --list-ops-tsv (\opsummary, pluk.zmm). The filter
+\: operators are in FILTERS, the SAM operators in pluk-sam(7).
+
+\sec{operators}{OPERATORS}
+
+\par{
+   Every operator by category, in the order of \v{pluk -l}: name, operands, result and
+   a short description. The filter operators are under \secref{filters-and-assertions};
+   the SAM operators are in \xr{pluk-sam}.}
+
+\opsummary{except}{{filter}{sam}}
 
 \sec{dictionaries-joins-and-quantiles}{DICTIONARIES AND JOINS}
 
