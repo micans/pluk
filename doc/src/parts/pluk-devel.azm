@@ -182,14 +182,16 @@
 
 \par{Filters and assertions come in four flavours}
 
-\begin{itemize}{{flow}{compact}{textindent}{14}{margintop}{0}}
-\item{\v{@COLUM OP ..}}             \car{Applied after computes, failure leads to skip}
-\item{\v{@assert@COLUM OP ..}}      \car{Applied after computes, failure leads to halt}
-\item{\v{@@assert@COLUMN OP ..}}    \car{Applied before computes, failure leads to halt}
-\item{\v{@@COLUM OP ..}}            \car{Applied before computes, failure leads to skip}
+\begin{itemize}{{flow}{compact}{textindent}{26}{margintop}{0}}
+\item{\v{@COLUM OP VALUE}}             \car{Applied after computes, failure leads to skip}
+\item{\v{@assert@COLUM OP VALUE}}      \car{Applied after computes, failure leads to halt}
+\item{\v{@@assert@COLUMN OP VALUE}}    \car{Applied before computes, failure leads to halt}
+\item{\v{@@COLUM OP VALUE}}            \car{Applied before computes, failure leads to skip}
 \end{itemize}
 
-\par{The description below uses \v{@COLUMN OP}, without repeating its meaning
+\sec2{filt-overview}{Overview}
+
+\par{The description below uses \v{@COLUMN OP VALUE}, without repeating its meaning
    for the three other variants (assertions and pre-filtering).
    Filters applied before compute (\v{@@}) have access only to input columns including
    joined annotation. Filters applied after compute have access to all input columns,
@@ -200,12 +202,17 @@
    same row; a leading \v{^} marks a constant explicitly. \v{VALUE} is %-decoded after that
    \v{:} or \v{^}. A \v{COLUMN} that names several columns (list, pattern, range) passes when
    each passes.
+\: todo: display this sentence (below) in a box in html (troff?)?
    With option \v{-o} only a single
    succesful filter is needed for acceptance for regular (post-) filters, with \v{-s} only a
-   single succesful filter is needed for acceptance for pre-filters.}
+   single succesful filter is needed for acceptance for pre-filters.
+   }
+
+\sec2{filt-syntax}{Syntax}
 
 \par{
-   The majority of filters are tripartite of the shape \v{@COLUMN OP VALUE} (written without spaces).
+   The majority of filters are tripartite of the shape \v{@COLUMN OP VALUE} (written without spaces, note
+   that \v{VALUE} may have the form \v{:OTHER} with the value taken from column \v{OTHER}).
    Three pairs of filters and their negations take a fourth \v{VALUE2} element.
    These are for testing dictionary values and numeric proximity and are described separately.
    Two pairs of filters and their negations are of the shape \v{@COLUMN OP}.
@@ -219,6 +226,8 @@
    and the \v{/=} synonym for \v{~ne~} (\it{strings not equal}).
    }
 
+\sec2{filt-list}{All pluk filters}
+
 \par{Filters of the form \v{@COLUMN OP VALUE}}
 \begin{itemize}{{flow}{cascade}{interitem}{0}{margintop}{0}}
 \item{\v{/lt/ /le/ /eq/ /ge/ /gt/ /ne/}}
@@ -226,12 +235,15 @@
      in a diagnostic message. The comparisons are 'less than', 'less than or equal', 'equal',
      'greater than or equal', 'greater than' and 'not equal'; their names are identical
      to the perl equivalents for string comparisons.}
-\item{\v{= /=}}
-   \car{String equal, not equal; these are synonyms for \v{~eq~} and \v{~ne~} respectively.}
 \item{\v{~lt~ ~le~ ~eq~ ~ge~ ~gt~ ~ne~}}
    \car{String comparisons, following the same naming system as the numeric comparisons.}
+\item{\v{= /=}}
+   \car{String equal, not equal; these are synonyms for \v{~eq~} and \v{~ne~} respectively.}
 \item{\v{~PATTERN /~PATTERN}}
-   \car{Regular expression match filter and its negation. With \v{:OTHER} the value is matched as a fixed string.}
+   \car{Regular expression match filter and its negation. If \v{PATTERN} is of the form
+   \v{:OTHER} (that is leads with \v{:}) then the pattern is obtained from column \v{OTHER}
+   and used as a fixed string rather than a regular expression.
+   }
 \item{\v{~isin~ ~isnotin~ ~notin~}}
    \car{Filter on dictionary presence/absence. The value in \v{COLUMN} is the key that is searched, \v{VALUE}
    is the name of a dictionary. The last two (\v{~isnotin~} and \v{~notin~}) are synonyms.}
@@ -259,24 +271,7 @@
 \end{itemize}
 
 
-\: hierverder.
-
-\par{
-   \xr{pluk-ops} describes each operator.}
-
-\begin{itemize}{{flow}{compact}{textindent}{10}}
-\item{\v{@@}}
-   a filter applied before the computes; it sees input columns only, and a row it rejects
-   is not computed. \v{@} filters come after the computes.
-\item{\v{-o}}
-   a row passes the \v{@} filters if it passes any of them.
-\item{\v{-s}}
-   the same for \v{@@}.
-\item{\v{@assert@}}
-   an assertion: a filter every row must pass, else an error naming column, value and line.
-   \v{@@assert@} checks before the computes. Assertions precede the filters of their stage;
-   \v{-o} and \v{-s} do not apply.
-\end{itemize}
+\sec2{filt-log}{Logging filters and assertions}
 
 \begin{itemize}{{flow}{cascade}}
 \item{\v{--rejected=FILE}}
@@ -285,6 +280,12 @@
    write rows that fail an assertion to \v{FILE} and go on.
 \end{itemize}
 
+
+\sec2{filt-examples}{Examples}
+
+\par{
+  examples of dictionary membership, hasval, pattern from column, plus a few regular.
+  }
 
 \sec{computes}{COMPUTES}
 
@@ -336,6 +337,9 @@ A computed column can be used by later computes and by any \v{@} filter wherever
    then \v{%20}).
 \end{itemize}
 
+
+\: todo: move this to its place.
+
 \begin{itemize}{{flow}{cascade}}
 \item{\v{P/SELECT/S::...}}
    for each column of \v{SELECT} (\v{__}), a new column named \v{P} + name + \v{S}; \v{P} or
@@ -345,20 +349,10 @@ A computed column can be used by later computes and by any \v{@} filter wherever
    seed for \v{rand}; otherwise the clock.
 \end{itemize}
 
-\console{
-$ pluk -i picker kg::__^1000,mul < harvest.txt
-picker  kg
-Annie   14500
-Bert    9000
-Chen    22100
-...
-$ pluk picker kg:ripeness/_sq::__,sq < harvest.txt
-picker  kg_sq              ripeness_sq
-Annie   210.25             0.8464
-Bert    81                 0.5625
-Chen    488.4100000000001  0.7744
-...
-}
+
+\sec2{comp}{Examples}
+
+Examples
 
 \: OPTIONS: formerly the man page pluk-options(7) (parts/pluk-options.azm), moved here
 \: in the documentation restructuring (plan/doc-restructure.txt). Its sections became
