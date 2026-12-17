@@ -17,19 +17,21 @@
    \bf{pluk} processes tabular data: files with TAB-separated values.
    Using column names or indexes as variables it filters rows and columns, updates and computes new columns or
    constructs formatted output from the rows.
-   It processes input line-by-line and uses lazy evaluation where possible and thus is fast and low-memory.
+   It processes input line-by-line and uses lazy evaluation where possible and thus is fast and low-memory.}
 
+\par{
    A \it{spec} is the name of a column to output, a compute (it contains \v{::} or \v{:=}) or a filter (it
-   starts with \v{@}).  Options and specs cannot be mixed.
+   starts with \v{@}).  Options and specs cannot be mixed.}
 
-   Pluk reads from STDIN and writes to STDOUT.
+\par{
+   Pluk reads from STDIN and writes to STDOUT.}
 
 \sec{description}{DESCRIPTION}
 
 \par{This manual describes all functionality of pluk except BAM/SAM support (\xr{pluk-sam}).
    A few examples illustrate several common and useful pluk applications, followed by systematic documentation.
    All examples throughout can be run under \v{doc/data} in the pluk source repository.
-   The full option reference is under \secref{options}, grouped by functionality.
+   \: The full option reference is under \secref{options}, grouped by functionality.
    }
 \begin{itemize}{
    {flow}{compact}
@@ -54,7 +56,7 @@
 \verbatim{
    pluk bar tim ratio::bar:tim,div @ratio/gt/1.0   < data.txt}
 
-\item \car{Compute new value \v{ratio} without outputting it, select rows by its value (use `:=` rather than `::`).}
+\item \car{Compute new value \v{ratio} without outputting it, select rows by its value (use \v{:=} rather than \v{::}).}
 \verbatim{
    pluk bar tim ratio:=bar:tim,div @ratio/gt/1.0   < data.txt}
 
@@ -169,20 +171,6 @@
    kept in column \v{N}, TABs included. \v{--sam} implies \v{-k -O12}.
 \end{itemize}
 
-\console{
-$ pluk '+p.*' kg < harvest.txt
-picker  kg
-Annie   14.5
-...
-$ pluk -x '+.*e.*' < harvest.txt
-fruit  kg
-apple  14.5
-...
-$ tail -n +2 harvest.txt | pluk -k 1 5-
-Annie  2   0.92
-Bert   0   0.75
-...
-}
 
 \sec{filters-and-assertions}{FILTERS}
 
@@ -264,6 +252,9 @@ Bert   0   0.75
    \set{$interitem}{0}
 \end{itemize}
 
+
+\: hierverder.
+
 \par{
    \xr{pluk-ops} describes each operator.}
 
@@ -288,29 +279,6 @@ Bert   0   0.75
    write rows that fail an assertion to \v{FILE} and go on.
 \end{itemize}
 
-\console{
-$ pluk -A @fruit=apple @kg/gt/15 < harvest.txt
-picker  fruit  tree  kg    bruised  ripeness
-Chen    apple  A07   22.1  5        0.88
-Fenna   apple  A12   18.0  1        0.95
-$ pluk -o picker fruit kg @fruit=plum @kg/gt/20 < harvest.txt
-picker  fruit  kg
-Chen    apple  22.1
-Dora    plum   6.4
-Hilde   plum   7.9
-$ pluk id x y @x/lt/:y < numbers.txt
-id  x    y
-B   -3   4
-D   0.1  0.2
-pluk: @x/lt/:y: 2 values not a number (rows not kept)
-$ pluk -A @assert@ripeness/ge/0.65 < harvest.txt
-picker  fruit  tree  kg    bruised  ripeness
-Annie   apple  A12   14.5  2        0.92
-Bert    pear   P03   9.0   0        0.75
-Chen    apple  A07   22.1  5        0.88
-Dora    plum   U11   6.4   11       0.99
-pluk: assertion @assert@ripeness/ge/0.65 failed: column ripeness value [0.61] at line 6
-}
 
 \sec{computes}{COMPUTES}
 
@@ -342,23 +310,13 @@ A computed column can be used by later computes and by any \v{@} filter wherever
 \end{itemize}
 
 \par{
-   A \v{COMP} starting with a name starts with \v{:} (\v{kg^2,mul} is \v{:kg^2,mul}). What is
-   left on the stack at the end is concatenated.}
+   A \v{COMP} starting with a column name can omit the \v{:} for that name only,
+   that is, \v{mycomp:::foo:bar,add} can be written as \v{mycomp::foo:bar,add}.
+   }
 
-\console{
-$ pluk picker kg size::kg^15^/gt/,test^big^small,ifelse < harvest.txt
-picker  kg    size
-Annie   14.5  small
-Bert    9.0   small
-Chen    22.1  big
-...
-$ pluk picker all::kg:bruised:ripeness,addall tag::^tree-:tree < harvest.txt
-picker  all    tag
-Annie   17.42  tree-A12
-Bert    9.75   tree-P03
-Chen    27.98  tree-A07
-...
-}
+\par{
+   At the end of processing, the result is the concatenation of what is left on the stack.
+   }
 
 \begin{itemize}{{flow}{compact}{textindent}{10}}
 \item{\v{-i}}
