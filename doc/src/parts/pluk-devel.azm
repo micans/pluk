@@ -6,6 +6,7 @@
 \: reference. Placeholders (SELECT, VALUE, NA, N, ...) are \v{} in running text too.
 
 \: demote pluk-pick (retain, do not build).
+\: get rid of \sec{dictionaries-joins-and-quantiles}{DICTIONARIES AND JOINS}
 
 \: todo: move this to its place or not if redundant
 \: \item\car{Use \v{-K} if headerless input should be output with headers. Named computes are the only way to create header entries.
@@ -786,8 +787,8 @@ H   1e300                1e10  1e+300
 \par{
    pluk is a Rust reimplementation of \aref{http://github.com/micans/pick}{pick}, a Perl
    program by \aref{http://github.com/micans}{Stijn van Dongen}. The code was written by
-   Claude (Anthropic) in dialogue with Stijn, in steps recorded in \v{plan/}. Nearly all
-   pick command lines are valid pluk command lines; \xr{pluk-pick} lists the differences.
+   Claude (Anthropic) in dialogue with Stijn, in steps recorded in \v{plan/}.
+   This documentation was largely written by Stijn.
    }
 
 
