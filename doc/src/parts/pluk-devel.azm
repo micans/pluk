@@ -1,28 +1,36 @@
 \: Draft rework of parts/pluk.azm (the text of pluk(1)) in man page style: synopsis,
 \: labelled entries, one rule per entry, few examples. Not yet input by any wrapper.
 \: The top-level section ids are those of parts/pluk.azm, which the other parts
-\: reference. Placeholders (SPEC, VALUE, NA, N, ...) are \v{} in running text too.
+\: reference. Placeholders (SELECT, VALUE, NA, N, ...) are \v{} in running text too.
+
+\: Check mention/place of this.
+\: \item\car{Use \v{-K} if headerless input should be output with headers. Named computes are the only way to create header entries.
+\:    The simplest way to do is e.g. \v{pluk -K foo::1 bar::2 < data.txt}.
+\:    }
 
 \sec{synopsis}{SYNOPSIS}
 
 \par{
-   \bf{pluk} [\it{options}] \it{argument} ... < \it{file}}
+   \bf{pluk} [\it{options}] \it{spec} ... < \it{file}}
 
 \par{
    \bf{pluk} processes tabular data: files with TAB-separated values.
    Using column names or indexes as variables it filters rows and columns, updates and computes new columns or
    constructs formatted output from the rows.
 
-   An argument is the name of a column to output, a compute (it contains \v{::} or \v{:=}) or a filter (it
-   starts with \v{@}). Options come first: an option after an argument is taken as a column name.}
+   A \it{spec} is the name of a column to output, a compute (it contains \v{::} or \v{:=}) or a filter (it
+   starts with \v{@}).
+   Options and specs cannot be mixed.
 
    Pluk reads from STDIN and writes to STDOUT.
 
 \sec{description}{DESCRIPTION}
 
-\par{This manual describes all facets of pluk. To create some familiarity early on the following examples illustrate
-several common and useful pluk applications, followed by systematic descriptions.
-The examples can be run under \v{doc/data} in the pluk source repository.}
+\par{This manual describes all functionality of pluk except BAM/SAM support (\xr{pluk-sam}).
+   A few examples illustrate several common and useful pluk applications, followed by systematic documentation.
+   All examples throughout can be run under \v{doc/data} in the pluk source repository.
+   The full option reference is under \secref{options}.
+   }
 \begin{itemize}{
    {flow}{compact}
    {interitem}{0}
@@ -58,11 +66,11 @@ The examples can be run under \v{doc/data} in the pluk source repository.}
 \: \par{The example files are in \datadir; \readme has a short tour.}
 
 \par{
-   Column names are taken from the input data as the default. The first (non-skipped) input row
+   Column names are taken from the input data. The first (non-skipped) input row
    is taken as the header. For data lacking a header row, use \v{-k}. In this case column names
    are the indexes 1, 2 ... \v{<NUM>} where \v{<NUM>} is the number of columns.}
 
-\par{Pluk accepts options, then arguments. The four types of arguments are:}
+\par{Pluk accepts options, then specs (specifications). The four types of spec are:}
 \begin{itemize}{
    {margintop}{0}
    {flow}{compact}
@@ -101,17 +109,16 @@ The examples can be run under \v{doc/data} in the pluk source repository.}
 
 \end{itemize}
 
-\par{Column names and specifications, filters and computes can be intermingled.
-  Computes are executed in the order that they are specified. Later (reading left to right) computes can refer to all input columns
+\par{Column name selections (single, regex or range), filters and computes can be intermingled.
+  Computes are executed in the order that they are specified. Later computes can refer to all input columns
   and all earlier computed values. Pre-compute filters (\v{@@}) are evaluated in the order that they are specified,
-  as are post-compute filters (\v{@}). Post-compute filters can refer to computes that are not yet
-  specified (reading left to right).
+  as are post-compute filters (\v{@}). Post-compute filters can refer to computes that have not yet been specified.
   }
 
 \sec{selecting-columns}{COLUMNS}
 
 \par{
-   Columns are output in argument order. Wherever a column is named (output, filter,
+   Columns are output in the order given. Wherever a column is named (output, filter,
    compute), these forms work:}
 
 \begin{itemize}{{flow}{compact}{textindent}{10}}
@@ -307,14 +314,22 @@ pluk: assertion @assert@ripeness/ge/0.65 failed: column ripeness value [0.61] at
 
 \sec{computes}{COMPUTES}
 
-\par{
-   \v{NAME::SPEC} computes column \v{NAME} and outputs it, where the argument stands (with
-   \v{-A}: after the input columns). \v{NAME:=SPEC} computes it without output.
-   \v{::SPEC} outputs under a generated name (\v{PLUKAAAAA}, \v{PLUKAAAAB}, ...). A computed
-   column can be used by later computes and by \v{@} filters.}
+\begin{itemize}{{flow}{compact}{textindent}{10}}
+\item\car{\v{NAME::COMP} computes column \v{NAME} and outputs it.
+   }
+\item\car{\v{NAME:=COMP} computes it without output. In both cases \v{NAME} is available
+   for later computes.
+   }
+\item\car{\v{::COMP} (computes without a user-specified name) can be used if no headers are needed, e.g. with \v{-h} (dropping headers),
+   or if no headers are available, e.g. with \v{-k}.
+   Pluk will generate names internally for such columns \- \v{PLUKAAAAA}, \v{PLUKAAAAB} and so on.
+   }
+\end{itemize}
+
+A computed column can be used by later computes and by any \v{@} filter wherever it occurs.
 
 \par{
-   \v{SPEC} is read left to right and works on a stack:}
+   \v{COMP} is read left to right and works on a stack:}
 
 \begin{itemize}{{flow}{compact}{textindent}{10}}
 \item{\v{^VALUE}}
@@ -327,7 +342,7 @@ pluk: assertion @assert@ripeness/ge/0.65 failed: column ripeness value [0.61] at
 \end{itemize}
 
 \par{
-   A \v{SPEC} starting with a name starts with \v{:} (\v{kg^2,mul} is \v{:kg^2,mul}). What is
+   A \v{COMP} starting with a name starts with \v{:} (\v{kg^2,mul} is \v{:kg^2,mul}). What is
    left on the stack at the end is concatenated.}
 
 \console{
@@ -351,17 +366,17 @@ Chen    27.98  tree-A07
    any number of times. Earlier computes see the old value. \v{NAME} may be a list,
    \v{+REGEX} or range: each column is changed.
 \item{\v{__}}
-   in \v{SPEC}: the compute's own column, the value being replaced.
+   in \v{COMP}: the compute's own column, the value being replaced.
 \item{\v{-w}}
    remove white space from filters and computes before reading them (a space in a value is
    then \v{%20}).
 \end{itemize}
 
 \begin{itemize}{{flow}{cascade}}
-\item{\v{P/SPEC/S::...}}
-   for each column of \v{SPEC} (\v{__}), a new column named \v{P} + name + \v{S}; \v{P} or
-   \v{S} may be empty. \v{P//SPEC//S} also outputs each original before its new column.
-   With a \v{+REGEX} as \v{SPEC}, capture group 1 replaces the name.
+\item{\v{P/SELECT/S::...}}
+   for each column of \v{SELECT} (\v{__}), a new column named \v{P} + name + \v{S}; \v{P} or
+   \v{S} may be empty. \v{P//SELECT//S} also outputs each original before its new column.
+   With a \v{+REGEX} as \v{SELECT}, capture group 1 replaces the name.
 \item{\v{--seed=N}}
    seed for \v{rand}; otherwise the clock.
 \end{itemize}
@@ -434,8 +449,8 @@ Bert    pear   green
    Joins run first, in command-line order; \v{KEY} may be a column of an earlier join.
 \item{\v{--join-inner^KEY=FILE}}
    as \v{--join}, rejecting rows whose key is not found (as an \v{@@} filter would).
-\item{\v{--join^KEY/SPEC=FILE}}
-   append only the columns of \v{SPEC}; \v{P/SPEC/S} renames them, as for computes. A
+\item{\v{--join^KEY/SELECT=FILE}}
+   append only the columns of \v{SELECT}; \v{P/SELECT/S} renames them, as for computes. A
    joined name that exists already is an error.
 \item{\v{--join-missing=VALUE}}
    \v{VALUE} instead of \v{NA} for keys not found; \v{__EXIT__} makes them an error.
@@ -621,63 +636,6 @@ exit 1
 pluk: -C2: expected 2 output rows, found 1
 }
 
-\sec{recipes}{EXAMPLES}
-
-\par{
-   Price the harvest, one file per season (season from a table, price from a list, 0 if
-   none):}
-
-\console{
-$ pluk --fd-PRICE/0=prices.txt --td=fruits.txt -q --demux=f f:=fruit^season,map^.txt,cat picker fruit kg value::kg:fruit^PRICE,map,mul^2,dd < harvest.txt
-$ cat summer.txt
-picker  fruit   kg   value
-Dora    plum    6.4  0.00
-Eamon   cherry  3.2  28.80
-Hilde   plum    7.9  0.00
-}
-
-\par{
-   First row per fruit and tree, repeats to a file:}
-
-\console{
-$ pluk --rejected=repeats.txt picker fruit tree k:=fruit:tree^/,join n:=k,occno @n/eq/1 < harvest.txt
-picker  fruit   tree
-Annie   apple   A12
-Bert    pear    P03
-Chen    apple   A07
-Dora    plum    U11
-Eamon   cherry  C02
-Gus     pear    P08
-Hilde   plum    U02
-$ cat repeats.txt
-picker  fruit  tree
-Fenna   apple  A12
-}
-
-\par{
-   Difference with the previous row:}
-
-\console{
-$ pluk --pstore picker kg diff::kg^kg,pload,sub^1,dd < harvest.txt
-picker  kg    diff
-Annie   14.5  NA
-Bert    9.0   -5.5
-Chen    22.1  13.1
-...
-}
-
-\par{
-   Add tags \v{XE} (edits) and \v{XL} (aligned bases) to SAM records, \v{NA} left out:}
-
-\console{
-$ pluk -q --sam-header/transgene.fa -A e:=,aln_nedit_pia^XE.i,xch,sam_put l:=,aln_nmatch^XL.i,xch,sam_put < align.sam
-@SQ	SN:transgene	LN:53
-read1  0    transgene  9   60  3S22M3I8M3D9M  *  0  0  CCAGCTTAACGGTACAATGAGCTAGTTTCTAAGGTTTGCAATTCG  *                    NM:i:7   AS:i:30  XE:i:7  XL:i:39
-read1  256  transgene  20  0   20S25M         *  0  0  *                                              *                    NM:i:12  XE:i:22  XL:i:25
-read2  16   transgene  30  60  2H4S12M3S      *  0  0  GGTTGCTAAAGTTCCACCC                            IIIIIIIIIIIIIIIIIII  NM:i:1   XE:i:1   XL:i:12
-read3  4    *          0   0   *              *  0  0  ACGTTGCAAGGT                                   *
-}
-
 \sec{notes}{NOTES}
 
 \par{
@@ -690,4 +648,6 @@ read3  4    *          0   0   *              *  0  0  ACGTTGCAAGGT             
    pluk is a Rust reimplementation of \aref{http://github.com/micans/pick}{pick}, a Perl
    program by \aref{http://github.com/micans}{Stijn van Dongen}. The code was written by
    Claude (Anthropic) in dialogue with Stijn, in steps recorded in \v{plan/}. Nearly all
-   pick command lines are valid pluk command lines; \xr{pluk-pick} lists the differences.}
+   pick command lines are valid pluk command lines; \xr{pluk-pick} lists the differences.
+   }
+
