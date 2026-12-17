@@ -1,6 +1,7 @@
-\: The man page pluk(1), the user guide (docstep3 decisions 2 and 6): NAME, the text
-\: in parts/pluk.azm (also input by pluk-manual.azm), SEE ALSO. References to the
-\: other pages come from pluk-manual's table ({xrefs}), made first (the Makefile).
+\: The man page pluk(1) (docstep3 decisions 2 and 6): NAME, the text in
+\: parts/pluk-devel.azm (also input by pluk-manual.azm; the old parts/pluk.azm is no
+\: longer input, plan/doc-restructure.txt), SEE ALSO. References to the other pages
+\: come from pluk-manual's table ({xrefs}), made first (the Makefile).
 
 \import{pud2/man.zmm}
 \import{pluk.zmm}
@@ -28,6 +29,6 @@
 
 \sec{pluk-seealso}{SEE ALSO}
 
-\par{\xr{pluk-sam}, \xr{pluk-pick}, \xr{pluk-options}, \xr{pluk-ops}.}
+\par{\xr{pluk-sam}, \xr{pluk-pick}, \xr{pluk-ops}.}
 
 \end{pud::man}

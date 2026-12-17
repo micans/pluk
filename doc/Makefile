@@ -1,21 +1,22 @@
 # The pluk documentation, written in zoem with the aephea2/pud2 macros
 # (zoem/plan/docstep3.txt, docstep4.txt). Sources in src/; zoem works in build/.
 #
-#   make         pluk-manual.md, the all-in-one manual in Markdown (committed, so that
-#                pluk's make test needs no zoem); html/, the six HTML pages with the
-#                stylesheet beside them and the data files in html/data; man/, man1/pluk.1 and
-#                man7/pluk-*.7 (man -M doc/man pluk-sam)
+#   make         html/, the four HTML pages with the stylesheet beside them and the
+#                data files in html/data; man/, man1/pluk.1 and man7/pluk-*.7
+#                (man -M doc/man pluk-sam)
 #   make check   lint the sources for Markdown (tools/azmlint.py), the man pages
 #                through groff and mandoc, the HTML pages through tidy and their links
-#                (tools/htmllinks.py); on pluk-manual.md: the console examples, the
-#                operator and option references against pluk (pluk/test's doccheck.py,
-#                opscheck.py, optcheck.py --strict, as pluk's make test runs them);
-#                and make optest
+#                (tools/htmllinks.py); and make optest
 #   make optest  the operator entry test page test/optest.azm (pluk.zmm's \op), in
 #                build/test/: groff, tidy, opscheck.py and doccheck.py
-#   make update  write the actual output of failing examples back into the parts
-#                (tools/azmupdate.py); then make
+#   make update  disabled during the restructuring
 #   make clean   remove build/, html/ and man/ (not pluk-manual.md)
+#
+# The documentation restructuring (plan/doc-restructure.txt), phase 2: the pages are
+# being rewritten. pluk-manual.md is frozen (no longer made; pluk's make test still
+# checks it); the all-in-one pluk-manual.azm is made for its reference tables only.
+# Off until phase 3: the checks of the console examples, the operator and the option
+# references of the pages (doccheck.py, opscheck.py, optcheck.py), and make update.
 #
 # The data files the examples use are in data/ (docstep4 item 1b), copied into
 # html/data/; the documents link to data/<file>. The examples run in data/ and name the
@@ -37,22 +38,15 @@ MACDIR   = ../zoem/mac
 export ZOEMSEARCHPATH := $(abspath $(MACDIR)):$(CURDIR)/src:$(CURDIR)/$(BUILD)
 export ZOEM
 
-# The manual (docstep3 decisions 2 and 6): five man pages, each a wrapper
-# src/<page>.azm around its text src/parts/<page>.azm, and the all-in-one
-# src/pluk-manual.azm, which inputs every part. The all-in-one is made first, in all
-# three devices: the wrappers load its reference table for their device
-# (pluk-manual.<device>.zmr), for references to the other pages. Its Markdown is
-# pluk-manual.md, its HTML the all-in-one web page; its roff output only feeds the
-# table.
-PAGES    = pluk.1 pluk-sam.7 pluk-pick.7 pluk-options.7 pluk-ops.7
-NAMES    = $(basename $(PAGES))
-PARTS    = $(NAMES:%=src/parts/%.azm)
-
-# Draft pages (pluk-devel, the man-page-style rework of pluk(1)): a wrapper and a part
-# like the pages above, published as HTML and man page, but not in the all-in-one, so
-# pluk-manual.md, its example checks and make update do not see them.
-DEVEL    = pluk-devel.1
-DEVPARTS = $(patsubst %,src/parts/%.azm,$(basename $(DEVEL)))
+# The manual (docstep3 decisions 2 and 6): four man pages, each a wrapper
+# src/<page>.azm around its text src/parts/<page>.azm (pluk(1): parts/pluk-devel.azm;
+# the old parts/pluk.azm is no longer input), and the all-in-one src/pluk-manual.azm,
+# which inputs every part. The all-in-one is made first, in html and roff: the
+# wrappers load its reference table for their device (pluk-manual.<device>.zmr), for
+# references to the other pages. It is not published (plan/doc-restructure.txt).
+PAGES    = pluk.1 pluk-sam.7 pluk-pick.7 pluk-ops.7
+PARTS    = src/parts/pluk-devel.azm src/parts/pluk-sam.azm src/parts/pluk-pick.azm \
+           src/parts/pluk-ops.azm
 MANUAL   = $(BUILD)/pluk-manual
 MACROS   = $(wildcard $(MACDIR)/*/*.zmm) src/pluk.zmm
 STAMP    = $(BUILD)/stamp.version
@@ -62,9 +56,8 @@ STAMP    = $(BUILD)/stamp.version
 OPS      = $(BUILD)/ops.zmm
 
 DATA     = $(wildcard data/*)
-MD       = pluk-manual.md
-HTML     = $(patsubst %,html/%.html,$(basename $(PAGES) $(DEVEL))) html/pluk-manual.html
-MAN      = $(foreach p,$(PAGES) $(DEVEL),man/man$(subst .,,$(suffix $(p)))/$(p))
+HTML     = $(patsubst %,html/%.html,$(basename $(PAGES)))
+MAN      = $(foreach p,$(PAGES),man/man$(subst .,,$(suffix $(p)))/$(p))
 
 .PHONY: all check optest update clean FORCE
 
@@ -76,7 +69,7 @@ MAN      = $(foreach p,$(PAGES) $(DEVEL),man/man$(subst .,,$(suffix $(p)))/$(p))
 # intermediate files.
 .SECONDARY:
 
-all: $(MD) $(HTML) html/pluk.css $(DATA:%=html/%) $(MAN)
+all: $(HTML) html/pluk.css $(DATA:%=html/%) $(MAN)
 
 # The version, from pluk's Cargo.toml. Rewritten only when it changes, so that the
 # outputs are not rebuilt for nothing.
@@ -95,7 +88,7 @@ $(OPS): $(PLUK) tools/mkops.py | $(BUILD)
 # table of contents, and .zmr, the references) for the next run to read;
 # tools/runzoem.sh reruns it until they are stable.
 RUNZOEM  = sh $(CURDIR)/tools/runzoem.sh
-DEPS     = $(PARTS) $(DEVPARTS) $(STAMP) $(MACROS) $(OPS)
+DEPS     = $(PARTS) $(STAMP) $(MACROS) $(OPS)
 
 # The all-in-one first (explicit rules: they take precedence over the patterns).
 $(MANUAL).7: src/pluk-manual.azm $(DEPS)
@@ -103,9 +96,6 @@ $(MANUAL).7: src/pluk-manual.azm $(DEPS)
 
 $(MANUAL).html: src/pluk-manual.azm $(DEPS)
 	cd $(BUILD) && $(RUNZOEM) html $(CURDIR)/$< $(notdir $@)
-
-$(MANUAL).md: src/pluk-manual.azm $(DEPS)
-	cd $(BUILD) && $(RUNZOEM) md $(CURDIR)/$< $(notdir $@)
 
 # The man pages, after the all-in-one of their device.
 $(BUILD)/%.1: src/%.azm $(DEPS) $(MANUAL).7
@@ -117,10 +107,7 @@ $(BUILD)/%.7: src/%.azm $(DEPS) $(MANUAL).7
 $(BUILD)/%.html: src/%.azm $(DEPS) $(MANUAL).html
 	cd $(BUILD) && $(RUNZOEM) html $(CURDIR)/$< $(notdir $@)
 
-# The outputs, from build/ to their places.
-$(MD): $(MANUAL).md
-	cp $< $@
-
+# The outputs, from build/ to their places. (pluk-manual.md is frozen: no rule makes it.)
 html/%.html: $(BUILD)/%.html | html
 	cp $< $@
 
@@ -142,7 +129,7 @@ man/man7/%.7: $(BUILD)/%.7 | man/man7
 # warning level, its 'skipping paragraph macro' left out (a break or space next to a
 # heading or a blank line that mandoc drops; the output is right).
 check: all optest
-	$(PYTHON) tools/azmlint.py $(PARTS) $(DEVPARTS)
+	$(PYTHON) tools/azmlint.py $(PARTS)
 	@for f in $(MAN); do \
 	  w=$$(groff -t -ww -z -Tutf8 -man $$f 2>&1); \
 	  if [ -n "$$w" ]; then echo "$$f: $$w"; exit 1; fi; \
@@ -156,9 +143,7 @@ check: all optest
 	@for f in $(HTML); do tidy -q -e $$f || exit 1; done; \
 	  echo "check: tidy clean ($(words $(HTML)) pages)"
 	$(PYTHON) tools/htmllinks.py $(HTML)
-	$(PYTHON) -B $(CHECKS)/doccheck.py $(PLUK) --in data $(MD)
-	$(PYTHON) -B $(CHECKS)/opscheck.py $(PLUK) $(MD)
-	$(PYTHON) -B $(CHECKS)/optcheck.py --strict $(PLUK) $(MD)
+	@echo "check: examples, operator and option references off (plan/doc-restructure.txt)"
 
 # The operator entry test page (docstep3 item 3; in zoem/test until docstep5 item 2,
 # where it was the one test of the aephea2 working copy that needed pluk). A few
@@ -190,11 +175,13 @@ $(OPTEST).md: test/optest.azm $(STAMP) $(MACROS) $(OPS)
 	cd $(BUILD)/test && $(RUNZOEM) md $(CURDIR)/$< $(notdir $@)
 
 # The expected output of failing examples rewritten in the parts from pluk's actual
-# output. azmupdate.py pairs the examples of pluk-manual.md with those of the parts,
-# taken in the order of pluk-manual.azm (PARTS). pluk-manual.md is remade first, so
-# that it matches the parts; then make again for the outputs.
-update: $(MD)
-	$(PYTHON) -B tools/azmupdate.py $(PLUK) --in data $(MD) $(PARTS)
+# output (tools/azmupdate.py). Disabled during the restructuring: azmupdate.py pairs
+# the examples of pluk-manual.md with those of the parts in order, and the frozen
+# pluk-manual.md no longer matches the parts, so it would write wrong outputs into
+# the sources. Back in phase 3, on the per-page Markdown (plan/doc-restructure.txt).
+update:
+	@echo "make update is disabled during the restructuring (plan/doc-restructure.txt)" >&2
+	@exit 1
 
 clean:
 	rm -rf $(BUILD) html man

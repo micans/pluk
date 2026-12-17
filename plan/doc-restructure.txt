@@ -1,0 +1,85 @@
+The documentation restructuring (doc/, 2026-12). Not a step: a running record of what
+was decided, what changed and what is open.
+
+Aim
+  pluk(1) (doc/src/parts/pluk-devel.azm) becomes the main manual in man page style: a
+  workable intro for readers new to pluk and a reference for those looking something
+  up. Each section opens for the scanner (what the spec type does, a short example)
+  and continues as reference (tagged entries). Most examples leave pluk(1); a later
+  pluk-intro(7) may bring some back, possibly with another dataset.
+
+  The all-in-one manual (pluk-manual.azm, pluk-manual.md, pluk-manual.html) is likely
+  to be dropped as a document: parts that read well both alone and in sequence are
+  hard to keep. For now it is kept for its reference tables only.
+
+Decisions
+  1. The option reference (the page pluk-options(7), parts/pluk-options.azm) moves
+     into pluk(1), as the section OPTIONS right after COMPUTES. Its sections became
+     \sec2 with their ids opt-* kept; its DESCRIPTION (id options-description, not
+     referenced) became the paragraph of OPTIONS. OPTIONS stays an index: option, one
+     line, pointer to the section that explains it.
+  2. pluk-manual.azm is made for its reference tables only (html and roff), which the
+     wrappers load ({xrefs}{pluk-manual}) for references to other pages. Nothing of it
+     is published. Cross-page HTML links use <man>.html#id (pud::man::href), never the
+     all-in-one's page, so no macro change was needed.
+  3. Ids must be unique across the pages: a page prefers its own label over the
+     table's, silently, so a collision would misdirect the other pages.
+     tools/runzoem.sh already fails on 'label .. already defined' (and on an unknown
+     id, '[REF]'); the all-in-one build is where a collision between pages shows.
+  4. doc/pluk-manual.md is frozen: no rule makes it any more. pluk/test keeps
+     checking it (doccheck, opscheck, optcheck --strict) and README.md, unchanged.
+  5. Off in doc's make check until phase 3: doccheck (console examples), opscheck,
+     optcheck. make update is disabled: azmupdate.py pairs the examples of
+     pluk-manual.md with the parts in order, and with the frozen file it would write
+     wrong outputs into the sources.
+  6. Per-page Markdown goes to doc/md/*.md, in phase 3.
+  7. pud2 work (Markdown links across files) is postponed to phase 3.
+
+Phase 1: set-up (done)
+  - parts/pluk-devel.azm: OPTIONS after COMPUTES (decision 1); header comment.
+  - Removed src/pluk-options.azm, src/parts/pluk-options.azm and the draft wrapper
+    src/pluk-devel.azm (src/pluk.azm inputs parts/pluk-devel.azm).
+  - The SEE ALSO lines of pluk, pluk-sam, pluk-pick, pluk-ops: \xr{pluk-options} gone.
+  - pluk-manual.azm: inputs parts/pluk-devel.azm for pluk(1), no pluk-options page;
+    header comment.
+  - doc/Makefile: four pages (PAGES; PARTS listed explicitly, since pluk(1)'s part is
+    pluk-devel.azm); DEVEL/DEVPARTS gone; the all-in-one in html and roff only, no
+    html/pluk-manual.html; no rule for pluk-manual.md; check without doccheck,
+    opscheck, optcheck; update disabled; header comment.
+  - make clean; make check: groff, mandoc, tidy (4 pages), htmllinks, azmlint, optest
+    clean.
+  - parts/pluk.azm (the old guide: quick start, concepts, recipes, messages) is no
+    longer input anywhere; kept as material.
+
+Phase 2: editing (now)
+  The pages are rewritten; examples are left for later. Checked: unknown and
+  duplicate ids (zoem, runzoem.sh), HTML links (htmllinks.py), groff, mandoc, tidy,
+  azmlint, optest. Not checked: whether a reference points to the right place (a
+  caption or a section's content changes: \secref{concepts} now reads SYNTAX
+  DETAILS). Possible aid: a report of each page's \secref and \xr with the caption
+  and page they resolve to.
+
+  Constraints while the freeze lasts:
+  - doc/data: add files freely, but do not change or remove the existing ones; the
+    frozen pluk-manual.md and README.md run on them in pluk's make test.
+  - A new option or operator in pluk makes optcheck or opscheck fail in pluk/test (on
+    the frozen file); then turn that check off there and record it here.
+  - The OPTIONS paragraph says the test suite checks the list against pluk --help;
+    untrue until phase 3.
+
+Phase 3: reinstate (with the example work)
+  1. pud2: Markdown links across files (\secref and \xr to <man>.md#id instead of an
+     anchor in the same document); record in zoem/plan.
+  2. Make doc/md/<page>.md from the wrappers (md device; the all-in-one in md again,
+     or merged tables); data links from doc/md/ to ../data/.
+  3. doc make check and pluk/test on doc/md/*.md: doccheck on all pages, optcheck on
+     pluk.md (SECTION regex to accept '## OPTIONS'), opscheck on pluk-ops.md. A link
+     check for the Markdown (htmllinks.py extended, or a sibling).
+  4. make update again, azmupdate.py pairing each page's Markdown with its own part.
+  5. Remove pluk-manual.md; remove data files nothing uses any more.
+  6. Update README.md, CLAUDE.md, pluk/test/README.txt, pluk/test/Makefile comments.
+
+Open
+  - The old guide parts/pluk.azm: material for pluk(1) and a possible pluk-intro(7).
+  - Reference-only all-in-one versus merged per-page tables (pud2, docstep material).
+  - Wording of the references in OPTIONS (some now point at a neighbouring section).

@@ -1,9 +1,11 @@
-\: The all-in-one pluk manual (docstep3 decisions 4-6): the five man pages in sequence,
-\: each started by \manpage (pud2) and its part. Made first, in all three devices:
-\: its reference tables pluk-manual.<device>.zmr are loaded by the man page wrappers
-\: ({xrefs}{pluk-manual}). Outputs: doc/pluk-manual.md (committed),
-\: doc/html/pluk-manual.html (the all-in-one web page), doc/build/pluk-manual.7 (only
-\: for its reference table; not shipped).
+\: The all-in-one pluk manual (docstep3 decisions 4-6), now for references only
+\: (plan/doc-restructure.txt): the man pages in sequence, each started by \manpage
+\: (pud2) and its part. Made first, in html and roff: its reference tables
+\: pluk-manual.<device>.zmr are loaded by the man page wrappers ({xrefs}{pluk-manual}),
+\: and its build is where an id defined on two pages is caught (tools/runzoem.sh).
+\: Nothing of it is published: build/pluk-manual.html and build/pluk-manual.7 stay in
+\: build/. doc/pluk-manual.md, made from it before the restructuring (with the old
+\: parts/pluk.azm and parts/pluk-options.azm), is frozen: pluk/test still checks it.
 
 \import{pud2/man.zmm}
 \import{pluk.zmm}
@@ -27,16 +29,13 @@
 \plukmanual{The pluk manual}
 
 \manpage{pluk}{1}{select, filter and compute table columns by name}
-\input{parts/pluk.azm}
+\input{parts/pluk-devel.azm}
 
 \manpage{pluk-sam}{7}{pluk on SAM and BAM: fields, bio operators, NA}
 \input{parts/pluk-sam.azm}
 
 \manpage{pluk-pick}{7}{differences between pluk and pick}
 \input{parts/pluk-pick.azm}
-
-\manpage{pluk-options}{7}{the pluk option reference}
-\input{parts/pluk-options.azm}
 
 \manpage{pluk-ops}{7}{the pluk operator reference}
 \input{parts/pluk-ops.azm}
