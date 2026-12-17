@@ -17,10 +17,10 @@
    \bf{pluk} processes tabular data: files with TAB-separated values.
    Using column names or indexes as variables it filters rows and columns, updates and computes new columns or
    constructs formatted output from the rows.
+   It processes input line-by-line and uses lazy evaluation where possible and thus is fast and low-memory.
 
    A \it{spec} is the name of a column to output, a compute (it contains \v{::} or \v{:=}) or a filter (it
-   starts with \v{@}).
-   Options and specs cannot be mixed.
+   starts with \v{@}).  Options and specs cannot be mixed.
 
    Pluk reads from STDIN and writes to STDOUT.
 
@@ -29,7 +29,7 @@
 \par{This manual describes all functionality of pluk except BAM/SAM support (\xr{pluk-sam}).
    A few examples illustrate several common and useful pluk applications, followed by systematic documentation.
    All examples throughout can be run under \v{doc/data} in the pluk source repository.
-   The full option reference is under \secref{options}.
+   The full option reference is under \secref{options}, grouped by functionality.
    }
 \begin{itemize}{
    {flow}{compact}
