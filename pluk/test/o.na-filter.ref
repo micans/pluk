@@ -41,8 +41,16 @@ fox	2	1.5
 3	NA	
 3	bar	6
 5	1	NA
-pluk: @x/gt/0: 1 row with a non-numeric value (not kept)
-pluk: 2 rows with input NA in a filter
+pluk: 1 row with input NA in a filter
+== -s @@x/gt/0 @@b/all/2
+x	y	b
+NA	1	3
+3	NA	
+3	bar	6
+5	1	NA
+		7
+pluk: @@x/gt/0: 1 row with a non-numeric value (not kept)
+pluk: @@b/all/2: 1 value not an integer (row not kept)
 == -q @x/gt/0
 x	y	b
 3	NA	

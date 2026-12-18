@@ -402,32 +402,43 @@ struct Filter<'d> {
 // Why a numeric test met no number (plan/step39.txt decisions 2-4): the first input cell
 // among the tested field and the :OTHER column that is not a number decides. A computed
 // column is not an input cell; its NA is not counted again.
+#[derive(Clone, Copy)]
 enum NotNumber {
     InputNa,        // NA or "": the overall counter
     Other,          // another value: the filter's own count
     Computed,       // only computed cells: not counted
 }
 
+// Why a filter did not pass, where it is counted: a value that was not a number, or
+// (bit filters) not an integer. Counted only if the stage rejects the row (with -o or
+// -s another filter can keep it).
+#[derive(Clone, Copy)]
+enum Cause {
+    NotNumber(NotNumber),
+    NotInteger,
+}
+
 impl Filter<'_> {
-    // The test must hold for every column; the first column that fails decides,
-    // and its reason is counted (so counts are per row, not per value). An input NA
-    // or "" sets *input_na, for the overall count of rows.
-    fn accept(&mut self, row: &Row, input_na: &mut bool) -> bool {
+    // The test must hold for every column; the first column that fails decides, and
+    // its cause is returned (so counts are per row, not per value). None: the row
+    // passes. Some(None): it fails, nothing to count.
+    fn accept(&self, row: &Row) -> Option<Option<Cause>> {
         match self.first_failure(row) {
-            None => true,
-            Some((k, Outcome::NotNumber)) => {
-                match self.not_number(row, self.columns[k]) {
-                    NotNumber::InputNa => *input_na = true,
-                    NotNumber::Other => self.n_not_numeric += 1,
-                    NotNumber::Computed => (),
-                }
-                false
-            }
-            Some((_, Outcome::NotInteger)) => {
-                self.n_nonint += 1;
-                false
-            }
-            Some(_) => false,
+            None => None,
+            Some((k, Outcome::NotNumber)) => Some(Some(Cause::NotNumber(self.not_number(row, self.columns[k])))),
+            Some((_, Outcome::NotInteger)) => Some(Some(Cause::NotInteger)),
+            Some(_) => Some(None),
+        }
+    }
+
+    // Count a cause of a row the stage rejected; an input NA or "" sets *input_na,
+    // for the overall count of rows.
+    fn count(&mut self, cause: Cause, input_na: &mut bool) {
+        match cause {
+            Cause::NotNumber(NotNumber::InputNa) => *input_na = true,
+            Cause::NotNumber(NotNumber::Other) => self.n_not_numeric += 1,
+            Cause::NotNumber(NotNumber::Computed) => (),
+            Cause::NotInteger => self.n_nonint += 1,
         }
     }
 
@@ -609,14 +620,15 @@ pub struct Filters<'d> {
     post_assert: Vec<Filter<'d>>,
     pre_or:      bool,
     post_or:     bool,
-    pub n_input_na: u64,    // rows with an input NA or "" in a numeric filter (both stages, once)
+    pub n_input_na: u64,    // rejected rows with an input NA or "" in a numeric filter (both stages, once)
     row_input_na: bool,     // this row, so far
+    pending: Vec<(usize, Cause)>,   // -o, -s: the causes of the filters that failed, counted on rejection
 }
 
 impl<'d> Filters<'d> {
     pub fn none() -> Filters<'d> {
         Filters { pre: Vec::new(), post: Vec::new(), pre_assert: Vec::new(), post_assert: Vec::new(),
-                  pre_or: false, post_or: false, n_input_na: 0, row_input_na: false }
+                  pre_or: false, post_or: false, n_input_na: 0, row_input_na: false, pending: Vec::new() }
     }
 
     // Resolve column names. As pick, a constant equal to a column name gives a hint;
@@ -704,10 +716,45 @@ impl<'d> Filters<'d> {
         Ok(self.stage(false, row))
     }
 
+    // AND: the first filter that fails rejects the row and its cause is counted. OR (-o,
+    // -s): the row is rejected only if every filter fails; then each counts its cause.
     fn stage(&mut self, pre: bool, row: &Row) -> bool {
         let (filters, or) = if pre { (&mut self.pre, self.pre_or) } else { (&mut self.post, self.post_or) };
         let mut input_na = false;
-        let kept = stage_accepts(filters, or, row, &mut input_na);
+        let kept = if filters.is_empty() {
+            true
+        } else if or {
+            self.pending.clear();
+            let mut kept = false;
+            for (i, f) in filters.iter().enumerate() {
+                match f.accept(row) {
+                    None => {
+                        kept = true;
+                        break;
+                    }
+                    Some(Some(cause)) => self.pending.push((i, cause)),
+                    Some(None) => (),
+                }
+            }
+            if !kept {
+                for &(i, cause) in &self.pending {
+                    filters[i].count(cause, &mut input_na);
+                }
+            }
+            kept
+        } else {
+            let mut kept = true;
+            for f in filters.iter_mut() {
+                if let Some(failure) = f.accept(row) {
+                    if let Some(cause) = failure {
+                        f.count(cause, &mut input_na);
+                    }
+                    kept = false;
+                    break;
+                }
+            }
+            kept
+        };
         if input_na && !self.row_input_na {
             self.row_input_na = true;
             self.n_input_na += 1;
@@ -744,17 +791,6 @@ fn check_all(assertions: &[Filter<'_>], row: &Row) -> Result<(), String> {
         a.check(row)?;
     }
     Ok(())
-}
-
-fn stage_accepts(filters: &mut [Filter<'_>], or: bool, row: &Row, input_na: &mut bool) -> bool {
-    if filters.is_empty() {
-        return true;
-    }
-    if or {
-        filters.iter_mut().any(|f| f.accept(row, input_na))
-    } else {
-        filters.iter_mut().all(|f| f.accept(row, input_na))
-    }
 }
 
 

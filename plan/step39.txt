@@ -52,7 +52,9 @@ Decisions
 
   5. Order of the end-of-run lines: the per-filter lines (@@ filters, then @ filters, each
      in argument order), the per-compute lines in SPEC order, then the overall counters,
-     filter before compute. A row counts once for the filter counter over both stages. All silenced by -q. Rows rejected by an @@ filter do not
+     filter before compute. A row counts once for the filter counter over both stages.
+     With -o or -s a filter counts a row only if its stage rejects it (decided after
+     item 3; before, a row kept by another filter was counted as 'not kept'). All silenced by -q. Rows rejected by an @@ filter do not
      reach the computes and are not counted there.
 
   6. NaN is unchanged (section 9): nan and inf are numbers for this purpose, and results

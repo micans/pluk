@@ -74,11 +74,15 @@ Item 3
   (n::,ref_trail3p_N @n/gt/1): by decision 4 the filter is now silent and the example
   shows the SAM report, which names the cause. The sentence above it ('the number of
   values that were not numbers is reported') is prose for item 4.
-- Not changed, pre-existing: with -o (a row is kept if it passes any @ filter) a filter
-  that met a non-number counts the row even when another filter keeps it, so '(not
-  kept)' can be wrong (o.na-filter, '-o @x/gt/0 @y/gt/0': the row fox 2 is kept and
-  counted). The old message said '(rows not kept)' in the same case. Raised with the
-  user.
+- -o and -s (a row is kept if it passes any filter of the stage): before this step a
+  filter that met a non-number counted the row even when another filter kept it, so
+  '(rows not kept)' could be wrong. Decided with the user after item 3: count only
+  rows the stage rejects. accept() now returns the cause instead of counting; the
+  stage counts it (AND: the first failing filter; OR: if every filter failed, each
+  its own cause, kept in a reused Vec, Filters::pending). This holds for the overall
+  input-NA counter too, so that a row kept by -o is not counted anywhere. Tests in
+  o.na-filter: '-o @x/gt/0 @y/gt/0' (the kept rows NA 1 and fox 2 no longer counted),
+  '-s @@x/gt/0 @@b/all/2' (a row failing both: each filter counts it).
 - New test o.na-filter: one and two columns, :OTHER (an NA on the right counts as
   input NA), a bit filter, @@ and @ on one row (counted once), an @ filter on a computed
-  column (silent), -o, -q, test in a compute, --rejected.
+  column (silent), -o, -s, -q, test in a compute, --rejected.
