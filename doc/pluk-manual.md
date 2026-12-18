@@ -437,7 +437,8 @@ $ pluk id x y @x/lt/:y < numbers.txt
 id  x    y
 B   -3   4
 D   0.1  0.2
-pluk: @x/lt/:y: 2 values not a number (rows not kept)
+pluk: @x/lt/:y: 1 row with a non-numeric value (not kept)
+pluk: 1 row with input NA in a filter
 $ printf 'k\nkg:x\n' | pluk -A @k=kg%3Ax
 k
 kg:x
@@ -1447,7 +1448,8 @@ A   7
 C   9223372036854775807
 D   0.1
 H   1e300
-pluk: @x/gt/0: 2 values not a number (rows not kept)
+pluk: @x/gt/0: 1 row with a non-numeric value (not kept)
+pluk: 1 row with input NA in a filter
 $ pluk -q id x @x/gt/0 < numbers.txt 2>&1
 id  x
 A   7
@@ -2064,7 +2066,7 @@ Filters:
   ```console
   $ pluk --sam 1 n::,ref_trail3p_N @n/gt/1 < mixed.sam
   read1   3
-  pluk: @n/gt/1: 1 value not a number (row not kept)
+  pluk: SAM values not available (NA) for 1 row: unmapped (FLAG 0x4, RNAME or CIGAR '*')
   ```
 
   A negated numeric filter (`/ne/`) fails on NA as well: NA is not a number that
@@ -4291,12 +4293,14 @@ $ pluk id x @x/lt/1 < numbers.txt
 id  x
 B   -3
 D   0.1
-pluk: @x/lt/1: 2 values not a number (rows not kept)
+pluk: @x/lt/1: 1 row with a non-numeric value (not kept)
+pluk: 1 row with input NA in a filter
 $ pluk id x y @x/lt/:y < numbers.txt
 id  x    y
 B   -3   4
 D   0.1  0.2
-pluk: @x/lt/:y: 2 values not a number (rows not kept)
+pluk: @x/lt/:y: 1 row with a non-numeric value (not kept)
+pluk: 1 row with input NA in a filter
 ```
 
 ### `/le/` <a id="filt-sles"></a>

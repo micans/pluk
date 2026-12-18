@@ -1,0 +1,71 @@
+== @x/gt/0
+x	y	b
+3	NA	
+3	bar	6
+5	1	NA
+pluk: @x/gt/0: 1 row with a non-numeric value (not kept)
+pluk: 2 rows with input NA in a filter
+== @x:y/gt/0
+x	y	b
+5	1	NA
+pluk: @x:y/gt/0: 2 rows with a non-numeric value (not kept)
+pluk: 3 rows with input NA in a filter
+== @x/lt/:y
+x	y	b
+pluk: @x/lt/:y: 2 rows with a non-numeric value (not kept)
+pluk: 3 rows with input NA in a filter
+== @b/all/2
+x	y	b
+NA	1	3
+3	bar	6
+		7
+pluk: @b/all/2: 1 value not an integer (row not kept)
+pluk: 2 rows with input NA in a filter
+== @@x/gt/0 @y/gt/0
+x	y	b
+5	1	NA
+pluk: @@x/gt/0: 1 row with a non-numeric value (not kept)
+pluk: @y/gt/0: 1 row with a non-numeric value (not kept)
+pluk: 3 rows with input NA in a filter
+== d:=x^1,add @d/gt/0
+x	y	b
+3	NA	
+3	bar	6
+5	1	NA
+pluk: d:=x^1,add: 1 row with a non-numeric value (NA)
+pluk: 2 rows with input NA in a compute
+== -o @x/gt/0 @y/gt/0
+x	y	b
+NA	1	3
+fox	2	1.5
+3	NA	
+3	bar	6
+5	1	NA
+pluk: @x/gt/0: 1 row with a non-numeric value (not kept)
+pluk: 2 rows with input NA in a filter
+== -q @x/gt/0
+x	y	b
+3	NA	
+3	bar	6
+5	1	NA
+== k::x^0^/gt/,test
+x	y	b	k
+NA	1	3	NA
+fox	2	1.5	NA
+3	NA		1
+3	bar	6	1
+5	1	NA	1
+		7	NA
+pluk: k::x^0^/gt/,test: 1 row with a non-numeric value (NA)
+pluk: 2 rows with input NA in a compute
+== --rejected
+x	y	b
+5	1	NA
+pluk: @x:y/gt/0: 2 rows with a non-numeric value (not kept)
+pluk: 3 rows with input NA in a filter
+x	y	b
+NA	1	3
+fox	2	1.5
+3	NA	
+3	bar	6
+		7

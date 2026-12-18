@@ -46,3 +46,39 @@ Item 2
 - New test o.na-compute: the seed, NA/""/other in two computes, a computed NA reused,
   string operators and test with ~eq~ on NA (no report), -i, a map, @@ before the
   computes, -q, a join fill, --group, an unmapped SAM read (only the SAM report).
+
+Item 3
+
+- The filter keeps its rule 'the first failing column decides, counted once per row'.
+  On a NotNumber the cause is found again (Filter::not_number): the first input cell
+  among the tested field and the :OTHER column that is not a number; NA or "" goes to
+  the overall counter, any other value to the filter's own count, and if only computed
+  cells are involved nothing is counted (decision 4). Re-parsing happens only on the
+  failure path; evaluate() and the compute operator test are unchanged (test counts on
+  the compute side, through Machine::num).
+- The overall filter counter is per row over both stages: Filters::pre resets a row
+  flag, each stage sets it, the counter increases the first time. A row rejected by a
+  join or the fill never reaches pre and is not counted.
+- Messages: the per-filter line has one form for one or several columns ('N rows with
+  a non-numeric value (not kept)'); the two old forms ('N values not a number (rows not
+  kept)', 'N rows with a value not a number (not kept)') are gone. The bit filters'
+  'not an integer' message is unchanged. Decision 5 was made precise as implemented
+  (filter lines in stage order, @@ then @).
+- Changed references (11), each reviewed: the message replaced; where NA or "" was among
+  the values, the count moves to the overall line (filter-ep-na: 3 values become 1 row
+  plus 2 input-NA rows; join-use: the join fill now only in the overall line;
+  filter-bit-nonint: '2 values' of one row become 1 row).
+- Documentation examples (decision 8, output lines only, in pluk-manual.md and the azm
+  sources): five, not two: pluk.azm (filters, recipes), pluk-ops.azm (/lt/ entry, two
+  examples), pluk-sam.azm (NA in SAM processing). The last filters a computed column
+  (n::,ref_trail3p_N @n/gt/1): by decision 4 the filter is now silent and the example
+  shows the SAM report, which names the cause. The sentence above it ('the number of
+  values that were not numbers is reported') is prose for item 4.
+- Not changed, pre-existing: with -o (a row is kept if it passes any @ filter) a filter
+  that met a non-number counts the row even when another filter keeps it, so '(not
+  kept)' can be wrong (o.na-filter, '-o @x/gt/0 @y/gt/0': the row fox 2 is kept and
+  counted). The old message said '(rows not kept)' in the same case. Raised with the
+  user.
+- New test o.na-filter: one and two columns, :OTHER (an NA on the right counts as
+  input NA), a bit filter, @@ and @ on one row (counted once), an @ filter on a computed
+  column (silent), -o, -q, test in a compute, --rejected.

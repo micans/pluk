@@ -96,7 +96,8 @@ impl Stages<'_> {
     }
 
     // NA in compute operands (plan/step39.txt decisions 2, 3, 5): per SPEC the rows with
-    // an input value that is not a number, then the rows with an input NA or "".
+    // an input value that is not a number (after the filter lines), then the rows with an
+    // input NA or "" in a filter and in a compute.
     fn report_compute_na(&self) {
         let plural = |n: u64| if n == 1 { "" } else { "s" };
         for (spec, &n) in self.machine.n_not_numeric.iter().enumerate() {
@@ -106,9 +107,10 @@ impl Stages<'_> {
             let text = self.computes.iter().find(|c| c.spec == spec).map_or(Vec::new(), |c| c.text.clone());
             note::note!("pluk: {}: {} row{} with a non-numeric value (NA)", String::from_utf8_lossy(&text), n, plural(n));
         }
-        let n = self.machine.n_input_na;
-        if n > 0 {
-            note::note!("pluk: {} row{} with input NA in a compute", n, plural(n));
+        for (n, stage) in [(self.filters.n_input_na, "filter"), (self.machine.n_input_na, "compute")] {
+            if n > 0 {
+                note::note!("pluk: {} row{} with input NA in a {}", n, plural(n), stage);
+            }
         }
     }
 }

@@ -1,3 +1,4 @@
 5	1
 nan	1
-pluk: @x/epx/:y: 3 values not a number (rows not kept)
+pluk: @x/epx/:y: 1 row with a non-numeric value (not kept)
+pluk: 2 rows with input NA in a filter

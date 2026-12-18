@@ -1487,12 +1487,14 @@ $ pluk id x @x/lt/1 < numbers.txt
 id  x
 B   -3
 D   0.1
-pluk: @x/lt/1: 2 values not a number (rows not kept)
+pluk: @x/lt/1: 1 row with a non-numeric value (not kept)
+pluk: 1 row with input NA in a filter
 $ pluk id x y @x/lt/:y < numbers.txt
 id  x    y
 B   -3   4
 D   0.1  0.2
-pluk: @x/lt/:y: 2 values not a number (rows not kept)
+pluk: @x/lt/:y: 1 row with a non-numeric value (not kept)
+pluk: 1 row with input NA in a filter
 }
 
 \op{/le/}

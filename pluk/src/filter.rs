@@ -395,18 +395,32 @@ struct Filter<'d> {
     operand: Operand<'d>,
     extra:   Vec<u8>,   // ~hasval~: the value to compare with
     band:    Num,       // /ep/ /om/: eps or k
-    n_na:    u64,       // rows not kept because a value was not a number
+    n_not_numeric: u64, // rows not kept because an input value was not a number, nor NA or ""
     n_nonint: u64,      // rows not kept because a value was not an integer (bit tests)
+}
+
+// Why a numeric test met no number (plan/step39.txt decisions 2-4): the first input cell
+// among the tested field and the :OTHER column that is not a number decides. A computed
+// column is not an input cell; its NA is not counted again.
+enum NotNumber {
+    InputNa,        // NA or "": the overall counter
+    Other,          // another value: the filter's own count
+    Computed,       // only computed cells: not counted
 }
 
 impl Filter<'_> {
     // The test must hold for every column; the first column that fails decides,
-    // and its reason is counted (so counts are per row, not per value).
-    fn accept(&mut self, row: &Row) -> bool {
+    // and its reason is counted (so counts are per row, not per value). An input NA
+    // or "" sets *input_na, for the overall count of rows.
+    fn accept(&mut self, row: &Row, input_na: &mut bool) -> bool {
         match self.first_failure(row) {
             None => true,
-            Some((_, Outcome::NotNumber)) => {
-                self.n_na += 1;
+            Some((k, Outcome::NotNumber)) => {
+                match self.not_number(row, self.columns[k]) {
+                    NotNumber::InputNa => *input_na = true,
+                    NotNumber::Other => self.n_not_numeric += 1,
+                    NotNumber::Computed => (),
+                }
                 false
             }
             Some((_, Outcome::NotInteger)) => {
@@ -415,6 +429,20 @@ impl Filter<'_> {
             }
             Some(_) => false,
         }
+    }
+
+    fn not_number(&self, row: &Row, column: usize) -> NotNumber {
+        let other = match self.operand {
+            Operand::Column(j) => Some(j),
+            _ => None,
+        };
+        for c in std::iter::once(column).chain(other) {
+            let cell = row.field(c);
+            if c < row.n_fields() && num::parse_num(cell).is_none() {
+                return if cell.is_empty() || cell == b"NA" { NotNumber::InputNa } else { NotNumber::Other };
+            }
+        }
+        NotNumber::Computed
     }
 
     // The position (in self.columns) of the first column that does not pass, and
@@ -581,12 +609,14 @@ pub struct Filters<'d> {
     post_assert: Vec<Filter<'d>>,
     pre_or:      bool,
     post_or:     bool,
+    pub n_input_na: u64,    // rows with an input NA or "" in a numeric filter (both stages, once)
+    row_input_na: bool,     // this row, so far
 }
 
 impl<'d> Filters<'d> {
     pub fn none() -> Filters<'d> {
         Filters { pre: Vec::new(), post: Vec::new(), pre_assert: Vec::new(), post_assert: Vec::new(),
-                  pre_or: false, post_or: false }
+                  pre_or: false, post_or: false, n_input_na: 0, row_input_na: false }
     }
 
     // Resolve column names. As pick, a constant equal to a column name gives a hint;
@@ -646,7 +676,7 @@ impl<'d> Filters<'d> {
             let band = spec.band.unwrap_or(Num::I(0));
             let column_names = columns.iter().map(|&c| names.name(c).to_vec()).collect();
             let filter = Filter { text: spec.text.clone(), columns, names: column_names, op: spec.op, operand, extra, band,
-                                  n_na: 0, n_nonint: 0 };
+                                  n_not_numeric: 0, n_nonint: 0 };
             match (spec.stage, spec.assert) {
                 (Stage::Pre, false)  => filters.pre.push(filter),
                 (Stage::Post, false) => filters.post.push(filter),
@@ -662,30 +692,47 @@ impl<'d> Filters<'d> {
     // first checks its assertions: Err describes the first assertion that fails. So
     // @@assert@ sees every row, and @assert@ every row that passes the @@ filters
     // (as pick).
+    // A row with an input NA or "" in either stage counts once (n_input_na).
     pub fn pre(&mut self, row: &Row) -> Result<bool, String> {
+        self.row_input_na = false;
         check_all(&self.pre_assert, row)?;
-        Ok(stage_accepts(&mut self.pre, self.pre_or, row))
+        Ok(self.stage(true, row))
     }
 
     pub fn post(&mut self, row: &Row) -> Result<bool, String> {
         check_all(&self.post_assert, row)?;
-        Ok(stage_accepts(&mut self.post, self.post_or, row))
+        Ok(self.stage(false, row))
     }
 
-    // Per filter, the number of rows not kept because a value was not a number,
-    // or (bit filters) not an integer, for the end-of-run report. With one column
-    // a row has one value, and the message says so.
+    fn stage(&mut self, pre: bool, row: &Row) -> bool {
+        let (filters, or) = if pre { (&mut self.pre, self.pre_or) } else { (&mut self.post, self.post_or) };
+        let mut input_na = false;
+        let kept = stage_accepts(filters, or, row, &mut input_na);
+        if input_na && !self.row_input_na {
+            self.row_input_na = true;
+            self.n_input_na += 1;
+        }
+        kept
+    }
+
+    // Per filter, the number of rows not kept because an input value was not a number
+    // (NA and "" aside: n_input_na), or (bit filters) not an integer, for the end-of-run
+    // report (plan/step39.txt decision 3). With one column a row has one value, and
+    // the integer message says so.
     pub fn report_na(&self) {
         for f in self.pre.iter().chain(&self.post) {
-            for (n, what) in [(f.n_na, "a number"), (f.n_nonint, "an integer")] {
-                if n > 0 {
-                    let s = if n == 1 { "" } else { "s" };
-                    let text = String::from_utf8_lossy(&f.text);
-                    if f.columns.len() == 1 {
-                        crate::note::note!("pluk: {}: {} value{} not {} (row{} not kept)", text, n, s, what, s);
-                    } else {
-                        crate::note::note!("pluk: {}: {} row{} with a value not {} (not kept)", text, n, s, what);
-                    }
+            let text = String::from_utf8_lossy(&f.text);
+            let n = f.n_not_numeric;
+            if n > 0 {
+                crate::note::note!("pluk: {}: {} row{} with a non-numeric value (not kept)", text, n, if n == 1 { "" } else { "s" });
+            }
+            let n = f.n_nonint;
+            if n > 0 {
+                let s = if n == 1 { "" } else { "s" };
+                if f.columns.len() == 1 {
+                    crate::note::note!("pluk: {}: {} value{} not an integer (row{} not kept)", text, n, s, s);
+                } else {
+                    crate::note::note!("pluk: {}: {} row{} with a value not an integer (not kept)", text, n, s);
                 }
             }
         }
@@ -699,14 +746,14 @@ fn check_all(assertions: &[Filter<'_>], row: &Row) -> Result<(), String> {
     Ok(())
 }
 
-fn stage_accepts(filters: &mut [Filter<'_>], or: bool, row: &Row) -> bool {
+fn stage_accepts(filters: &mut [Filter<'_>], or: bool, row: &Row, input_na: &mut bool) -> bool {
     if filters.is_empty() {
         return true;
     }
     if or {
-        filters.iter_mut().any(|f| f.accept(row))
+        filters.iter_mut().any(|f| f.accept(row, input_na))
     } else {
-        filters.iter_mut().all(|f| f.accept(row))
+        filters.iter_mut().all(|f| f.accept(row, input_na))
     }
 }
 

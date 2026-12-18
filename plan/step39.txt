@@ -50,8 +50,9 @@ Decisions
         operator, --quant steps) are not row cells and are not counted here; --quant
         steps are checked when the file is read.
 
-  5. Order of the end-of-run lines: per-compute and per-filter lines in SPEC order, then
-     the two overall counters. All silenced by -q. Rows rejected by an @@ filter do not
+  5. Order of the end-of-run lines: the per-filter lines (@@ filters, then @ filters, each
+     in argument order), the per-compute lines in SPEC order, then the overall counters,
+     filter before compute. A row counts once for the filter counter over both stages. All silenced by -q. Rows rejected by an @@ filter do not
      reach the computes and are not counted there.
 
   6. NaN is unchanged (section 9): nan and inf are numbers for this purpose, and results

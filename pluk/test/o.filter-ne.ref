@@ -3,4 +3,5 @@ x	y
 1e1	d
 inf	g
 nan	h
-pluk: @x/ne/5: 2 values not a number (rows not kept)
+pluk: @x/ne/5: 1 row with a non-numeric value (not kept)
+pluk: 1 row with input NA in a filter

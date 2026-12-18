@@ -601,7 +601,7 @@ read2   NA   2   NA   NA
 \console{
 $ pluk --sam 1 n::,ref_trail3p_N @n/gt/1 < mixed.sam
 read1   3
-pluk: @n/gt/1: 1 value not a number (row not kept)
+pluk: SAM values not available (NA) for 1 row: unmapped (FLAG 0x4, RNAME or CIGAR '*')
 }
 
    \car{A negated numeric filter (\v{/ne/}) fails on NA as well: NA is not a number that

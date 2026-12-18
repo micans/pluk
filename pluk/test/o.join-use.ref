@@ -3,7 +3,7 @@ Ann	4	mammal	8
 Bob	4	mammal	8
 Inky	6	insect	12
 John	6	insect	12
-pluk: @legs/gt/2: 5 values not a number (rows not kept)
+pluk: 5 rows with input NA in a filter
 pluk: 5 rows with input NA in a compute
 name	legs	r
 Esme	2	5
