@@ -43,7 +43,7 @@ Decisions
      produced it reported its operands, or its NA has a cause of its own (idiv by zero,
      an unmapped read in SAM). Which columns are computed is known at compile time; a
      compute that overwrites an input column makes it computed from that compute on.
-     Proposed for discussion:
+     Agreed (before item 1 was committed):
      a. A left-join fill (the NA written for a missing key, JOIN.design.txt section 5)
         counts as input NA: it is missing data, not a result of the user's computes.
      b. Values from files read for an operator (a --dict value given to a numeric
@@ -57,17 +57,16 @@ Decisions
   6. NaN is unchanged (section 9): nan and inf are numbers for this purpose, and results
      computed from valid input are not reported.
 
-  7. Open: a note for each of the first 5 rows with a non-numeric value (as the SAM fill,
-     step17, and replaced input tags, step25), with the row number. Proposed: no. The
-     counters stay end-of-run only and assertions (/ISNUM in a separate run) locate rows;
+  7. No note for each of the first 5 rows with a non-numeric value (as the SAM fill,
+     step17, and replaced input tags, step25, have). The counters stay end-of-run only and assertions (/ISNUM in a separate run) locate rows;
      five notes per compute could be many lines with several computes.
 
   8. This step comes before the rest of doc restructuring phase 2 (the logical order: the
      documentation then describes the new messages). No examples are added to the
-     documentation in this step. Open: pluk-manual.md is frozen, but two existing console
+     documentation in this step. pluk-manual.md is frozen, but two existing console
      examples (filter section, recipes) show the current filter message, and doccheck
-     runs them in make test. Options: update their output lines in place, in
-     pluk-manual.md and the azm source; or exclude them from doccheck until phase 3.
+     runs them in make test: their output lines are updated in place, in pluk-manual.md
+     and the azm source (rather than excluding them from doccheck until phase 3).
 
 Items
 
