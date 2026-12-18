@@ -753,12 +753,17 @@ fn parse_join_spec(long: &[u8]) -> Result<JoinSpec, String> {
 // The naming part after KEY/ (plan/JOIN.design.txt section 3): SPEC, SPEC/S, P/SPEC/
 // or P/SPEC/S, as the renaming of computes; SPEC a column specification over the
 // table's columns. '//' is not accepted: P//SPEC//S keeps originals, which a join does
-// not have, and an empty SPEC (P//S) is written P/+.*/S. A literal '/' is %2F.
+// not have, and an empty SPEC (P//S) is written P/+.*/S. '//' directly after KEY (an
+// empty prefix) has its own message: a suffix alone is SPEC/S. A literal '/' is %2F.
 fn parse_join_naming(raw: &[u8]) -> Result<Naming, String> {
     if raw.is_empty() {
         return Err("empty naming part after KEY/ (SPEC, SPEC/S, P/SPEC/ or P/SPEC/S)".to_string());
     }
-    if raw.starts_with(b"/") || raw.windows(2).any(|w| w == b"//") {
+    if raw.starts_with(b"/") {
+        return Err("'//' after KEY: a join has no empty prefix; for a suffix alone write SPEC/S, \
+                    for neither SPEC (a literal / is written %2F)".to_string());
+    }
+    if raw.windows(2).any(|w| w == b"//") {
         return Err("'//' in a join: P//SPEC//S does not apply (there are no originals to keep), and for \
                     all columns write P/+.*/S (a literal / is written %2F)".to_string());
     }

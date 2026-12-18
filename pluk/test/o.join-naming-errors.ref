@@ -2,7 +2,7 @@
 pluk: --join^fx/=join-wide.txt: empty naming part after KEY/ (SPEC, SPEC/S, P/SPEC/ or P/SPEC/S)
 exit 1
 == --join^fx//legs/=join-wide.txt
-pluk: --join^fx//legs/=join-wide.txt: '//' in a join: P//SPEC//S does not apply (there are no originals to keep), and for all columns write P/+.*/S (a literal / is written %2F)
+pluk: --join^fx//legs/=join-wide.txt: '//' after KEY: a join has no empty prefix; for a suffix alone write SPEC/S, for neither SPEC (a literal / is written %2F)
 exit 1
 == --join^fx/p//s=join-wide.txt
 pluk: --join^fx/p//s=join-wide.txt: '//' in a join: P//SPEC//S does not apply (there are no originals to keep), and for all columns write P/+.*/S (a literal / is written %2F)

@@ -79,7 +79,8 @@ Item 3: naming, --join^KEY/SPEC=FILE and P/SPEC/S
   part is SPEC, two SPEC/S, three P/SPEC/S (P or S may be empty, but not P: '/SPEC/S' would
   put '//' after KEY, and it equals SPEC/S). Any '//' is refused with one message that
   covers both meanings it could have: P//SPEC//S (keep originals; a join has none) and P//S
-  (empty SPEC; write P/+.*/S). SPEC is parsed by colspec::parse with headless false, during
+  (empty SPEC; write P/+.*/S). (Later, on main: '//' directly after KEY, an empty prefix, has
+  its own message pointing to SPEC/S, and to SPEC for neither.) SPEC is parsed by colspec::parse with headless false, during
   option parsing, so that a bad regex is an option error. The note of renaming computes on a
   suffix that looks like a column specification ('did you want SPEC/S/?') is given as well.
 
