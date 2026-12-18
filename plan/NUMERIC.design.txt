@@ -91,6 +91,30 @@ type questions are settled by the compiler and the interpreter.
      settled with those operators).
    - A non-numeric value ('fox') gives NA. In a filter, NA makes the comparison fail: the row is
      not selected, and a counter reports how many rows had a non-numeric value.
+     (Current behaviour; superseded by the reporting policy below, not yet implemented.)
+
+   Reporting of NA in operands  [DECIDED, after step38; not yet implemented, deferred.txt]
+   Seed: 'echo NO | pluk -k ::1:1,div' writes NA without any message, while a filter on the
+   same value counts it. All reports below are end-of-run counters, silenced by -q;
+   assertions (/ISNUM) in a separate run are the tool for locating rows.
+   - Input NA: an input cell NA or "" used where a number is needed gives NA and gets no
+     per-row note. Two overall row counters, informational in tone:
+        pluk: 12 rows with input NA in a filter
+        pluk: 12 rows with input NA in a compute
+     Only input cells count: an NA computed by one compute and used by another is not
+     counted again (count where an input cell is converted to a number).
+   - Non-numeric input: a cell that is not a number, not "" and not NA (fox, NO, 0x10, ' 4')
+     gives NA; rows are counted per compute and per filter, worded as a warning, e.g.
+        pluk: ::1:1,div: 1 row with a non-numeric value (NA)
+     The current filter message ('2 values not a number (rows not kept)') splits accordingly:
+     NA and "" go to the overall counter, the rest to the per-filter count. Tests whose
+     reference output has 'not a number' change.
+     Open: also a note for the first 5 such rows, as the SAM fill (step17) and replaced
+     input tags (step25) do.
+   - "" is NA only in numeric context; string operations (concatenation, nchar, regex) see
+     the empty string.
+   - NaN is unchanged (section 9). Results computed from valid input (nan, inf) are not
+     reported.
 
 
 6. Integer width: compile-time choice

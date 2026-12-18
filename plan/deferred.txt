@@ -55,3 +55,7 @@
   dord does it for dictionary keys only. Cheap: the occno table would keep a second number
   per value, the table size at insertion. Name to be decided in the -no family (e.g.
   valno). Add when a need appears.
+- Reporting of NA in operands (NUMERIC.design.txt section 5, decided after step38): end-of-run
+  counters for input NA/"" entering a filter or a compute (two overall row counters), and
+  per-compute/per-filter counts of other non-numeric values; the filter message splits
+  accordingly. Open: notes for the first 5 non-numeric rows.
