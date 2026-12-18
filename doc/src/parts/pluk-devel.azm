@@ -785,8 +785,9 @@ H   1e300                1e10  1e+300
 
 \par{
    pluk is a Rust reimplementation of \aref{http://github.com/micans/pick}{pick}, a Perl
-   program by \aref{http://github.com/micans}{Stijn van Dongen}. The code was written by
-   Claude (Anthropic) in dialogue with Stijn, in steps recorded in \v{plan/}.
+   program by \aref{http://github.com/micans}{Stijn van Dongen}. Pick and thus pluk were born of
+   an aversion to using R or Python scripts for relatively simple per-rows tasks not requiring any row aggregration.
+   The code was written by Claude (Anthropic) in dialogue with Stijn, in steps recorded in \v{plan/}.
    This documentation was largely written by Stijn.
    }
 
