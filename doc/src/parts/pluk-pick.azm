@@ -22,7 +22,7 @@
    \v{dd}, \v{sn}, \v{zp}, \v{ppl}, \v{ppr} and the radix operators cover most uses of \v{sprintf}.
 \item
    \v{tmap} and named table dictionaries (\v{--table-dict-NAME}): \v{--td} makes one dictionary
-   per column instead, used with \v{map} (\secref{dictionaries-joins-and-quantiles}).
+   per column instead, used with \v{map} (\secref{dictionaries}).
 \item
    \v{suv} and \v{input_cigar} (internal to pick's SAM processing), and \v{debug}.
 \item
@@ -72,7 +72,7 @@
    \v{--list-ops-tsv}, the operator table for scripts (\secref{input-and-output}).
 \item
    \v{--join}, \v{--join-inner} and \v{--join-missing}: columns from a keyed table appended to
-   each row (\secref{dictionaries-joins-and-quantiles}).
+   each row (\secref{joins}).
 \end{itemize}
 
 \par{
@@ -279,7 +279,7 @@
 
 \sec2{pick-dictionaries-joins-and-quantiles}{Dictionaries, joins and quantiles}
 
-\par{See \secref{dictionaries-joins-and-quantiles}.}
+\par{See \secref{dictionaries} and \secref{joins}.}
 
 \begin{itemize}{{flow}{compact}}
 \item

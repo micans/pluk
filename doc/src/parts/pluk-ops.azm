@@ -1597,7 +1597,7 @@ Hilde   U02
 \op{~isin~}
 
 \par{
-   Dictionary tests (\secref{dictionaries-joins-and-quantiles}): \v{@NAME~isin~DICT} keeps the rows whose value is a key of dictionary DICT, \v{~isnotin~} (or \v{~notin~}) those whose value is not; \v{@NAME~hasval~DICT~v} those whose value is a key with value v, \v{~hasnotval~} (or \v{~notval~}) the others, a missing key included. The defaults of a dictionary play no part. An unknown dictionary is an error.}
+   Dictionary tests (\secref{dictionaries}): \v{@NAME~isin~DICT} keeps the rows whose value is a key of dictionary DICT, \v{~isnotin~} (or \v{~notin~}) those whose value is not; \v{@NAME~hasval~DICT~v} those whose value is a key with value v, \v{~hasnotval~} (or \v{~notval~}) the others, a missing key included. The defaults of a dictionary play no part. An unknown dictionary is an error.}
 
 \console{
 $ pluk --cd-PRICE=apple:2.10,pear:2.50 picker fruit @fruit~isin~PRICE < harvest.txt

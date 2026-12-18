@@ -5,9 +5,6 @@
 \: The top-level section ids are those of parts/pluk.azm, which the other parts
 \: reference. Placeholders (SELECT, VALUE, NA, N, ...) are \v{} in running text too.
 
-\: !!!!!!!
-\: echo NO | pluk -k ::1:1,div <- no warning.
-
 \: demote pluk-pick (retain, do not build).
 \: get rid of \sec{dictionaries-joins-and-quantiles}{DICTIONARIES AND JOINS}
 
@@ -792,4 +789,3 @@ H   1e300                1e10  1e+300
    }
 
 
-\sec{dictionaries-joins-and-quantiles}{DICTIONARIES AND JOINS}
