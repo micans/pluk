@@ -86,3 +86,22 @@ Item 3
 - New test o.na-filter: one and two columns, :OTHER (an NA on the right counts as
   input NA), a bit filter, @@ and @ on one row (counted once), an @ filter on a computed
   column (silent), -o, -s, -q, test in a compute, --rejected.
+
+Item 4
+
+- Prose only, no new examples. One full statement of the policy, in the NA paragraph of
+  pluk.azm (section Numbers); elsewhere short references: the list of filter operators,
+  the /lt/ entry of pluk-ops.azm, the SAM filter sentence of pluk-sam.azm (wrong since
+  item 3: a filter on a computed NA is silent, the SAM report names the cause), two
+  lines of pluk-devel.azm (kept minimal: the user's rewrite). The reports table: the
+  filter row replaced by four rows (filter non-numeric, filter not an integer, compute
+  non-numeric, the two input-NA lines). The arithmetic entries of pluk-ops.azm that say
+  'gives NA' are still accurate and were left alone; pluk-pick.azm too.
+- parts/pluk.azm is no longer input by any wrapper (pluk-devel.azm replaced it in the
+  doc restructuring); pluk-manual.md is frozen from it. Its edits keep it in step with
+  the hand-edited pluk-manual.md (decision 8); the live pages are pluk-devel, pluk-ops,
+  pluk-sam, pluk-pick. Found by building: a \secref{numbers} in pluk-ops.azm failed in
+  the zoem build (no such id in pluk-devel.azm); it points to messages-and-reports,
+  which both have. make all in doc builds (html/, man/, ignored) without touching
+  pluk-manual.md; mandoc lint shows no new warnings.
+- NUMERIC.design.txt section 5 marked implemented; deferred.txt entry marked done.

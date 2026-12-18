@@ -90,10 +90,9 @@ type questions are settled by the compiler and the interpreter.
      operand: warning plus conversion by default, or fatal, per user instruction (to be
      settled with those operators).
    - A non-numeric value ('fox') gives NA. In a filter, NA makes the comparison fail: the row is
-     not selected, and a counter reports how many rows had a non-numeric value.
-     (Current behaviour; superseded by the reporting policy below, not yet implemented.)
+     not selected, and the row is counted as below.
 
-   Reporting of NA in operands  [DECIDED, after step38; not yet implemented, deferred.txt]
+   Reporting of NA in operands  [DECIDED after step38; implemented in step39, plan/step39.txt]
    Seed: 'echo NO | pluk -k ::1:1,div' writes NA without any message, while a filter on the
    same value counts it. All reports below are end-of-run counters, silenced by -q;
    assertions (/ISNUM) in a separate run are the tool for locating rows.
@@ -106,11 +105,11 @@ type questions are settled by the compiler and the interpreter.
    - Non-numeric input: a cell that is not a number, not "" and not NA (fox, NO, 0x10, ' 4')
      gives NA; rows are counted per compute and per filter, worded as a warning, e.g.
         pluk: ::1:1,div: 1 row with a non-numeric value (NA)
-     The current filter message ('2 values not a number (rows not kept)') splits accordingly:
-     NA and "" go to the overall counter, the rest to the per-filter count. Tests whose
-     reference output has 'not a number' change.
-     Open: also a note for the first 5 such rows, as the SAM fill (step17) and replaced
-     input tags (step25) do.
+     The former filter message ('2 values not a number (rows not kept)') split accordingly:
+     NA and "" go to the overall counter, the rest to the per-filter count
+        pluk: @x/gt/0: 1 row with a non-numeric value (not kept)
+     With -o and -s only rows the stage rejects are counted. No notes for the first 5
+     such rows (step39 decision 7).
    - The input cells NA and "" are NA only where a number is needed. String operations
      (concatenation, len, regex, = and ~eq~, dictionary and join keys) see the text as it
      is. A column with NA as a value (Natrium) is a string column and is never reported;

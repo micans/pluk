@@ -223,10 +223,15 @@ or logarithm of a negative number gives `nan`.
 NA marks a value that cannot be computed: an arithmetic operator given a field that is
 not a number (rows F and G above), a SAM value of an unmapped read. It is written
 `NA`. An operator with an NA
-operand gives NA; a numeric filter fails on NA, so the row is not kept, and the number
-of such values is reported. A later compute in the same run that refers to a column
-holding NA reads the text `NA` (a string of two letters, not a number); so does a later
-run that reads pluk's output. For SAM, [NA in SAM processing](#na) in pluk-sam(7) follows NA
+operand gives NA; a numeric filter fails on NA, so the row is not kept. An input field
+`NA` or empty is NA only where a number is needed; string operators and string
+filters see the text. At the end pluk counts the rows with an input field that is not
+a number where one is needed: per filter and per compute the rows with a value such as
+`fox`, `0x10` or ` 4`, and in one line for all filters and one for all computes
+the rows with `NA` or an empty field ([Reports at the end of a run](#reports-at-end-of-run)). A later compute
+in the same run that refers to a column holding NA reads the text `NA` (a string of
+two letters, not a number), and is not counted again; a later run that reads pluk's
+output reads it as input. For SAM, [NA in SAM processing](#na) in pluk-sam(7) follows NA
 through the most likely cases.
 
 ### Messages, reports and exit status <a id="messages-reports-and-exit-status"></a>
@@ -417,7 +422,7 @@ Dora    6.4
 The operators, each described in [pluk-ops(7)](#pluk-ops):
 
 - numeric comparisons `/lt/ /le/ /eq/ /ge/ /gt/ /ne/`: a value that is not a number
-  fails the test, and such values are counted at the end;
+  fails the test, and such rows are counted at the end ([Numbers](#numbers));
 - string comparisons `~lt~ ~le~ ~eq~ ~ge~ ~gt~ ~ne~`, and `=` `/=` for equal and not equal;
 - regular expressions: `~PATTERN` matches, `/~PATTERN` does not;
 - dictionaries: `~isin~ ~isnotin~ ~notin~ ~hasval~ ~hasnotval~ ~notval~` ([Dictionaries, joins and quantiles](#dictionaries-joins-and-quantiles));
@@ -1522,7 +1527,10 @@ count is not zero:
 
 | Report | Counts | Section |
 |---|---|---|
-| `FILTER: N values not a number` | values a numeric or bit filter could not test; the rows are not kept | [Filters and assertions](#filters-and-assertions) |
+| `FILTER: N rows with a non-numeric value (not kept)` | rows whose input value for a numeric or bit filter is not a number, and not `NA` or empty | [Filters and assertions](#filters-and-assertions) |
+| `FILTER: N values not an integer (rows not kept)` | values a bit filter could not test | [Filters and assertions](#filters-and-assertions) |
+| `COMPUTE: N rows with a non-numeric value (NA)` | rows where the compute was given an input value that is not a number, and not `NA` or empty | [Numbers](#numbers) |
+| `N rows with input NA in a filter`, `... in a compute` | rows with an input value `NA` or empty where a filter or a compute needs a number; once per row | [Numbers](#numbers) |
 | `N rows failed an assertion (written to FILE)` | rows diverted by `--assert-failed` | [Filters and assertions](#filters-and-assertions) |
 | `merging into existing dictionary NAME` | a dictionary given more than once (written when it is loaded) | [Dictionaries, joins and quantiles](#dictionaries-joins-and-quantiles) |
 | `--join-inner: N rows with a key not in FILE` | rows rejected by an inner join, per table | [Dictionaries, joins and quantiles](#dictionaries-joins-and-quantiles) |
@@ -2061,7 +2069,8 @@ stay NA-aware in one compute, or test for it.
 Filters:
 
 - A numeric filter (`/gt/`, `/eq/`, `/ep/`, bit filters, ...) fails on NA, so the
-  row is not kept; the number of values that were not numbers is reported:
+  row is not kept. An NA computed in the run is not counted again by the filter; the
+  report names its cause:
 
   ```console
   $ pluk --sam 1 n::,ref_trail3p_N @n/gt/1 < mixed.sam
@@ -4281,7 +4290,7 @@ acgt   ACGT   xxxx
 <!-- op /lt/ -->
 `x y` → `x < y` — Numeric less than
 
-Numeric comparisons, written `@NAME/lt/VALUE` (`@@` before the computes, [Filters and assertions](#filters-and-assertions) in pluk(1)). VALUE is a number, or `:OTHER` for the value of column OTHER. A field that is not a number (empty, a word, `0x10`, ` 4`) fails the test, so the row is not kept, and such values are counted and reported at the end; a VALUE that is not a number is an error. Integers are compared exactly, also against floats.
+Numeric comparisons, written `@NAME/lt/VALUE` (`@@` before the computes, [Filters and assertions](#filters-and-assertions) in pluk(1)). VALUE is a number, or `:OTHER` for the value of column OTHER. A field that is not a number (empty, a word, `0x10`, ` 4`) fails the test, so the row is not kept; at the end the rows are counted, per filter for a word, `0x10` or ` 4`, and in one line for all filters for an input `NA` or empty field ([Messages and reports](#messages-and-reports) in pluk(1)). A VALUE that is not a number is an error. Integers are compared exactly, also against floats.
 
 ```console
 $ pluk -A @kg/ge/12.7 < harvest.txt

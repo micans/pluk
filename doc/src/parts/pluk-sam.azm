@@ -596,7 +596,8 @@ read2   NA   2   NA   NA
 \begin{itemize}{{flow}{compact}}
 \item
    A numeric filter (\v{/gt/}, \v{/eq/}, \v{/ep/}, bit filters, ...) fails on NA, so the
-   row is not kept; the number of values that were not numbers is reported:
+   row is not kept. An NA computed in the run is not counted again by the filter; the
+   report names its cause:
 
 \console{
 $ pluk --sam 1 n::,ref_trail3p_N @n/gt/1 < mixed.sam

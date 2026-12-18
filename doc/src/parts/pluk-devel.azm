@@ -269,8 +269,8 @@
 \par{Filters of the form \v{@COLUMN OP VALUE}}
 \begin{itemize}{{flow}{cascade}{interitem}{0}{margintop}{0}}
 \item{\v{/lt/ /le/ /eq/ /ge/ /gt/ /ne/}}
-   \car{Numeric comparisons; a value that is not a number fails, and is counted and summarised
-     in a diagnostic message. The comparisons are \it{less than}, \it{less than or equal}, \it{equal},
+   \car{Numeric comparisons; a value that is not a number fails, and the row is counted and
+     summarised in a diagnostic message. The comparisons are \it{less than}, \it{less than or equal}, \it{equal},
      \it{greater than or equal}, \it{greater than} and \it{not equal}; their names are identical
      to the perl equivalents for string comparisons.}
 \item{\v{~lt~ ~le~ ~eq~ ~ge~ ~gt~ ~ne~}}
@@ -774,7 +774,8 @@ H   1e300                1e10  1e+300
 \par{
    Messages start with \v{pluk:}. Warnings flag what is allowed but probably not meant
    (\v{@fruit=tree} where \v{tree} is a column). At the end pluk reports counts that need
-   attention: values not a number, rows failing assertions, groups, \v{--demux} tallies,
+   attention: rows with a value that is not a number where a filter or compute needs
+   one (per filter and compute; \v{NA} and empty values in one line each), rows failing assertions, groups, \v{--demux} tallies,
    SAM \v{NA} reasons. \v{-q} silences all but errors.}
 
 

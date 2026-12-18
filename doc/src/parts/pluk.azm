@@ -262,11 +262,15 @@ D   0.3
    NA marks a value that cannot be computed: an arithmetic operator given a field that is
    not a number (rows F and G above), a SAM value of an unmapped read. It is written
    \v{NA}. An operator with an NA
-   operand gives NA; a numeric filter fails on NA, so the row is not kept, and the number
-   of such values is reported. A later compute in the same run that refers to a column
-   holding NA reads the text \v{NA} (a string of two letters, not a number); so does a later
-   run that reads pluk's output. For SAM, \secref{na} follows NA
-   through the most likely cases.}
+   operand gives NA; a numeric filter fails on NA, so the row is not kept. An input field
+   \v{NA} or empty is NA only where a number is needed; string operators and string
+   filters see the text. At the end pluk counts the rows with an input field that is not
+   a number where one is needed: per filter and per compute the rows with a value such as
+   \v{fox}, \v{0x10} or \v{ 4}, and in one line for all filters and one for all computes
+   the rows with \v{NA} or an empty field (\secref{reports-at-end-of-run}). A later compute
+   in the same run that refers to a column holding NA reads the text \v{NA} (a string of
+   two letters, not a number), and is not counted again; a later run that reads pluk's
+   output reads it as input. For SAM, \secref{na} follows NA through the most likely cases.}
 
 \sec2{messages-reports-and-exit-status}{Messages, reports and exit status}
 
@@ -476,7 +480,7 @@ Dora    6.4
 \begin{itemize}{{flow}{compact}}
 \item
    numeric comparisons \v{/lt/ /le/ /eq/ /ge/ /gt/ /ne/}: a value that is not a number
-   fails the test, and such values are counted at the end;
+   fails the test, and such rows are counted at the end (\secref{numbers});
 \item
    string comparisons \v{~lt~ ~le~ ~eq~ ~ge~ ~gt~ ~ne~}, and \v{=} \v{/=} for equal and not equal;
 \item
@@ -1700,9 +1704,21 @@ pluk: @fruit=tree: [tree] is a column name used as a constant; for the column wr
 \begin{table}{{spec}{{lx}{lx}{lx}}}
 \thead{{Report}{Counts}{Section}}
 \trow{
-   {\v{FILTER: N values not a number}}
-   {values a numeric or bit filter could not test; the rows are not kept}
+   {\v{FILTER: N rows with a non-numeric value (not kept)}}
+   {rows whose input value for a numeric or bit filter is not a number, and not \v{NA} or empty}
    {\secref{filters-and-assertions}}}
+\trow{
+   {\v{FILTER: N values not an integer (rows not kept)}}
+   {values a bit filter could not test}
+   {\secref{filters-and-assertions}}}
+\trow{
+   {\v{COMPUTE: N rows with a non-numeric value (NA)}}
+   {rows where the compute was given an input value that is not a number, and not \v{NA} or empty}
+   {\secref{numbers}}}
+\trow{
+   {\v{N rows with input NA in a filter}, \v{... in a compute}}
+   {rows with an input value \v{NA} or empty where a filter or a compute needs a number; once per row}
+   {\secref{numbers}}}
 \trow{
    {\v{N rows failed an assertion (written to FILE)}}
    {rows diverted by \v{--assert-failed}}

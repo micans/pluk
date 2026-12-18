@@ -1475,7 +1475,7 @@ acgt   ACGT   xxxx
 \op{/lt/}
 
 \par{
-   Numeric comparisons, written \v{@NAME/lt/VALUE} (\v{@@} before the computes, \secref{filters-and-assertions}). VALUE is a number, or \v{:OTHER} for the value of column OTHER. A field that is not a number (empty, a word, \v{0x10}, \v{ 4}) fails the test, so the row is not kept, and such values are counted and reported at the end; a VALUE that is not a number is an error. Integers are compared exactly, also against floats.}
+   Numeric comparisons, written \v{@NAME/lt/VALUE} (\v{@@} before the computes, \secref{filters-and-assertions}). VALUE is a number, or \v{:OTHER} for the value of column OTHER. A field that is not a number (empty, a word, \v{0x10}, \v{ 4}) fails the test, so the row is not kept; at the end the rows are counted, per filter for a word, \v{0x10} or \v{ 4}, and in one line for all filters for an input \v{NA} or empty field (\secref{messages-and-reports}). A VALUE that is not a number is an error. Integers are compared exactly, also against floats.}
 
 \console{
 $ pluk -A @kg/ge/12.7 < harvest.txt
