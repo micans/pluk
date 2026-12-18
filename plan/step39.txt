@@ -62,10 +62,12 @@ Decisions
      counters stay end-of-run only and assertions (/ISNUM in a separate run) locate rows;
      five notes per compute could be many lines with several computes.
 
-  8. Open: pluk-manual.md is frozen (doc restructuring phase 2), but its console examples
-     at the filter section and the recipes show the current filter message, and doccheck
-     runs them in make test. Options: edit those lines in pluk-manual.md by hand (and the
-     azm source to match); or exclude them from doccheck until phase 3.
+  8. This step comes before the rest of doc restructuring phase 2 (the logical order: the
+     documentation then describes the new messages). No examples are added to the
+     documentation in this step. Open: pluk-manual.md is frozen, but two existing console
+     examples (filter section, recipes) show the current filter message, and doccheck
+     runs them in make test. Options: update their output lines in place, in
+     pluk-manual.md and the azm source; or exclude them from doccheck until phase 3.
 
 Items
 
@@ -88,8 +90,8 @@ Items
    reviewed. Tests: one and several columns, :OTHER operands, bit filters (not an integer
    unchanged), @@ and @, --rejected, -q. Commit.
 
-4. Documentation: pluk-ops.azm (numeric comparisons entry and its example output; the
-   arithmetic entries that say 'gives NA'), the messages table and the NA paragraph of
-   the manual, pluk-devel.azm lines on 'values not a number' (coordinated with the
+4. Documentation, prose only (no new examples): pluk-ops.azm (numeric comparisons entry;
+   the arithmetic entries that say 'gives NA'), the messages table and the NA paragraph
+   of the manual, pluk-devel.azm lines on 'values not a number' (coordinated with the
    user's rewrite), decision 8; NUMERIC.design.txt section 5 and deferred.txt marked
    done. Commit.
