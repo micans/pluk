@@ -111,8 +111,11 @@ type questions are settled by the compiler and the interpreter.
      reference output has 'not a number' change.
      Open: also a note for the first 5 such rows, as the SAM fill (step17) and replaced
      input tags (step25) do.
-   - "" is NA only in numeric context; string operations (concatenation, nchar, regex) see
-     the empty string.
+   - The input cells NA and "" are NA only where a number is needed. String operations
+     (concatenation, len, regex, = and ~eq~, dictionary and join keys) see the text as it
+     is. A column with NA as a value (Natrium) is a string column and is never reported;
+     used as numbers by mistake, its NA rows go to the overall counter and its other
+     values (Fe, K) to the per-compute or per-filter warning.
    - NaN is unchanged (section 9). Results computed from valid input (nan, inf) are not
      reported.
 

@@ -1,0 +1,13 @@
+Step 39 notes: reporting of NA in operands
+
+Item 1
+
+- NA as a value (Natrium, discussed before drafting): the text NA is NA only where a cell
+  is converted to a number. String operations already see the two letters (checked on
+  main: len gives 2, ^Z:el,cat gives ZNA, @el=NA and @el~eq~NA select the row). Such a
+  column is never reported. Used as numbers by mistake, its NA rows land in the
+  informational counter (a slightly wrong label) and its other values (Fe, K) in the
+  per-operation warning, so the mistake still shows. A column of nothing but NA used as
+  numbers gets only the informational line, but every result is NA, which shows in the
+  output. Written NA (computed) and NA (Natrium) look the same in output; this is so for
+  every tab-separated format and was left alone.

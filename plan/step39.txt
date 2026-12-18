@@ -1,0 +1,95 @@
+Step 39: reporting of NA in operands
+
+A compute and a filter given the same value that is not a number report it differently:
+'echo NO | pluk -k ::1:1,div' writes NA without a message, while '@1/gt/0' on the same
+input counts it ('1 value not a number (row not kept)'). The policy, decided after step38,
+is in plan/NUMERIC.design.txt section 5 ("Reporting of NA in operands"). This step
+implements it. It changes messages, so it comes before 1.0; exit statuses (the next
+release work) are how pluk reports problems too, and this step does not change them.
+
+  printf 'x\nNA\n\nfox\n4\n' | pluk -A y::x,2,mul
+    pluk: y::x,2,mul: 1 row with a non-numeric value (NA)
+    pluk: 2 rows with input NA in a compute
+
+  printf 'x\nNA\n\nfox\n4\n' | pluk -A @x/gt/1
+    pluk: @x/gt/1: 1 row with a non-numeric value (not kept)
+    pluk: 2 rows with input NA in a filter
+
+Decisions
+
+  1. Where values are counted: where an input cell is converted to a number, by a compute
+     operand or a numeric or bit filter. Values used as strings (concatenation, len, regex,
+     = and ~eq~, dictionary and join keys, demux) are never counted; a column with NA as a
+     value (Natrium) is not reported unless it is used as numbers.
+
+  2. Input NA: the cell is NA or "". Two overall row counters, informational in tone, each
+     row counted once however many of its operands are NA:
+        pluk: N rows with input NA in a filter
+        pluk: N rows with input NA in a compute
+     No per-row notes.
+
+  3. Non-numeric input: any other cell that is not a number (fox, NO, 0x10, ' 4'). Rows are
+     counted per compute and per filter, worded as a warning (each row once per compute or
+     filter):
+        pluk: COMPUTE: N rows with a non-numeric value (NA)
+        pluk: FILTER: N rows with a non-numeric value (not kept)
+     The current filter message ('N values not a number (rows not kept)', and the
+     multi-column form 'N rows with a value not a number (not kept)') is replaced by the
+     second line plus the overall filter counter. The bit filters' 'not an integer' count
+     is unchanged.
+
+  4. Only input cells count. A computed column holding NA (written as the text NA, read
+     back as NA by a later compute or an @ filter) is not counted again: the compute that
+     produced it reported its operands, or its NA has a cause of its own (idiv by zero,
+     an unmapped read in SAM). Which columns are computed is known at compile time; a
+     compute that overwrites an input column makes it computed from that compute on.
+     Proposed for discussion:
+     a. A left-join fill (the NA written for a missing key, JOIN.design.txt section 5)
+        counts as input NA: it is missing data, not a result of the user's computes.
+     b. Values from files read for an operator (a --dict value given to a numeric
+        operator, --quant steps) are not row cells and are not counted here; --quant
+        steps are checked when the file is read.
+
+  5. Order of the end-of-run lines: per-compute and per-filter lines in SPEC order, then
+     the two overall counters. All silenced by -q. Rows rejected by an @@ filter do not
+     reach the computes and are not counted there.
+
+  6. NaN is unchanged (section 9): nan and inf are numbers for this purpose, and results
+     computed from valid input are not reported.
+
+  7. Open: a note for each of the first 5 rows with a non-numeric value (as the SAM fill,
+     step17, and replaced input tags, step25), with the row number. Proposed: no. The
+     counters stay end-of-run only and assertions (/ISNUM in a separate run) locate rows;
+     five notes per compute could be many lines with several computes.
+
+  8. Open: pluk-manual.md is frozen (doc restructuring phase 2), but its console examples
+     at the filter section and the recipes show the current filter message, and doccheck
+     runs them in make test. Options: edit those lines in pluk-manual.md by hand (and the
+     azm source to match); or exclude them from doccheck until phase 3.
+
+Items
+
+1. This step file; plan/step39-notes.txt started; NUMERIC.design.txt section 5 updated
+   (NA and "" are NA only where a number is needed; the Natrium case). Commit.
+
+2. Compute side: at the conversion of a compute operand from a row cell, tell input NA/""
+   from other non-numeric values; per-compute counters and the overall compute counter
+   (once per row); the compile-time record of computed columns (decision 4); the
+   end-of-run report and -q. Tests: NO with div (the seed), NA and "" operands, two NA
+   operands in one row counted once, several computes, a computed NA used by a later
+   compute (not counted), a column overwritten by a compute, a map compute over several
+   columns, string operators on NA and "" (no report), a join fill (4a), --group, -q, SAM
+   operators on unmapped reads (no report). Commit.
+
+3. Filter side: split the counter of filter.rs (report_na) into the per-filter
+   non-numeric count and the overall filter counter; @ filters on computed columns
+   (decision 4); test as an operator in a compute follows the compute side. Update the
+   reference outputs that have 'not a number' (19 files in pluk/test), each diff
+   reviewed. Tests: one and several columns, :OTHER operands, bit filters (not an integer
+   unchanged), @@ and @, --rejected, -q. Commit.
+
+4. Documentation: pluk-ops.azm (numeric comparisons entry and its example output; the
+   arithmetic entries that say 'gives NA'), the messages table and the NA paragraph of
+   the manual, pluk-devel.azm lines on 'values not a number' (coordinated with the
+   user's rewrite), decision 8; NUMERIC.design.txt section 5 and deferred.txt marked
+   done. Commit.
