@@ -4,6 +4,8 @@ fox	NA	NA	NA
 1.5	NA	2s	NA
 0.5s	0.5	NA	NA
 nan	NA	NA	NA
+pluk: b::x,rttu: 4 rows with a non-numeric value (NA)
+pluk: c::x,todate: 4 rows with a non-numeric value (NA)
 1.11m	1m,7s
 0.5s	0s
 1.5s	2s

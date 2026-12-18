@@ -20,6 +20,7 @@ a
 x	1
 NA	a
 3	1
+pluk: x::1:2,add: 1 row with a non-numeric value (NA)
 == -kHp 2 1
 1	2
 a	b

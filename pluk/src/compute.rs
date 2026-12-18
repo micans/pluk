@@ -249,6 +249,8 @@ pub struct Compute {
     pub keep:     Option<usize>,// P//SPEC//S: the source column, output before this one (step26)
     pub instrs:   Vec<Instr>,
     pub stack:    Vec<Slot>,    // the static stack at the end, for --test-compute
+    pub spec:     usize,        // the SPEC it comes from (0-based); the computes of a map share it
+    pub text:     Vec<u8>,      // the SPEC argument, for the end-of-run report (plan/step39.txt)
 }
 
 // Compile the computes in order. Each sees the input columns and the earlier
@@ -278,7 +280,7 @@ pub fn compile(specs: &[ComputeSpec], input: &ColumnNames, context: Context, dic
     let mut redefined = vec![false; input.len()];  // input columns redefined so far
     let mut registers = Registers::default();
     let mut n_occurrence = 0;           // occno instances so far: each gets its own table
-    for spec in specs {
+    for (spec_no, spec) in specs.iter().enumerate() {
         let shown = String::from_utf8_lossy(&spec.text);
         // A map is one compute per selected column (current bindings), in COLSPEC
         // order, duplicates merged; each is compiled as a single-name compute named
@@ -478,7 +480,7 @@ pub fn compile(specs: &[ComputeSpec], input: &ColumnNames, context: Context, dic
             let index = names.push(&target);
             let keep = source.filter(|_| spec.rename.as_ref().is_some_and(|r| r.keep));
             computes.push(Compute { name: target.clone(), index, output: spec.output, position: spec.position,
-                                    keep, instrs, stack });
+                                    keep, instrs, stack, spec: spec_no, text: spec.text.clone() });
         }
     }
     // sam_put with an in-place compute on column 12: the output would show the computed

@@ -76,6 +76,7 @@ impl Stages<'_> {
     pub fn report(&self) {
         self.joins.report();
         self.filters.report_na();
+        self.report_compute_na();
         self.machine.sam.report();
         let n = self.machine.n_quality_mismatch;
         if n > 0 {
@@ -91,6 +92,23 @@ impl Stages<'_> {
         }
         if let Some(fill) = &self.fill {
             fill.report();
+        }
+    }
+
+    // NA in compute operands (plan/step39.txt decisions 2, 3, 5): per SPEC the rows with
+    // an input value that is not a number, then the rows with an input NA or "".
+    fn report_compute_na(&self) {
+        let plural = |n: u64| if n == 1 { "" } else { "s" };
+        for (spec, &n) in self.machine.n_not_numeric.iter().enumerate() {
+            if n == 0 {
+                continue;
+            }
+            let text = self.computes.iter().find(|c| c.spec == spec).map_or(Vec::new(), |c| c.text.clone());
+            note::note!("pluk: {}: {} row{} with a non-numeric value (NA)", String::from_utf8_lossy(&text), n, plural(n));
+        }
+        let n = self.machine.n_input_na;
+        if n > 0 {
+            note::note!("pluk: {} row{} with input NA in a compute", n, plural(n));
         }
     }
 }

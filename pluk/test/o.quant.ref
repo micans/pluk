@@ -16,6 +16,10 @@
 11	1	0.2	1	0.5
 fox	NA	NA	NA	NA
 -1e9	0.2	1	0.5	1
+pluk: l::1^T,qnl: 1 row with a non-numeric value (NA)
+pluk: u::1^T,qnu: 1 row with a non-numeric value (NA)
+pluk: o::1^O,qnl: 1 row with a non-numeric value (NA)
+pluk: p::1^O,qnu: 1 row with a non-numeric value (NA)
 pluk: --quant-Q: out/qbad1.txt line 3: [2] is smaller than the step before it
 exit 1
 pluk: --quant-Q: out/qbad2.txt line 2: [] is not a number

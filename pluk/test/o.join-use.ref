@@ -4,6 +4,7 @@ Bob	4	mammal	8
 Inky	6	insect	12
 John	6	insect	12
 pluk: @legs/gt/2: 5 values not a number (rows not kept)
+pluk: 5 rows with input NA in a compute
 name	legs	r
 Esme	2	5
 Kelly	2	11
@@ -20,6 +21,7 @@ Charlie	2	1	9	bat	3	0.428571	4	5	3	ch_ar_lie	def	GGGGTAC	2	4	mammal
 Dan	3	2	16	cow	-4	0.571428	8	7	2	d_a_n	ghij	TTAA	NA	NA	NA
 Esme	5	3	25	owl	5	0.714285	16	11	1	e_s_m_e	klmno	CGCGC	2	7	bird
 Fred	8	5	36	pig	-6	0.857142	32	13	2	f_r_e_d	pqrstu	CTTCACT	NA	NA	NA
+pluk: 5 rows with input NA in a compute
 name	fx	legs	class
 Bob	cat	4	mammal
 Charlie	bat	2	mammal

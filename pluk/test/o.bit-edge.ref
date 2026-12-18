@@ -13,6 +13,13 @@ fox	1	NA	NA	NA	NA	NA	NA
 3	126	2	127	125	1	NA	0
 1e3	1	NA	NA	NA	NA	NA	NA
 4611686018427387904	66	0	4611686018427387970	4611686018427387970	4611686018427387904	NA	0
+pluk: a::x:y,bitand: 1 row with a non-numeric value (NA)
+pluk: b::x:y,bitor: 1 row with a non-numeric value (NA)
+pluk: c::x:y,bitxor: 1 row with a non-numeric value (NA)
+pluk: d::x:y,bitoff: 1 row with a non-numeric value (NA)
+pluk: e::x:y,bitlsh: 1 row with a non-numeric value (NA)
+pluk: f::x:y,bitrsh: 1 row with a non-numeric value (NA)
+pluk: 1 row with input NA in a compute
 r001	0	525	8	6
 r002	0	311	6	47
 r003	2	946	0	31

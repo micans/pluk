@@ -1065,7 +1065,7 @@ fn choose_all(m: &mut Machine, row: &Row, max: bool) {
 fn truth(m: &mut Machine, b: &Value, row: &Row) -> Option<bool> {
     match b {
         Value::Na => None,
-        b => Some(match m.num(b, row) {
+        b => Some(match m.num_probe(b, row) {
             Some(n) => compare(n, Num::I(0)) != Some(Ordering::Equal),
             None => !m.bytes(b, row).is_empty(),
         }),

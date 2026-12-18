@@ -13,3 +13,6 @@ pluk: [x::name:fx,delg]: the pattern operand of delg must be a constant (^PATTER
 exit 1
 x	r	a	b	c	d
 fox	R	NA	fRx	NA	NA
+pluk: a::x^1,add^o^-,ed: 1 row with a non-numeric value (NA)
+pluk: c::x^o:r^1,add,edg: 1 row with a non-numeric value (NA)
+pluk: d::x^1,add^o,del: 1 row with a non-numeric value (NA)

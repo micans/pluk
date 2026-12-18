@@ -11,3 +11,38 @@ Item 1
   numbers gets only the informational line, but every result is NA, which shows in the
   output. Written NA (computed) and NA (Natrium) look the same in output; this is so for
   every tab-separated format and was left alone.
+
+Item 2
+
+- One counting point: Machine::num (exec.rs), where every operator converts a value to a
+  number. Only Value::Field(i) with i < row.n_fields() is an input cell. The rest needs
+  no bookkeeping of its own:
+  - a computed column has an index from n_fields() on, so a computed NA read by a later
+    compute is not counted (decision 4); a column redefined with -i is bound to the new
+    computed index from that compute on, so it is computed from there as decided;
+  - join columns are appended as input fields (Row::push_field), so a left-join fill
+    counts as input NA (4a) without a test of its own in the code;
+  - dictionary values, --quant steps, registers holding a constant, pload values and
+    operator results are Value::Bytes, Num or Na, not fields: not counted (4b). A register
+    holding a field (save of a column) counts under the compute that converts it.
+  The classification (NA or "" versus other) is made only when parsing fails, so the
+  cost for numeric input is a comparison of an Option.
+- num_probe: num without counting, for the condition of ifelse and forward (truth), to
+  which a value that is not a number is valid (true if not empty). Operators that read
+  their own text formats (binto, hexto, octto, ttu's time units) do not call num and are
+  not counted; rttu, todate, tobin, ... need a number and are.
+- Per SPEC, not per Compute: a map compiles to one Compute per column; the report names
+  the argument as typed and counts a row once for the SPEC (Compute.spec, Compute.text
+  added). The computes of a map are consecutive, so one 'last counted SPEC' per row is
+  enough.
+- --group: the first row of a group is counted (its computes run although it is not
+  output), as occno counts it (step38 decision 5).
+- Report order for now: filter lines (unchanged until item 3), then per-SPEC compute lines
+  in SPEC order, then the overall compute counter. Item 3 settles the full order.
+- Changed references (12), each reviewed: new compute lines only, no other output
+  changed: bit-edge, branch-edge, dict-dord, header-H, join-use, math-rand, quant,
+  radix-edge, regex-ed-edge, regex-get-edge, string-join-edge, time-edge. In radix-edge
+  3.0 is not counted (a number, which tobin rejects as a float), ' 1' is.
+- New test o.na-compute: the seed, NA/""/other in two computes, a computed NA reused,
+  string operators and test with ~eq~ on NA (no report), -i, a map, @@ before the
+  computes, -q, a join fill, --group, an unmapped SAM read (only the SAM report).

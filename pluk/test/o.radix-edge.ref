@@ -21,6 +21,10 @@ x1f	NA	NA	NA	NA	NA	NA
 3.0	NA	NA	NA	NA	NA	NA
 -5	NA	-5	-5	-101	-5	-5
  1	NA	NA	NA	NA	NA	NA
+pluk: tb::x,tobin: 13 rows with a non-numeric value (NA)
+pluk: th::x,tohex: 13 rows with a non-numeric value (NA)
+pluk: to::x,tooct: 13 rows with a non-numeric value (NA)
+pluk: 1 row with input NA in a compute
 7fffffffffffffff	9223372036854775807	NA	NA
 ffffffffffffffffffffffffffffffffff	NA	NA	NA
 -7fffffffffffffff	-9223372036854775807	NA	NA
@@ -28,6 +32,8 @@ ffffffffffffffffffffffffffffffffff	NA	NA	NA
 --1f	NA	NA	NA
 -	NA	NA	NA
 +1f	NA	NA	NA
+pluk: t::x,tohex: 7 rows with a non-numeric value (NA)
+pluk: r::x,tohex,hexto: 7 rows with a non-numeric value (NA)
 -5	-5	-5	-5
 -255	-255	-255	-255
 0	0	0	0

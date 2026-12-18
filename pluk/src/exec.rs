@@ -57,6 +57,19 @@ pub struct Machine<'d> {
     pub put_unusable: u64,                        // sam_put values NA or with TAB or newline
     pub put_wrong_type: u64,                      // sam_put values not of the tag's type
     occurrences: Vec<HashMap<Vec<u8>, u64>>,      // occno: per instance, value -> count (whole run)
+    // NA in operands (plan/step39.txt): counted where an input cell is converted to a
+    // number. Rows with an input NA or "" (once per row), and per SPEC the rows with
+    // another value that is not a number (once per row and SPEC).
+    pub n_input_na: u64,
+    pub n_not_numeric: Vec<u64>,
+    row_input_na: bool,                 // this row, so far
+    compute_not_numeric: bool,          // this compute, so far
+}
+
+// The text of an input cell that reads as NA where a number is needed: the text NA, or
+// empty. Any other cell that is not a number is counted per SPEC.
+fn is_input_na(cell: &[u8]) -> bool {
+    cell.is_empty() || cell == b"NA"
 }
 
 // A small random number generator, splitmix64 (Steele, Lea and Flood, 2014): a
@@ -100,7 +113,8 @@ impl<'d> Machine<'d> {
                   time_zone: None, sam: crate::sam::View::new(dicts),
                   n_quality_mismatch: 0, kept: Vec::new(),
                   groupi: 0, groupno: 0, sam_put: Vec::new(), put_unusable: 0, put_wrong_type: 0,
-                  occurrences: Vec::new() }
+                  occurrences: Vec::new(), n_input_na: 0, n_not_numeric: Vec::new(),
+                  row_input_na: false, compute_not_numeric: false }
     }
 
     // occno: count key in table slot and return how often it has occurred, this time
@@ -179,8 +193,11 @@ impl<'d> Machine<'d> {
         self.other_registers.clear();
         self.sam.reset();
         self.sam_put.clear();
+        self.row_input_na = false;
+        let mut counted_spec = None;        // the computes of a map count a row once
         for compute in computes {
             self.stack.clear();
+            self.compute_not_numeric = false;
             for instr in &compute.instrs {
                 match instr {
                     Instr::Field(i) => self.stack.push(Value::Field(*i)),
@@ -195,9 +212,19 @@ impl<'d> Machine<'d> {
                 write_value(&mut self.text, value, row, self.perl);
             }
             row.push_computed(&self.text);
+            if self.compute_not_numeric && counted_spec != Some(compute.spec) {
+                if compute.spec >= self.n_not_numeric.len() {
+                    self.n_not_numeric.resize(compute.spec + 1, 0);
+                }
+                self.n_not_numeric[compute.spec] += 1;
+                counted_spec = Some(compute.spec);
+            }
             if let Some(msg) = self.fatal.take() {
                 return Err(msg);
             }
+        }
+        if self.row_input_na {
+            self.n_input_na += 1;
         }
         Ok(())
     }
@@ -216,8 +243,26 @@ impl<'d> Machine<'d> {
         self.stack.push(value);
     }
 
-    // A value as a number, None for NA. A field is parsed once per row and column.
+    // A value as a number, None for NA: a number is needed. An input cell that is not a
+    // number is counted (plan/step39.txt): NA or "" for the row, another value for the
+    // compute. Computed columns (indexes from n_fields() on) are not input cells.
     pub fn num(&mut self, value: &Value, row: &Row) -> Option<Num> {
+        let parsed = self.num_probe(value, row);
+        if let (None, Value::Field(i)) = (parsed, value) {
+            if *i < row.n_fields() {
+                if is_input_na(row.field(*i)) {
+                    self.row_input_na = true;
+                } else {
+                    self.compute_not_numeric = true;
+                }
+            }
+        }
+        parsed
+    }
+
+    // As num, without counting: for an operator to which a value that is not a number is
+    // valid (the condition of ifelse and forward). A field is parsed once per row and column.
+    pub fn num_probe(&mut self, value: &Value, row: &Row) -> Option<Num> {
         match value {
             Value::Num(n) => Some(*n),
             Value::Na => None,

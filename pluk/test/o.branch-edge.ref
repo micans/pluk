@@ -2,6 +2,9 @@ x	y	a	b	c	d
 fox	1	NA	0	NA	NA
 3	bar	NA	1	1	A
 2.5	1	1	0	NA	A
+pluk: a::x:y^/gt/,test: 2 rows with a non-numeric value (NA)
+pluk: c::x^1^/all/,test: 1 row with a non-numeric value (NA)
+pluk: d::x^1,add^A^B,ifelse: 1 row with a non-numeric value (NA)
 pluk: [x::fib^3^/foo/,test]: test: [/foo/] is not a filter operator
 exit 1
 pluk: [x::fib^3:fx,test]: the operator operand of test must be a constant (^/gt/, ^~eq~, ...)

@@ -1,0 +1,84 @@
+NA
+pluk: ::1:1,div: 1 row with a non-numeric value (NA)
+== a::x:y,add b::x^2,mul c::a^1,add
+x	y	a	b	c
+NA	1	NA	NA	NA
+	2	NA	NA	NA
+fox	NA	NA	NA	NA
+4	bar	NA	8	NA
+0x10	 4	NA	NA	NA
+3	5	8	6	9
+pluk: a::x:y,add: 3 rows with a non-numeric value (NA)
+pluk: b::x^2,mul: 2 rows with a non-numeric value (NA)
+pluk: 3 rows with input NA in a compute
+== n::x,len c::^Z:x,cat i::x^yes^no,ifelse k::x^NA^~eq~,test
+x	y	n	c	i	k
+NA	1	2	ZNA	yes	1
+	2	0	Z	no	0
+fox	NA	3	Zfox	yes	0
+4	bar	1	Z4	yes	0
+0x10	 4	4	Z0x10	yes	0
+3	5	1	Z3	yes	0
+== -i x::x^1,add y::x^1,add
+x	y
+NA	NA
+NA	NA
+NA	NA
+5	6
+NA	NA
+4	5
+pluk: x::x^1,add: 2 rows with a non-numeric value (NA)
+pluk: 2 rows with input NA in a compute
+== -i x:y::__,abs
+x	y
+NA	1
+NA	2
+NA	NA
+4	NA
+NA	NA
+3	5
+pluk: x:y::__,abs: 3 rows with a non-numeric value (NA)
+pluk: 3 rows with input NA in a compute
+== @@x~ne~fox b::x^2,mul
+x	y	b
+NA	1	NA
+	2	NA
+4	bar	8
+0x10	 4	NA
+3	5	6
+pluk: b::x^2,mul: 1 row with a non-numeric value (NA)
+pluk: 2 rows with input NA in a compute
+== -q a::x:y,add
+x	y	a
+NA	1	NA
+	2	NA
+fox	NA	NA
+4	bar	NA
+0x10	 4	NA
+3	5	8
+== join
+name	legs	n
+Ann	4	5
+Bob	4	5
+Charlie	2	3
+Dan	NA	NA
+Esme	2	3
+Fred	NA	NA
+Gillian	NA	NA
+Harriet	NA	NA
+Inky	6	7
+John	6	7
+Kelly	2	3
+Lucy	NA	NA
+pluk: 5 rows with input NA in a compute
+== --group
+g	v	d
+a	x	NA
+b	5	6
+pluk: d::v^1,add: 1 row with a non-numeric value (NA)
+pluk: 1 row with input NA in a compute
+pluk: --group: 2 groups (the first row of each not output)
+== sam
+r1	11
+r2	NA
+pluk: SAM values not available (NA) for 1 row: unmapped (FLAG 0x4, RNAME or CIGAR '*')
