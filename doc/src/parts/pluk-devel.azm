@@ -13,6 +13,7 @@
 \:    The simplest way to do is e.g. \v{pluk -K foo::1 bar::2 < data.txt}.
 \:    }
 
+\: note: // // is syntax to retain original columns.
 \: pluk  -A --join^foo/annot1=annot.txt < data.txt
 \: pluk  -A --join^foo/annot1:annot2=annot.txt < data.txt
 \: pluk  -A --join^foo/p_/annot1:annot2/=annot.txt < data.txt
