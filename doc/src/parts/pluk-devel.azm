@@ -5,6 +5,9 @@
 \: The top-level section ids are those of parts/pluk.azm, which the other parts
 \: reference. Placeholders (SELECT, VALUE, NA, N, ...) are \v{} in running text too.
 
+\: !!!!!!!
+\: echo NO | pluk -k ::1:1,div <- no warning.
+
 \: demote pluk-pick (retain, do not build).
 \: get rid of \sec{dictionaries-joins-and-quantiles}{DICTIONARIES AND JOINS}
 
@@ -13,7 +16,11 @@
 \:    The simplest way to do is e.g. \v{pluk -K foo::1 bar::2 < data.txt}.
 \:    }
 
-\: check --join^KEY/P/SELECT/S=FILE (?!)
+\: pluk  -A --join^foo/annot1=annot.txt < data.txt
+\: pluk  -A --join^foo/annot1:annot2=annot.txt < data.txt
+\: pluk  -A --join^foo/p_/annot1:annot2/=annot.txt < data.txt
+\: pluk -i p_/+.*/_s::__ < data.txt
+\: pluk -Ai p_/+.*/_s::__ < data.txt  (includes original columns)
 
 \: important:
 \: : ^ , / ~ = @ + % and white space are pluk syntax. In a name or value write them %-encoded: %3A for :, %2C for ,, %20 for a space.
@@ -42,10 +49,8 @@
 \par{
    A \it{spec} is the name of a column to output, a compute (it contains \v{::} or \v{:=}) or a filter (it
    starts with \v{@}).  Options and specs cannot be mixed.
+   Pluk reads from STDIN and writes to STDOUT.
    }
-
-\par{
-   Pluk reads from STDIN and writes to STDOUT.}
 
 \sec{description}{DESCRIPTION}
 
@@ -775,12 +780,6 @@ H   1e300                1e10  1e+300
    attention: values not a number, rows failing assertions, groups, \v{--demux} tallies,
    SAM \v{NA} reasons. \v{-q} silences all but errors.}
 
-
-\sec{notes}{NOTES}
-
-\par{
-   Build with \v{cargo build --release}; \v{make test} runs the tests and the examples of
-   this manual. \v{make test-int128} builds \v{target/release/pluk7} with 128-bit integers.}
 
 \sec{history}{HISTORY}
 
