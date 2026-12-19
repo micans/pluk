@@ -1,0 +1,9 @@
+cc	country
+GBR	UK
+FRA	France
+JPN	Japan
+ITA	Italy
+NOR	Norway
+CHN	China
+CAN	Canada
+NLD	Netherlands

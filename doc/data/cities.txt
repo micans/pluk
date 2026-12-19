@@ -17,3 +17,4 @@ Montreal	CAN	1.76	431	1	summer	36
 Amsterdam	NLD	0.93	219	1	summer	2
 Ankh-Morpork	DWD	1.0	20	18	spring	15
 Minas Tirith	GND	0.05	1	-1	NA	300
+Havnor	ESE	0.15	10	NA	NA	20
