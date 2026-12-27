@@ -43,13 +43,15 @@ Where the filtering language was awkward or limited (docsteps 1-4)
      mapped, e.g. to \[pc] for roff; it works only because man-db (preconv) and mandoc
      cope (docstep4-notes, item 3). Idea: UTF-8 aware keys, so that non-ASCII
      characters can be mapped per device.
-     [user-note: utf-8 a big ask. Perhaps more special characters, -4 -5 and so on. \*{}?]
+     [user-note: utf-8 a big ask. Perhaps more special characters, -4 -5 and so on. \*{}?
+      Bigger question: why is the middle not transparent in roff? (and what is the i·M example?)
+     ]
 
   4. No directive to drop the next white space. Keeping the text after \item on the
      bullet's line in Markdown needed a fourth special level whose newline maps to
      \+{1} (docstep1-notes). It works, but it is a trick. Idea: a directive in at scope
      like roff's \c (or Jinja's '-') that swallows the following white space/newline.
-     [user-note: investigate]
+     [user-note: investigate; does this trick interfere with \+{p} stack idea?]
 
   5. Managed and unmanaged white space are asymmetric. Managed: the \I indent is printed
      lazily, before the next character after a newline. Unmanaged (\w): a newline from
