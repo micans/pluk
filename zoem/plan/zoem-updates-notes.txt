@@ -29,6 +29,7 @@ Where the filtering language was awkward or limited (docsteps 1-4)
      in plain scope, which brings back the fragmented \@ blocks \& exists to avoid.
      Idea: an eager form of \&, or a documented, clear evaluation rule. Of all points
      here the one that bit hardest.
+     [user-note: eager form \&&{}? potentially too invasive; worth investigating]
 
   2. Special levels are not a stack. \v switches to level 3 and back to 1; inside a
      level-2 context (a roff item label or .TH field, in quotes) it returns to 1 too
@@ -36,16 +37,19 @@ Where the filtering language was awkward or limited (docsteps 1-4)
      2026-12-13 in the simpledocument page: an item label \v{\\"asd::maketoc"}
      printed a bare backslash in roff; worked around with \bf.
      Idea: push/pop (enter level n, return to the previous level).
+     * [user-note: \+{p} for pop enough?]
 
   3. \special maps bytes, not characters. Raw UTF-8 (the middle dot of i·M) cannot be
      mapped, e.g. to \[pc] for roff; it works only because man-db (preconv) and mandoc
      cope (docstep4-notes, item 3). Idea: UTF-8 aware keys, so that non-ASCII
      characters can be mapped per device.
+     [user-note: utf-8 a big ask. Perhaps more special characters, -4 -5 and so on. \*{}?]
 
   4. No directive to drop the next white space. Keeping the text after \item on the
      bullet's line in Markdown needed a fourth special level whose newline maps to
      \+{1} (docstep1-notes). It works, but it is a trick. Idea: a directive in at scope
      like roff's \c (or Jinja's '-') that swallows the following white space/newline.
+     [user-note: investigate]
 
   5. Managed and unmanaged white space are asymmetric. Managed: the \I indent is printed
      lazily, before the next character after a newline. Unmanaged (\w): a newline from
@@ -53,6 +57,7 @@ Where the filtering language was awkward or limited (docsteps 1-4)
      indent. Markdown's \console inside list items had to place its newlines precisely
      because of this (docstep1-notes). Idea: make the two consistent, or document the
      rule.
+     [user-note: investigate]
 
   6. The indent width is a command-line setting. -tl (at most 4, default 0) is global;
      runzoem.sh passes -tl 2 for md. The width belongs to the device and the macro
