@@ -9,6 +9,10 @@
 \: (i) and /\ highlighted boxes: style hooks for colour, outline, mark (html); outline in troff?
 \: also in-text operator styling.
 
+\: pluk --help output
+\:     Usage: pluk [options] <column|filter>+ < FILE
+\: to be consistent, best add compute within <>
+
 \: demote pluk-pick (retain, do not build).
 \: get rid of \sec{dictionaries-joins-and-quantiles}{DICTIONARIES AND JOINS}
 

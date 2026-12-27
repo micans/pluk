@@ -1,0 +1,10 @@
+currency	name	symbol	intro_year	backing	gold_oz_rate
+EUR	Euro	€	1999	fiat	3397
+JPY	Japanese yen	¥	1871	fiat	589500
+GBP	Pound sterling	£	1158	fiat	2846
+CHF	Swiss franc	CHF	1850	fiat	3154
+NOK	Norwegian krone	kr	1875	fiat	36177
+CAD	Canadian dollar	$	1858	fiat	5223
+CNY	Renminbi	¥	1948	fiat	24423
+AM$	Ankh-Morpork dollar	AM$	NA	golem	NA
+Castar	Castar	NA	NA	silver	NA

@@ -6,7 +6,6 @@ Chamonix	FRA	0.009	116	1	winter	1035
 Tokyo	JPN	14.0	2194	2	summer	40
 Sapporo	JPN	1.97	1121	1	winter	26
 Kyoto	JPN	1.45	828	0	none	50
-Osaka	JPN	2.75	225	0	none	20
 Rome	ITA	2.76	1287	1	summer	21
 Turin	ITA	0.85	130	1	winter	239
 Milan	ITA	1.37	182	1	winter	122

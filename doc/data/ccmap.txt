@@ -1,4 +1,3 @@
-cc	country
 GBR	UK
 FRA	France
 JPN	Japan
