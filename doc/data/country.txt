@@ -1,14 +1,14 @@
-cc	name	capital	currency	country	population	area
-CAN	Canada	Ottawa	CAD	Canada	40.1	9984670
-CHE	Switzerland	Bern	CHF	NA	NA	NA
-CHN	China	Beijing	CNY	China	1410.0	9596961
-DEU	Germany	Berlin	EUR	NA	NA	NA
-DWD	Discworld	Ankh-Morpork	AM$	NA	NA	NA
-ESE	Earthsea	Havnor	NA	NA	NA	NA
-FRA	France	Paris	EUR	France	68.0	551695
-GBR	United Kingdom	London	GBP	UK	67.8	242495
-GND	Gondor	Minas Tirith	Castar	NA	NA	NA
-ITA	Italy	Rome	EUR	Italy	58.9	301340
-JPN	Japan	Tokyo	JPY	Japan	124.5	377975
-NLD	Netherlands	Amsterdam	EUR	Netherlands	17.9	41850
-NOR	Norway	Oslo	NOK	Norway	5.5	385207
+cc	country	capital	currency	population	area
+CAN	Canada	Ottawa	CAD	40.1	9984670
+CHE	Switzerland	Bern	CHF	9.0	41285
+CHN	China	Beijing	CNY	1410.0	9596961
+DEU	Germany	Berlin	EUR	83.5	357596
+DWD	Discworld	Ankh-Morpork	AM$	NA	NA
+ESE	Earthsea	Havnor	NA	NA	NA
+FRA	France	Paris	EUR	68.0	551695
+GBR	United Kingdom	London	GBP	67.8	242495
+GND	Gondor	Minas Tirith	Castar	NA	NA
+ITA	Italy	Rome	EUR	58.9	301340
+JPN	Japan	Tokyo	JPY	124.5	377975
+NLD	Netherlands	Amsterdam	EUR	17.9	41850
+NOR	Norway	Oslo	NOK	5.5	385207
