@@ -1,0 +1,13 @@
+Amsterdam	Koninklijk Paleis Amsterdam
+Ankh-Morpork	Patrician's Palace
+Beijing	Zhongnanhai             
+Berlin	Schloss Bellevue
+Bern	NA
+Havnor	Tower of the Kings
+London	Buckingham Palace
+Minas Tirith	White Tower
+Oslo	Det Kongelige Slott
+Ottawa	Rideau Hall
+Paris	Palais de l'Élysée
+Rome	Palazzo del Quirinale
+Tokyo	Kōkyo

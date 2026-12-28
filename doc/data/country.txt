@@ -1,14 +1,14 @@
 cc	name	capital	currency	country	population	area
-FRA	France	Paris	EUR	France	68.0	551695
-JPN	Japan	Tokyo	JPY	Japan	124.5	377975
-NLD	Netherlands	Amsterdam	EUR	Netherlands	17.9	41850
-ITA	Italy	Rome	EUR	Italy	58.9	301340
-NOR	Norway	Oslo	NOK	Norway	5.5	385207
-CHE	Switzerland	Bern	CHF	NA	NA	NA
-GBR	United Kingdom	island	GBP	UK	67.8	242495
-CHN	China	Beijing	CNY	China	1410.0	9596961
 CAN	Canada	Ottawa	CAD	Canada	40.1	9984670
+CHE	Switzerland	Bern	CHF	NA	NA	NA
+CHN	China	Beijing	CNY	China	1410.0	9596961
 DEU	Germany	Berlin	EUR	NA	NA	NA
 DWD	Discworld	Ankh-Morpork	AM$	NA	NA	NA
-GND	Gondor	Minas Tirith	Castar	NA	NA	NA
 ESE	Earthsea	Havnor	NA	NA	NA	NA
+FRA	France	Paris	EUR	France	68.0	551695
+GBR	United Kingdom	London	GBP	UK	67.8	242495
+GND	Gondor	Minas Tirith	Castar	NA	NA	NA
+ITA	Italy	Rome	EUR	Italy	58.9	301340
+JPN	Japan	Tokyo	JPY	Japan	124.5	377975
+NLD	Netherlands	Amsterdam	EUR	Netherlands	17.9	41850
+NOR	Norway	Oslo	NOK	Norway	5.5	385207
