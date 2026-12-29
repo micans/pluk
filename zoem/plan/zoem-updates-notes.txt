@@ -29,7 +29,7 @@ Where the filtering language was awkward or limited (docsteps 1-4)
      in plain scope, which brings back the fragmented \@ blocks \& exists to avoid.
      Idea: an eager form of \&, or a documented, clear evaluation rule. Of all points
      here the one that bit hardest.
-     [user-note: eager form \&&{}? potentially too invasive; worth investigating]
+     [user-note: eager form \&&{}? potentially too invasive; \@{}stuff\@{} solution available]
 
   2. Special levels are not a stack. \v switches to level 3 and back to 1; inside a
      level-2 context (a roff item label or .TH field, in quotes) it returns to 1 too
