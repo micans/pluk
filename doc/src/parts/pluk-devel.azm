@@ -5,13 +5,16 @@
 \: The top-level section ids are those of parts/pluk.azm, which the other parts
 \: reference. Placeholders (SELECT, VALUE, NA, N, ...) are \v{} in running text too.
 
-\: https://docs.seqera.io/nextflow/reference/operator
-\: (i) and /\ highlighted boxes: style hooks for colour, outline, mark (html); outline in troff?
-\: also in-text operator styling.
+\: aephea: https://docs.seqera.io/nextflow/reference/operator
+\:    (i) and /\ highlighted boxes: style hooks for colour, outline, mark (html); outline in troff?
+\:    also in-text operator styling.
 
-\: pluk --help output
+\: Focus on examples, use cases and patterns rather than illustrate each feature with a use.
+\: features are pretty orthogonal and combine in many ways.
+
+\: pluk: pluk --help output
 \:     Usage: pluk [options] <column|filter>+ < FILE
-\: to be consistent, best add compute within <>
+\:     to be consistent, best add compute within <>
 
 \: demote pluk-pick (retain, do not build).
 \: get rid of \sec{dictionaries-joins-and-quantiles}{DICTIONARIES AND JOINS}
@@ -55,7 +58,8 @@
 \par{
    A \it{spec} is the name of a column to output, a compute (it contains \v{::} or \v{:=}) or a filter (it
    starts with \v{@}).  Options and specs cannot be mixed.
-   Pluk reads from STDIN and writes to STDOUT. It accepts gzip-compressed input and supports BAM/SAM processing.
+   Pluk reads from STDIN and writes to STDOUT, accepts gzip-compressed input and supports BAM/SAM processing.
+   It processes input line-by-line and uses lazy evaluation where possible and thus is fast and low-memory.
    }
 
 \sec{description}{DESCRIPTION}
@@ -64,12 +68,11 @@
    \bf{pluk} processes tabular data: files with TAB-separated values.
    Using column names or indexes as variables it filters rows and columns, updates and computes new columns or
    constructs formatted output from the rows.
-   It processes input line-by-line and uses lazy evaluation where possible and thus is fast and low-memory.
    }
 
 \par{This manual describes all functionality of pluk except BAM/SAM support (\xr{pluk-sam}).
    A few examples in this section illustrate several common and useful pluk applications, followed by systematic documentation.
-   This document concludes with a larger set of examples and use cases.
+   See \secref{main-examples} for a larger set of examples, use cases and patterns.
    All examples can be run under \v{doc/data} in the pluk source repository.
    The full option reference is under \secref{options}, grouped by functionality.
    The operator reference is under \secref{operators}, also grouped by functionality. The SAM operator
@@ -771,7 +774,7 @@ H   1e300                1e10  1e+300
 
 \par{
    The examples use \file{city.txt}, \file{country.txt}, \file{capital.txt} and \file{currency.txt}.
-   \v{city.txt} is shown below. It is a list of cities with a few of their traits, predominantly
+   \v{city.txt} is a table of cities with a few of their traits, predominantly
    a selection from cities that have hosted the Olympics. Three fictional cities, Ankh-Morpork, Havnor
    and Minas Tirith have been added.
    }
@@ -779,7 +782,7 @@ H   1e300                1e10  1e+300
 \par{
    The file \file{capital.txt} is a header-less two-colum file of cities that are the capitals of their respective countries.
    The first column is the name of the city, the second is the residence of the head of government.
-   This file will be used as a dictionary, both when using just the keys and when using keys and values.
+   This file will be used as a dictionary, both when using just the keys and when using keys and values. \v{city.txt}:
    }
 
 \console{
@@ -805,7 +808,63 @@ Tokyo         JPN  14.0        2194   2         summer  40
 Turin         ITA  0.85        130    1         winter  239
 }
 
+\par{\bf{Checking a column for type and value and listing exceptions to the requirements.}
+   The \v{-o} (for OR) option indicates a single succesful test is sufficient.
+   The tests are performed in order and short-circuit.
+   In this case the requirement is first whether the type of the row value is
+   integer and then whether the value is nonnegative. The test is performed
+   by an OR on the negation of the tests.
+   }
+\console{
+$ pluk -Ao @olympics/NOTINT @olympics/lt/0 < city.txt
+city          cc   population  area  olympics  when  elevation
+Havnor        ESE  0.15        30    NA        NA    20
+Minas Tirith  GND  0.02        1     -1        NA    300
+}
+
+
+\cpar{Restrict row values using a dictionary specified on the command line.}{}
+\console{
+$ pluk -A --cdict-ALLOW=summer,winter,both @when~isin~ALLOW < city.txt
+city         cc   population  area   olympics  when    elevation
+Amsterdam    NLD  0.93        219    1         summer  2
+Beijing      CHN  21.8        16410  2         both    43
+Chamonix     FRA  0.009       116    1         winter  1035
+Lillehammer  NOR  0.029       478    1         winter  180
+London       GBR  8.9         1572   3         summer  11
+...
+}
+
+\cpar{Using the first column of a file-stored dictionary keys only}{This selects from \v{city.txt}
+   those cities that are also capitals.
+   }
+\console{
+$ pluk  -A --kdict-CAP=capital.txt @city~isin~CAP < city.txt
+city          cc   population  area   olympics  when    elevation
+Amsterdam     NLD  0.93        219    1         summer  2
+Ankh-Morpork  DWD  1.0         130    18        spring  15
+Beijing       CHN  21.8        16410  2         both    43
+Havnor        ESE  0.15        30     NA        NA      20
+...
+}
+
+\par{As above, finding those cities that are not capitals:}
+\console{
+$ pluk  -A --kdict-CAP=capital.txt @city~notin~CAP < city.txt
+city         cc   population  area  olympics  when    elevation
+Chamonix     FRA  0.009       116   1         winter  1035
+Kyoto        JPN  1.45        828   0         none    50
+Lillehammer  NOR  0.029       478   1         winter  180
+Lyon         FRA  0.52        48    0         none    173
+Milan        ITA  1.37        182   1         winter  122
+Montreal     CAN  1.76        431   1         summer  36
+Sapporo      JPN  1.97        1121  1         winter  26
+Turin        ITA  0.85        130   1         winter  239
+}
+
+
 \sec{messages-and-reports}{EXIT STATUS AND DIAGNOSTICS}
+
 
 \par{
    Exit status is 0, or 1 on an error. Errors are found before reading input (options,
