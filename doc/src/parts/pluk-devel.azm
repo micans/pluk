@@ -118,6 +118,12 @@
 \item \car{Use a dictionary for membership test.}
 \verbatim{
    pluk --kdict-SET=list.txt foo bar @zut~isin~SET < data.txt}
+
+\item \car{Search among operators. This will list all descriptions of operators matching by name or category and list available categories.}
+\verbatim{
+   pluk -l arithmetic,math
+   pluk -l add
+   pluk -l all}
 \end{itemize}
 
 \: \par{The example files are in \datadir; \readme has a short tour.}
@@ -897,8 +903,9 @@ Turin        ITA  0.85        130   1         winter  239
 \: -- mapping a column using a key-value dictionary (no default) --
 
 \cpar{Use dictionary values to add a column.}{
-   The values in \v{capital.txt} are used to populate the new column \v{residence}.
-   Default behaviour is to leave the key in place if the key is not present in the dictionary,
+   The values in \v{capital.txt} are used to populate the new column \v{residence}
+   using colunn \v{city} as keys.
+   Default behaviour is to leave the key in place if it is not present in the dictionary,
    hence Chamonix and Kyoto are observed below in the new \v{residence} column.
    In this case colum \v{elevation} was omitted using the \v{-x} option.
    }
@@ -914,6 +921,32 @@ Havnor        ESE  0.15        30     NA        NA      Tower of the Kings
 Kyoto         JPN  1.45        828    0         none    Kyoto
 ...
 }
+
+
+\cpar{Use dictionary values to add a column with default specified.}{
+   As above the values in \v{capital.txt} are used to populate the new column \v{residence}.
+   }
+
+\par{
+   The default is specified as \v{____}; any other string could have been chosen.
+   In particular the empty string could have been specified using \v{--fdict-CAP/=capital.txt}.
+   \: todo link to uie?
+   This could then optionally be combined with the \v{uie} (use if empty) operator to choose
+   a fallback value from another (potentially computed) column.
+   }
+
+
+\console{
+$ pluk  -A --fdict-CAP/___=capital.txt residence::city^CAP,map < city.txt
+city          cc   population  area   olympics  when    residence
+Amsterdam     NLD  0.93        219    1         summer  Koninklijk Paleis Amsterdam
+Ankh-Morpork  DWD  1.0         130    18        spring  Patrician's Palace
+Beijing       CHN  21.8        16410  2         both    Zhongnanhai
+Chamonix      FRA  0.009       116    1         winter  ___
+Havnor        ESE  0.15        30     NA        NA      Tower of the Kings
+Kyoto         JPN  1.45        828    0         none    ___
+}
+
 
 
 \sec{messages-and-reports}{EXIT STATUS AND DIAGNOSTICS}
