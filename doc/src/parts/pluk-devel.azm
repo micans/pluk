@@ -5,12 +5,19 @@
 \: The top-level section ids are those of parts/pluk.azm, which the other parts
 \: reference. Placeholders (SELECT, VALUE, NA, N, ...) are \v{} in running text too.
 
+\: This document: Rather than illustrate each feature or concept with an example (leading
+\: to a morass of documentation that is difficult to scan), there are two sets
+\: of examples. The first is command lines without output shown, early in DESCRIPTION,
+\: for basic use and conveying the essential pluk options and the essence of
+\: selection, compute and filter syntax.
+\: The second is the EXAMPLES section later in the document, with command lines and
+\: (sometimes clipped) output for common use cases and patterns.
+\: Pluk features are pretty orthogonal and combine in many ways.
+\: It is OK if some advanced features are formally defined but lack examples.
+
 \: aephea: https://docs.seqera.io/nextflow/reference/operator
 \:    (i) and /\ highlighted boxes: style hooks for colour, outline, mark (html); outline in troff?
 \:    also in-text operator styling.
-
-\: Focus on examples, use cases and patterns rather than illustrate each feature with a use.
-\: features are pretty orthogonal and combine in many ways.
 
 \: pluk: pluk --help output
 \:     Usage: pluk [options] <column|filter>+ < FILE
@@ -178,12 +185,20 @@
 
 \begin{itemize}{{flow}{compact}{textindent}{10}}
 \item{\v{NAME}}\car{one column name.}
-\item{\v{A:B:C}}\car{a list of column names.}
 \item{\v{+REGEX}}\car{all column names that fully match \v{REGEX}.}
-\set{$interitem}{1}
+\item{\v{A:B:C}}\car{a list where each item is of one of the two forms above.}
+\end{itemize}
 
-\intermezzo{Accepted forms with headerless input (\v{-k}):}
-\set{$interitem}{0}
+\par{
+   A column name that contains a colon (\v{:}) or starts with a plus sign (\v{+})
+   needs to have those characters %-encoded (\secref{concepts}).
+   }
+
+\par{
+   Accepted forms with headerless input (\v{-k}):
+   }
+
+\begin{itemize}{{flow}{compact}{textindent}{10}}
 \item{\v{x}}\car{A numerical index within the range of the number of columns.}
 \item{\v{x-y}}\car{An index range.}
 \item{\v{x-}}\car{All columns with index \v{x} and higher.}
@@ -224,19 +239,16 @@
    kept in column \v{N}, TABs included. \v{--sam} implies \v{-k -O12}.
 \end{itemize}
 
-\: sec2{columns-examples}{Examples}
-
-\par{Some examples}
 
 \sec{filters-and-assertions}{FILTERS}
 
 \par{Filters and assertions come in four flavours}
 
 \begin{itemize}{{flow}{compact}{textindent}{26}{margintop}{0}}
-\item{\v{@COLUM OP VALUE}}             \car{Applied after computes, failure leads to skip}
-\item{\v{@assert@COLUM OP VALUE}}      \car{Applied after computes, failure leads to halt}
-\item{\v{@@assert@COLUMN OP VALUE}}    \car{Applied before computes, failure leads to halt}
-\item{\v{@@COLUM OP VALUE}}            \car{Applied before computes, failure leads to skip}
+\item{\v{@COLUM OP VALUE}}             \car{Applied after computes, failure leads to skip.}
+\item{\v{@assert@COLUM OP VALUE}}      \car{Applied after computes, failure leads to halt.}
+\item{\v{@@assert@COLUMN OP VALUE}}    \car{Applied before computes, failure leads to halt.}
+\item{\v{@@COLUM OP VALUE}}            \car{Applied before computes, failure leads to skip.}
 \end{itemize}
 
 \sec2{filt-overview}{Overview}
@@ -252,7 +264,10 @@
    same row; a leading \v{^} marks a constant explicitly. \v{VALUE} is %-decoded after that
    \v{:} or \v{^}. A \v{COLUMN} that names several columns (list, pattern, range) passes when
    each passes.
-\: todo: display this sentence (below) in a box in html (troff?)?
+   }
+
+\: candidate_for_box_highlighting
+\par{
    With option \v{-o} only a single
    succesful filter is needed for acceptance for regular (post-) filters, with \v{-s} only a
    single succesful filter is needed for acceptance for pre-filters.
@@ -268,6 +283,7 @@
    Two pairs of filters and their negations are of the shape \v{@COLUMN OP}.
    These are for testing type membership and are described last.}
 
+\: candidate_for_box_highlighting.
 \par{
    Filters that perform tests on strings are sign-posted by tildes, e.g. \v{@foo~eq~done}
    or \v{@bar~isin~MYSET}. Filters that perform tests on numbers are sign-posted by forward slash
@@ -773,16 +789,31 @@ H   1e300                1e10  1e+300
 \sec{main-examples}{EXAMPLES}
 
 \par{
-   The examples use \file{city.txt}, \file{country.txt}, \file{capital.txt} and \file{currency.txt}.
-   \v{city.txt} is a table of cities with a few of their traits, predominantly
-   a selection from cities that have hosted the Olympics. Three fictional cities, Ankh-Morpork, Havnor
-   and Minas Tirith have been added.
+   The examples use \file{city.txt}, \file{country.txt}, \file{capital.txt} and \file{currency.txt}.  \v{city.txt} is a
+   table of cities with traits \v{city}, \v{cc} (country code), \v{population}, \v{area}, \v{olympics} (number of times
+   hosting the olympics), \v{when} (summer or winter olympics or both) and \v{elevation}.  Three fictional cities,
+   Ankh-Morpork, Havnor and Minas Tirith have been added. Some columns have missing data or weird data (e.g. \v{-1} in
+   the \v{olympics} column).
    }
 
 \par{
    The file \file{capital.txt} is a header-less two-colum file of cities that are the capitals of their respective countries.
    The first column is the name of the city, the second is the residence of the head of government.
-   This file will be used as a dictionary, both when using just the keys and when using keys and values. \v{city.txt}:
+   This file will be used as a dictionary, both when using just the keys and when using keys and values.
+   }
+
+\par{
+   The file \file{country.txt} has columns
+   \v{cc}, \v{country}, \v{capital}, \v{currency}, \v{population} and \v{area}.
+   \v{cc} (country code) will be used to join on \v{city.txt}. The columns \v{population} and \v{area} exist in
+   both \v{city.txt} and \v{country.txt} and will require pluk renaming syntax to distinguish between them.
+   }
+
+\par{
+   The file \file{currency.txt} has columns \v{currency}, \v{name}, \v{symbol}, \v{intro_year}, \v{backing} and
+   \v{gold_oz_rate}.  The column \v{currency} will be used to join on \v{country.txt} and illustrate a staggered join
+   from \v{city.txt} to \v{country.txt} to \v{currency.txt}.
+   The file \v{city.txt} is this:
    }
 
 \console{
@@ -808,7 +839,7 @@ Tokyo         JPN  14.0        2194   2         summer  40
 Turin         ITA  0.85        130    1         winter  239
 }
 
-\par{\bf{Checking a column for type and value and listing exceptions to the requirements.}
+\cpar{Checking a column for type and value, output rows failing the requirements.}{
    The \v{-o} (for OR) option indicates a single succesful test is sufficient.
    The tests are performed in order and short-circuit.
    In this case the requirement is first whether the type of the row value is
@@ -823,19 +854,18 @@ Minas Tirith  GND  0.02        1     -1        NA    300
 }
 
 
-\cpar{Restrict row values using a dictionary specified on the command line.}{}
+\cpar{Checking a column against a dictionary of allowed choices, output rows failing the requirements.}{
+   This uses a command-line dictionary given the name \v{ALLOW}. The output lists rows for which the \v{when}
+   column has unexpected values.}
 \console{
-$ pluk -A --cdict-ALLOW=summer,winter,both @when~isin~ALLOW < city.txt
-city         cc   population  area   olympics  when    elevation
-Amsterdam    NLD  0.93        219    1         summer  2
-Beijing      CHN  21.8        16410  2         both    43
-Chamonix     FRA  0.009       116    1         winter  1035
-Lillehammer  NOR  0.029       478    1         winter  180
-London       GBR  8.9         1572   3         summer  11
-...
+$ pluk -A --cdict-ALLOW=summer,winter,both,none @when~notin~ALLOW < city.txt
+city          cc   population  area  olympics  when    elevation
+Ankh-Morpork  DWD  1.0         130   18        spring  15
+Havnor        ESE  0.15        30    NA        NA      20
+Minas Tirith  GND  0.02        1     -1        NA      300
 }
 
-\cpar{Using the first column of a file-stored dictionary keys only}{This selects from \v{city.txt}
+\cpar{Selection based on dictionary presence.}{This selects from \v{city.txt}
    those cities that are also capitals.
    }
 \console{
@@ -848,7 +878,9 @@ Havnor        ESE  0.15        30     NA        NA      20
 ...
 }
 
-\par{As above, finding those cities that are not capitals:}
+\cpar{Selection based on dictionary absence.}{This selects from \v{city.txt}
+   those cities that are not also capitals.
+   }
 \console{
 $ pluk  -A --kdict-CAP=capital.txt @city~notin~CAP < city.txt
 city         cc   population  area  olympics  when    elevation
@@ -860,6 +892,27 @@ Milan        ITA  1.37        182   1         winter  122
 Montreal     CAN  1.76        431   1         summer  36
 Sapporo      JPN  1.97        1121  1         winter  26
 Turin        ITA  0.85        130   1         winter  239
+}
+
+\: -- mapping a column using a key-value dictionary (no default) --
+
+\cpar{Use dictionary values to add a column.}{
+   The values in \v{capital.txt} are used to populate the new column \v{residence}.
+   Default behaviour is to leave the key in place if the key is not present in the dictionary,
+   hence Chamonix and Kyoto are observed below in the new \v{residence} column.
+   In this case colum \v{elevation} was omitted using the \v{-x} option.
+   }
+
+\console{
+$ pluk  -x --fdict-CAP=capital.txt elevation residence::city^CAP,map < city.txt
+city          cc   population  area   olympics  when    residence
+Amsterdam     NLD  0.93        219    1         summer  Koninklijk Paleis Amsterdam
+Ankh-Morpork  DWD  1.0         130    18        spring  Patrician's Palace
+Beijing       CHN  21.8        16410  2         both    Zhongnanhai
+Chamonix      FRA  0.009       116    1         winter  Chamonix
+Havnor        ESE  0.15        30     NA        NA      Tower of the Kings
+Kyoto         JPN  1.45        828    0         none    Kyoto
+...
 }
 
 
@@ -883,11 +936,12 @@ Turin        ITA  0.85        130   1         winter  239
 \sec{history}{HISTORY}
 
 \par{
-   pluk is a Rust reimplementation of \aref{http://github.com/micans/pick}{pick}, a Perl
+   \v{pluk} is a Rust reimplementation of \aref{http://github.com/micans/pick}{pick}, a Perl
    program by \aref{http://github.com/micans}{Stijn van Dongen}. Pick and thus pluk were born of
    an aversion to using R or Python scripts for relatively simple per-rows tasks not requiring any row aggregration.
-   The code was written by Claude (Anthropic) in dialogue with Stijn, in steps recorded in \v{plan/}.
-   This documentation was largely written by Stijn.
+   Additionally pick and pluk support the computation and extraction of alignment-related quantities from SAM/BAM files.
+   The pluk code was written by Claude (Anthropic) in dialogue with Stijn, in steps recorded in \v{plan/}.
+   This manual page was largely shaped and written by Stijn using input and checks from Claude.
    }
 
 
