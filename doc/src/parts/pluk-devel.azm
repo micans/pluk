@@ -15,11 +15,11 @@
 \: Pluk features are pretty orthogonal and combine in many ways.
 \: It is OK if some advanced features are formally defined but lack examples.
 
-\: aephea: https://docs.seqera.io/nextflow/reference/operator
+\: todo aephea: https://docs.seqera.io/nextflow/reference/operator
 \:    (i) and /\ highlighted boxes: style hooks for colour, outline, mark (html); outline in troff?
 \:    also in-text operator styling.
 
-\: pluk: pluk --help output
+\: fix pluk: pluk --help output
 \:     Usage: pluk [options] <column|filter>+ < FILE
 \:     to be consistent, best add compute within <>
 
@@ -40,22 +40,6 @@
 
 \: important:
 \: : ^ , / ~ = @ + % and white space are pluk syntax. In a name or value write them %-encoded: %3A for :, %2C for ,, %20 for a space.
-
-\: todo: move this to its place. Advanced features.
-\: \begin{itemize}{{flow}{cascade}}
-\: \item{\v{P/SELECT/S::...}}
-\:    for each column of \v{SELECT} (\v{__}), a new column named \v{P} + name + \v{S}; \v{P} or
-\:    \v{S} may be empty. \v{P//SELECT//S} also outputs each original before its new column.
-\:    With a \v{+REGEX} as \v{SELECT}, capture group 1 replaces the name.
-\: \item{\v{--seed=N}}
-\:    seed for \v{rand}; otherwise the clock.
-\: \end{itemize}
-
-\: \item \car{\v{--quant-NAME=FILE}: quantile steps for \v{qnl} and \v{qnu}.}
-\: \begin{itemize}{{flow}{cascade}}
-\: \item{\v{--quant-NAME=FILE}}
-\:    quantile steps for \v{qnl} and \v{qnu}, one number per line, non-decreasing.
-\: \end{itemize}
 
 \sec{synopsis}{SYNOPSIS}
 
@@ -677,16 +661,16 @@ A computed column can be used by later computes and by any \v{@} filter wherever
 
 \begin{itemize}{{flow}{cascade}}
 \item{\v{--join^KEY=FILE}}
-   append the columns of table \v{FILE}, looking up the row value of pluk input column \v{KEY} in the first
+   \car{append the columns of table \v{FILE}, looking up the row value of pluk input column \v{KEY} in the first
    column of \v{FILE}. The new columns are input columns from then on. A key not found gives \v{NA}.
-   Joins run first, in command-line order; \v{KEY} may be a column of an earlier join.
+   Joins run first, in command-line order; \v{KEY} may be a column of an earlier join.}
 \item{\v{--join-inner^KEY=FILE}}
-   as \v{--join}, rejecting rows whose key is not found (as an \v{@@} filter would).
+   \car{as \v{--join}, rejecting rows whose key is not found (as an \v{@@} filter would).}
 \item{\v{--join^KEY/SELECT=FILE}}
-   append only the columns of \v{SELECT}; \v{P/SELECT/S} adds suffix \v{S} to the selected names,
-   as for computes. A joined name that exists already is an error.
+   \car{append only the columns of \v{SELECT}; \v{P/SELECT/S} adds suffix \v{S} to the selected names,
+   as for computes. A joined name that exists already is an error.}
 \item{\v{--join-missing=VALUE}}
-   \v{VALUE} instead of \v{NA} for keys not found; \v{__EXIT__} makes them an error.
+   \car{\v{VALUE} instead of \v{NA} for keys not found; \v{__EXIT__} makes them an error.}
 \end{itemize}
 
 \par{
@@ -694,26 +678,38 @@ A computed column can be used by later computes and by any \v{@} filter wherever
    text (\v{01} is not \v{1}).}
 
 
+\sec{rename-select}{SELECTING AND RENAMING}
+
+\begin{itemize}{{flow}{cascade}}
+\item{\v{P/SELECT/S::...}}
+   \car{for each column of \v{SELECT} (\v{__}), a new column named \v{P} + name + \v{S}; \v{P} or
+   \v{S} may be empty.  With a \v{+REGEX} as \v{SELECT}, capture group 1 replaces the name.}
+\item{\v{P//SELECT//S::...}}
+   \car{As above, but the double-slash form also outputs the input column (with unchanged values)
+   before the new column, with values in the new columns produced by the compute form.}
+\end{itemize}
+
+
 \sec{state-across-rows}{STATE ACROSS ROWS}
 
 \begin{itemize}{{flow}{cascade}}
 \item{\v{save fetch}}
-   registers: a value saved in one compute, fetched in a later one of the same row.
+   \car{registers: a value saved in one compute, fetched in a later one of the same row.}
 \item{\v{rowno r0wno lineno}}
-   row number from 1, from 0; input line number, header included. Rejected rows count.
+   \car{row number from 1, from 0; input line number, header included. Rejected rows count.}
 \item{\v{occno}}
-   occurrence of a value so far: 1 for the first, 2 for the next... Counts the rows that
-   are computed, so \v{@@} filters exclude rows from the count and \v{@} filters do not.
+   \car{occurrence of a value so far: 1 for the first, 2 for the next... Counts the rows that
+   are computed, so \v{@@} filters exclude rows from the count and \v{@} filters do not.}
 \item{\v{--pstore}}
-   keep each row (computed columns too) for the next: \v{^c,pload} reads column \v{c} of the
+   \car{keep each row (computed columns too) for the next: \v{^c,pload} reads column \v{c} of the
    previous row that passed the \v{@@} filters; \v{NA} for the first row.
-   \v{--pstore/k:v,k:v/DEFAULT} sets values for the first row.
+   \v{--pstore/k:v,k:v/DEFAULT} sets values for the first row.}
 \item{\v{--group=COL}}
-   groups of consecutive rows with equal \v{COL}; \v{pload} reads within the group, the
+   \car{groups of consecutive rows with equal \v{COL}; \v{pload} reads within the group, the
    first row of each group is not output. \v{groupi} and \v{groupno} give position and
-   group.
+   group.}
 \item{\v{--group-first-ref=COL}}
-   as \v{--group}, \v{pload} reading the group's first row.
+   \car{as \v{--group}, \v{pload} reading the group's first row.}
 \end{itemize}
 
 
@@ -726,34 +722,43 @@ A computed column can be used by later computes and by any \v{@} filter wherever
 
 \begin{itemize}{{flow}{compact}{textindent}{10}}
 \item{\v{-/PAT}}
-   skip lines matching \v{PAT}, the header line included.
+   \car{skip lines matching \v{PAT}, the header line included.}
 \item{\v{-//PAT}}
-   pass lines matching \v{PAT} through unchanged.
+   \car{pass lines matching \v{PAT} through unchanged.}
 \item{\v{-c}}
-   write only the number of rows that pass.
+   \car{write only the number of rows that pass.}
 \item{\v{-C<N>}}
-   exit 1 at the end unless exactly \v{N} rows were output.
+   \car{exit 1 at the end unless exactly \v{N} rows were output.}
 \item{\v{-l [TERM]}}
-   list operators (\v{--list-ops-tsv} for scripts).
+   \car{list operators (\v{--list-ops-tsv} for scripts).}
 \end{itemize}
 
 \begin{itemize}{{flow}{cascade}}
 \item{\v{--demux=NAME}}
-   write each row to the file named by its value in column \v{NAME}; every file gets the
-   header, a row rejected by an \v{@} filter still creates its file; a tally goes to stderr.
+   \car{write each row to the file named by its value in column \v{NAME}; every file gets the
+   header, a row rejected by an \v{@} filter still creates its file; a tally goes to stderr.}
 \item{\v{--demux-dir=PATH}}
-   make the \v{--demux} files in \v{PATH}, which must exist.
+   \car{make the \v{--demux} files in \v{PATH}, which must exist.}
 \item{\v{--idx-list}}
-   write the input indexes of the output columns and stop; \v{--name-list} the names,
-   \v{--idx-map} both.
+   \car{write the input indexes of the output columns and stop; \v{--name-list} the names,
+   \v{--idx-map} both.}
 \item{\v{--progress[=K/N]}}
-   a dot on stderr per 1,000,000 rows, or per \v{K} rows with a count every \v{N} dots.
+   \car{a dot on stderr per 1,000,000 rows, or per \v{K} rows with a count every \v{N} dots.}
 \item{\v{--threads=N}}
-   threads for BAM decompression.
-\item{\v{--help --version}}
-   a summary of the options; the version.
+   \car{threads for BAM decompression.}
+\item{\v{--help}}
+   \car{a summary of the options.}
+\item{\v{--version}}
+   \car{version information.}
 \end{itemize}
 
+
+\sec{misc}{MISCELLANEOUS}
+
+\begin{itemize}{{flow}{cascade}}
+\item{\v{--quant-NAME=FILE}}
+    \car{quantile steps for \v{qnl} and \v{qnu}, one number per line, non-decreasing.}
+\end{itemize}
 
 \sec{concepts}{SYNTAX DETAILS}
 
@@ -1013,7 +1018,7 @@ Kyoto         828      1.45           124.5          377975
 }
 
 \par{Elaborating this example, we can compute the density (people per square kilometer) of a city
-   to that of the country it is in. In this case selection uses two regular expressions to catch
+   relative to that of the country it is in. In this case selection uses two regular expressions to catch
    all columns starting with either the string \v{pop} or \v{area}. Note that this is purely
    for output purposes, output of these columns is independent of the computation of \v{reldens}.
    Two helper values, \v{dens_ci} and \v{dens_co} are computed but not output to make the command
@@ -1054,7 +1059,7 @@ pluk: 3 rows with input NA in a compute
    In this example the \v{country} table needs to have a suffix added to column names where disambiguation
    is needed, as before. \v{country.txt} is joined on the \v{cc} column in the input.
    Its \v{currency} column is now available only as \v{currency_co}, hence the \v{currency.txt}
-   table is joined using that name.
+   table is joined using that name. It confirms that the Ankh-Morpork dollar is backed up by the golem (army).
    }
 
 \console{
