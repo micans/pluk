@@ -13,9 +13,9 @@
 \: The second is the EXAMPLES section later in the document, with command lines and
 \: (sometimes clipped) output for common use cases and patterns.
 \: Pluk features are pretty orthogonal and combine in many ways.
-\: It is OK if some features are formally defined but lack examples.
-\: It is also OK if some features are not fully formally defined. We list them here
-\: in this comment block:
+\: It is OK if some (advanced) features are formally defined but lack examples.
+\: It is also OK if some features are not fully formally defined. We briefly list them here
+\: in this comment block and will work them in.
 \:
 
 \: todo aephea: https://docs.seqera.io/nextflow/reference/operator
@@ -145,7 +145,7 @@
   \item\car{join annotation onto the input row.}
   \item\car{run pre-filters (\v{@@}) and pre-assertions (\v{@@assert@}) on input and joined values.}
   \item\car{run compute expressions (\v{::} / \v{:=}) to create or update values.}
-  \item\car{run post-filters (\v{@}) and post-assertions (\v{@assert@}) on all availabe values (input, joined, computed).}
+  \item\car{run post-filters (\v{@}) and post-assertions (\v{@assert@}) on all available values (input, joined, computed).}
   \item\car{emit output (to stdout or demuxed files) or increment row count.}
   \end{itemize}
 \item{4. Summary}\car{Print diagnostic tallies, if any, to \v{stderr} (such as \v{NA} events or join misses).}
@@ -232,11 +232,11 @@
 
 \par{Filters and assertions come in four flavours}
 
-\begin{itemize}{{flow}{compact}{textindent}{26}{margintop}{0}}
-\item{\v{@COLUM OP VALUE}}             \car{Applied after computes, failure leads to skip.}
-\item{\v{@assert@COLUM OP VALUE}}      \car{Applied after computes, failure leads to halt.}
+\begin{itemize}{{flow}{compact}{textindent}{28}{margintop}{0}}
+\item{\v{@COLUMN OP VALUE}}            \car{Applied after computes, failure leads to skip.}
+\item{\v{@assert@COLUMN OP VALUE}}     \car{Applied after computes, failure leads to halt.}
 \item{\v{@@assert@COLUMN OP VALUE}}    \car{Applied before computes, failure leads to halt.}
-\item{\v{@@COLUM OP VALUE}}            \car{Applied before computes, failure leads to skip.}
+\item{\v{@@COLUMN OP VALUE}}           \car{Applied before computes, failure leads to skip.}
 \end{itemize}
 
 \sec2{filt-overview}{Overview}
@@ -257,8 +257,8 @@
 \: candidate_for_box_highlighting
 \par{
    With option \v{-o} only a single
-   succesful filter is needed for acceptance for regular (post-) filters, with \v{-s} only a
-   single succesful filter is needed for acceptance for pre-filters.
+   successful filter is needed for acceptance for regular (post-) filters, with \v{-s} only a
+   single successful filter is needed for acceptance for pre-filters.
    }
 
 \sec2{filt-syntax}{Syntax}
@@ -644,7 +644,7 @@ A computed column can be used by later computes and by any \v{@} filter wherever
 
 \par{
    The form \v{--fasta-dict-NAME} uses identifiers and sequences as key and value. A failed lookup
-   is by default set to \v{__EXIT__} but can be overriden using the \v{/default} syntax.
+   is by default set to \v{__EXIT__} but can be overridden using the \v{/default} syntax.
    }
 
 
@@ -762,12 +762,12 @@ A computed column can be used by later computes and by any \v{@} filter wherever
    encodes, \v{pluk -%% ARG} decodes, \v{pluk -%} lists the codes.
 \item{\bf{Quoting}}
    pluk syntax is not interpreted by the shell and does not need quoting. Shell quoting is needed
-   for arguments containg any of \v{* ? [ ] \\ ( ) $ | & ; < > !} or white space,
+   for arguments containing any of \v{* ? [ ] \\ ( ) $ | & ; < > !} or white space,
    and in zsh with \v{extendedglob} also \v{^} and \v{~}.
 \item{\bf{Regular expressions}}
    Use rust regular expression syntax, everywhere pluk takes a pattern.
    Rust regex uses a Perl-like regular expression syntax, omitting backtracking-dependent constructs such as
-   backreferences (\v{\\1}) and arbitrary lookaround (\v{(?=...)}, \v{(?!...)}, \v{(?<=...)}, \v{(?<!...)}), along with several
+   back-references (\v{\\1}) and arbitrary lookaround (\v{(?=...)}, \v{(?!...)}, \v{(?<=...)}, \v{(?<!...)}), along with several
    Perl/PCRE-specific escapes, assertions, and group extensions, while adding character-class
    set operations (\v{&&}, \v{--}, \v{~~}, e.g. \v{[a-z--[aeiou]]}).
    Use \v{\\Q...\\E} to create a literal pattern that neutralises any characters meaningful in regular expression syntax.
@@ -800,13 +800,13 @@ H   1e300                1e10  1e+300
 \par{
    The examples use \file{city.txt}, \file{country.txt}, \file{capital.txt} and \file{currency.txt}.  \v{city.txt} is a
    table of cities with traits \v{city}, \v{cc} (country code), \v{population}, \v{area}, \v{olympics} (number of times
-   hosting the olympics), \v{when} (summer or winter olympics or both) and \v{elevation}.  Three fictional cities,
+   hosting the Olympics), \v{when} (summer or winter Olympics or both) and \v{elevation}.  Three fictional cities,
    Ankh-Morpork, Havnor and Minas Tirith have been added. Some columns have missing data or weird data (e.g. \v{-1} in
    the \v{olympics} column).
    }
 
 \par{
-   The file \file{capital.txt} is a header-less two-colum file of cities that are the capitals of their respective countries.
+   The file \file{capital.txt} is a header-less two-column file of cities that are the capitals of their respective countries.
    The first column is the name of the city, the second is the residence of the head of government.
    This file will be used as a dictionary, both when using just the keys and when using keys and values.
    }
@@ -864,11 +864,11 @@ Turin         ITA  0.85        130    1         winter  239
 \sec3{*}{ex_ty_va}{Checking a column for type and value, output rows failing the requirements}
 \par{
    In this case the requirement is first whether the type of the row value in column \v{olympics} is
-   integer and then whether the value is nonnegative.
+   integer and then whether the value is non-negative.
    This requirement is implemented by an OR on the negation of the described tests, that is,
    looking for values that are not integer or a value that is integer but negative.
-   The \v{-o} (for OR) option indicates a single succesful test is sufficient.
-   The tests are performed in order and short-circuit, so that nonnegativity is checked
+   The \v{-o} (for OR) option indicates a single successful test is sufficient.
+   The tests are performed in order and short-circuit, so that non-negativity is checked
    only on integer values.
    }
 \console{
@@ -927,10 +927,10 @@ Turin        ITA  0.85        130   1         winter  239
 \sec3{*}{ex_di_addcol}{Use dictionary values to add a column}
 \par{
    The values in \v{capital.txt} are used to populate the new column \v{residence}
-   using colunn \v{city} as keys.
+   using column \v{city} as keys.
    Default behaviour is to leave the key in place if it is not present in the dictionary,
    hence Chamonix and Kyoto are observed below in the new \v{residence} column.
-   In this case colum \v{elevation} was omitted using the \v{-x} option.
+   In this case column \v{elevation} was omitted using the \v{-x} option.
    }
 
 \console{
@@ -993,7 +993,7 @@ Kyoto         828      1.45           124.5          377975
 \par{It is possible to supply a suffix to the input column names, in this case \v{_ci}. This uses
    a compute that applies to multiple columns, and simply links the new column to the original column
    value using the lambda-like placeholder \v{:__}.
-\: todo -- have a pluk option to do this for all input columns?
+\: possible pluk todo -- have a pluk option to do this for all input columns?
    }
 
 \console{
@@ -1050,11 +1050,12 @@ pluk: 3 rows with input NA in a compute
    In this example the \v{country} table needs to have a suffix added to column names where disambiguation
    is needed, as before. \v{country.txt} is joined on the \v{cc} column in the input.
    Its \v{currency} column is now available only as \v{currency_co}, hence the \v{currency.txt}
-   table is joined using that name. It confirms that the Ankh-Morpork dollar is backed up by the golem (army).
+   table is joined using that name. It confirms that the Ankh-Morpork dollar is backed up by the golem (army),
+   which is really the entire point of this set of examples.
    }
 
 \console{
-$ pluk --join^cc/+.*/_co=country.txt                                  \\
+$ pluk --join^cc/'+.*'/_co=country.txt                                \\
      --join^currency_co/name:backing:gold_oz_rate/_cur=currency.txt   \\
      city country_co '+.*_cur' < city.txt
 city          country_co      name_cur             backing_cur  gold_oz_rate_cur
@@ -1076,7 +1077,7 @@ Lillehammer   Norway          Norwegian krone      fiat         36177
    Exit status is 0, or 1 on an error. Errors are found before reading input (options,
    arguments, constant operands, dictionary files), or while reading: a failed assertion, a
    key not found with \v{__EXIT__}, \v{--sam-seqmiss=exit}, and \v{-C<N>} at the end. Rows before
-   the error have been written. pluk without arguments prints a usage note and exits 1.}
+   the error have been written. Pluk without arguments prints a usage note and exits 1.}
 
 \par{
    Messages start with \v{pluk:}. Warnings flag what is allowed but probably not meant
@@ -1091,7 +1092,7 @@ Lillehammer   Norway          Norwegian krone      fiat         36177
 \par{
    \v{pluk} is a Rust reimplementation of \aref{http://github.com/micans/pick}{pick}, a Perl
    program by \aref{http://github.com/micans}{Stijn van Dongen}. Pick and thus pluk were born of
-   an aversion to using R or Python scripts for relatively simple per-rows tasks not requiring any row aggregration.
+   an aversion to using R or Python scripts for relatively simple per-rows tasks not requiring any row aggregation.
    Additionally pick and pluk support the computation and extraction of alignment-related quantities from SAM/BAM files.
    The pluk code was written by Claude (Anthropic) in dialogue with Stijn, in steps recorded in \v{plan/}.
    This manual page was largely shaped and written by Stijn using input and checks from Claude.
