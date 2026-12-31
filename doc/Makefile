@@ -39,13 +39,13 @@ export ZOEMSEARCHPATH := $(abspath $(MACDIR)):$(CURDIR)/src:$(CURDIR)/$(BUILD)
 export ZOEM
 
 # The manual (docstep3 decisions 2 and 6): four man pages, each a wrapper
-# src/<page>.azm around its text src/parts/<page>.azm (pluk(1): parts/pluk-devel.azm;
+# src/<page>.azm around its text src/parts/<page>.azm (pluk(1): parts/pluk.azm;
 # the old parts/pluk.azm is no longer input), and the all-in-one src/pluk-manual.azm,
 # which inputs every part. The all-in-one is made first, in html and roff: the
 # wrappers load its reference table for their device (pluk-manual.<device>.zmr), for
 # references to the other pages. It is not published (plan/doc-restructure.txt).
 PAGES    = pluk.1 pluk-sam.7 pluk-pick.7 pluk-ops.7
-PARTS    = src/parts/pluk-devel.azm src/parts/pluk-sam.azm src/parts/pluk-pick.azm \
+PARTS    = src/parts/pluk.azm src/parts/pluk-sam.azm src/parts/pluk-pick.azm \
            src/parts/pluk-ops.azm
 MANUAL   = $(BUILD)/pluk-manual
 MACROS   = $(wildcard $(MACDIR)/*/*.zmm) src/pluk.zmm

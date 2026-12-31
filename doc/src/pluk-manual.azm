@@ -29,7 +29,7 @@
 \plukmanual{The pluk manual}
 
 \manpage{pluk}{1}{select, filter and compute table columns by name}
-\input{parts/pluk-devel.azm}
+\input{parts/pluk.azm}
 
 \manpage{pluk-sam}{7}{pluk on SAM and BAM: fields, bio operators, NA}
 \input{parts/pluk-sam.azm}
