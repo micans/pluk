@@ -322,6 +322,17 @@ To compute new columns from many columns at once see [SELECTING AND RENAMING](#r
 - `-w` remove white space from filters and computes before reading them, so that they can be
   spaced out, e.g. `-w 'ratio :: bar : tim , div'` (a space in a value is then `%20`).
 
+## SELECTING AND RENAMING <a id="rename-select"></a>
+
+- `P/SELECT/S::...`
+
+  for each column of `SELECT` (`__`), a new column named `P` + name + `S`; `P` or
+  `S` may be empty. With a `+REGEX` as `SELECT`, capture group 1 replaces the name.
+- `P//SELECT//S::...`
+
+  As above, but the double-slash form also outputs the input column (with unchanged values)
+  before the new column, with values in the new columns produced by the compute form.
+
 ## OPERATORS <a id="operators"></a>
 
 Every operator by category, in the order of `pluk -l`: name, operands, result and
@@ -887,25 +898,14 @@ is by default set to `__EXIT__` but can be overridden using the `/default` synta
   as `--join`, rejecting rows whose key is not found (as an `@@` filter would).
 - `--join^KEY/SELECT=FILE`
 
-  append only the columns of `SELECT`; `P/SELECT/S` adds suffix `S` to the selected names,
-  as for computes. A joined name that exists already is an error.
+  append only the columns of `SELECT`; `P/SELECT/S` adds prefix `P` and suffix `S` to the
+  selected names, as for computes ([SELECTING AND RENAMING](#rename-select)). A joined name that exists already is an error.
 - `--join-missing=VALUE`
 
   `VALUE` instead of `NA` for keys not found; `__EXIT__` makes them an error.
 
 The table is read whole; a repeated key or a ragged line is an error. Keys compare as
 text (`01` is not `1`).
-
-## SELECTING AND RENAMING <a id="rename-select"></a>
-
-- `P/SELECT/S::...`
-
-  for each column of `SELECT` (`__`), a new column named `P` + name + `S`; `P` or
-  `S` may be empty. With a `+REGEX` as `SELECT`, capture group 1 replaces the name.
-- `P//SELECT//S::...`
-
-  As above, but the double-slash form also outputs the input column (with unchanged values)
-  before the new column, with values in the new columns produced by the compute form.
 
 ## STATE ACROSS ROWS <a id="state-across-rows"></a>
 

@@ -401,6 +401,18 @@
 \: sec2{comp}{Examples}
 
 
+\sec{rename-select}{SELECTING AND RENAMING}
+
+\begin{itemize}{{flow}{cascade}}
+\item{\v{P/SELECT/S::...}}
+   \car{for each column of \v{SELECT} (\v{__}), a new column named \v{P} + name + \v{S}; \v{P} or
+   \v{S} may be empty.  With a \v{+REGEX} as \v{SELECT}, capture group 1 replaces the name.}
+\item{\v{P//SELECT//S::...}}
+   \car{As above, but the double-slash form also outputs the input column (with unchanged values)
+   before the new column, with values in the new columns produced by the compute form.}
+\end{itemize}
+
+
 \: OPERATORS: generated from pluk --list-ops-tsv (\opsummary, pluk.zmm). The filter
 \: operators are in FILTERS, the SAM operators in pluk-sam(7).
 
@@ -886,8 +898,8 @@ U02   02  02-U  Hld
 \item{\v{--join-inner^KEY=FILE}}
    \car{as \v{--join}, rejecting rows whose key is not found (as an \v{@@} filter would).}
 \item{\v{--join^KEY/SELECT=FILE}}
-   \car{append only the columns of \v{SELECT}; \v{P/SELECT/S} adds suffix \v{S} to the selected names,
-   as for computes. A joined name that exists already is an error.}
+   \car{append only the columns of \v{SELECT}; \v{P/SELECT/S} adds prefix \v{P} and suffix \v{S} to the
+   selected names, as for computes (\secref{rename-select}). A joined name that exists already is an error.}
 \item{\v{--join-missing=VALUE}}
    \car{\v{VALUE} instead of \v{NA} for keys not found; \v{__EXIT__} makes them an error.}
 \end{itemize}
@@ -895,18 +907,6 @@ U02   02  02-U  Hld
 \par{
    The table is read whole; a repeated key or a ragged line is an error. Keys compare as
    text (\v{01} is not \v{1}).}
-
-
-\sec{rename-select}{SELECTING AND RENAMING}
-
-\begin{itemize}{{flow}{cascade}}
-\item{\v{P/SELECT/S::...}}
-   \car{for each column of \v{SELECT} (\v{__}), a new column named \v{P} + name + \v{S}; \v{P} or
-   \v{S} may be empty.  With a \v{+REGEX} as \v{SELECT}, capture group 1 replaces the name.}
-\item{\v{P//SELECT//S::...}}
-   \car{As above, but the double-slash form also outputs the input column (with unchanged values)
-   before the new column, with values in the new columns produced by the compute form.}
-\end{itemize}
 
 
 \sec{state-across-rows}{STATE ACROSS ROWS}
