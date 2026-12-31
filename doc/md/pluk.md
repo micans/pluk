@@ -311,12 +311,16 @@ that is, `mycomp:::foo:bar,add` can be written as `mycomp::foo:bar,add`.
 
 At the end of processing, the result is the concatenation of what is left on the stack.
 
+Using the name of an existing column for `NAME` is an error, unless option `-i` is given.
+For example, `pluk -i -A bar::__^1000,mul` multiplies column `bar` by 1000 in place.
+To compute new columns from many columns at once see [SELECTING AND RENAMING](#rename-select).
+
 - `-i` allow a compute to redefine an existing column: an input column once, a computed one
-  any number of times. Earlier computes see the old value. `NAME` may be a list,
-  `+REGEX` or range: each column is changed.
+  any number of times. Earlier computes see the old value, later computes and the output
+  the new value. `NAME` may be a list, `+REGEX` or range: each column is changed.
 - `__` in `COMP`: the compute's own column, the value being replaced.
-- `-w` remove white space from filters and computes before reading them (a space in a value is
-  then `%20`).
+- `-w` remove white space from filters and computes before reading them, so that they can be
+  spaced out, e.g. `-w 'ratio :: bar : tim , div'` (a space in a value is then `%20`).
 
 ## OPERATORS <a id="operators"></a>
 

@@ -133,9 +133,9 @@ pub fn parse_args() -> Config {
 // Output of --help. Options are listed in groups, by importance and likely use
 // (plan/step36.txt item 2; before: plan/step3.txt item 5).
 const HELP: &str = "\
-Usage: pluk [options] <column|filter>+ < FILE
-Output the named columns of TAB-separated input (plain or gzip-compressed), optionally only the rows that pass the
-filters.
+Usage: pluk [options] <column|compute|filter>+ < FILE
+Output the named and computed columns of TAB-separated input (plain or gzip-compressed), optionally only the rows that
+pass the filters.
 
 Columns: a name, a list a:b:c, or +REGEX for all columns whose whole name matches REGEX (Rust regex syntax; \\Q...\\E
 quotes literal text, in every pluk regex), e.g. +num\\d or name:+.*_p. Each part is %-decoded after splitting on ':' (%3A

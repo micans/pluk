@@ -22,10 +22,6 @@
 \:    (i) and /\ highlighted boxes: style hooks for colour, outline, mark (html); outline in troff?
 \:    also in-text operator styling.
 
-\: fix pluk: pluk --help output
-\:    Usage: pluk [options] <column|filter>+ < FILE
-\:    to be consistent, best add compute within <>
-
 
 \sec{synopsis}{SYNOPSIS}
 
@@ -357,7 +353,8 @@
    }
 \end{itemize}
 
-A computed column can be used by later computes and by any \v{@} filter wherever it occurs.
+\par{
+   A computed column can be used by later computes and by any \v{@} filter wherever it occurs.}
 
 \par{
    \v{COMP} is read left to right and works on a stack:}
@@ -382,18 +379,22 @@ A computed column can be used by later computes and by any \v{@} filter wherever
    }
 
 
-\: todo introduce and/or rework, possibly elsewhere.
+\par{
+   Using the name of an existing column for \v{NAME} is an error, unless option \v{-i} is given.
+   For example, \v{pluk -i -A bar::__^1000,mul} multiplies column \v{bar} by 1000 in place.
+   To compute new columns from many columns at once see \secref{rename-select}.
+   }
 
 \begin{itemize}{{flow}{compact}{textindent}{10}}
 \item{\v{-i}}
    allow a compute to redefine an existing column: an input column once, a computed one
-   any number of times. Earlier computes see the old value. \v{NAME} may be a list,
-   \v{+REGEX} or range: each column is changed.
+   any number of times. Earlier computes see the old value, later computes and the output
+   the new value. \v{NAME} may be a list, \v{+REGEX} or range: each column is changed.
 \item{\v{__}}
    in \v{COMP}: the compute's own column, the value being replaced.
 \item{\v{-w}}
-   remove white space from filters and computes before reading them (a space in a value is
-   then \v{%20}).
+   remove white space from filters and computes before reading them, so that they can be
+   spaced out, e.g. \v{-w 'ratio :: bar : tim , div'} (a space in a value is then \v{%20}).
 \end{itemize}
 
 
