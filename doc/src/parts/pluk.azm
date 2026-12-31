@@ -180,8 +180,14 @@
 \end{itemize}
 
 \par{
-   A name, pattern or range that selects nothing is an error. A column selected twice is
-   output once, at its first place.
+   A name, pattern or range that selects nothing is an error. A range that extends beyond the
+   last column is cut short, with a warning. A column selected twice is output once, at its
+   first place.
+   }
+
+\par{
+   Every row must have as many fields as the header has names (with \v{-k}, as the first row has
+   fields); anything else is an error, except as allowed by \v{-O<N>} and \v{-R} below.
    }
 
 \par{
@@ -250,7 +256,8 @@
 \par{
    With option \v{-o} only a single
    successful filter is needed for acceptance for regular (post-) filters, with \v{-s} only a
-   single successful filter is needed for acceptance for pre-filters.
+   single successful filter is needed for acceptance for pre-filters. These options do not apply
+   to assertions, which are checked before the filters of the same stage.
    }
 
 \sec2{filt-syntax}{Syntax}
@@ -333,6 +340,7 @@
    Use \v{--assert-failed=FILE} to write all rows that fail any assertion to \v{FILE}.
    The latter option changes pluk's behaviour as it keeps processing when assertions fail.
    It can be used for debugging or a similar purpose.
+   Both files have the same columns as the output, and a header line if the output has one.
    }
 
 
@@ -354,7 +362,9 @@
 \end{itemize}
 
 \par{
-   A computed column can be used by later computes and by any \v{@} filter wherever it occurs.}
+   A computed column can be used by later computes and by any \v{@} filter wherever it occurs.
+   It is output at its place among the column arguments; see \secref{selecting-columns} for its place
+   with \v{-A}, \v{-A<N>} and \v{--after=NAME}.}
 
 \par{
    \v{COMP} is read left to right and works on a stack:}
@@ -406,7 +416,9 @@
 \begin{itemize}{{flow}{cascade}}
 \item{\v{P/SELECT/S::...}}
    \car{for each column of \v{SELECT} (\v{__}), a new column named \v{P} + name + \v{S}; \v{P} or
-   \v{S} may be empty.  With a \v{+REGEX} as \v{SELECT}, capture group 1 replaces the name.}
+   \v{S} may be empty.  With a \v{+REGEX} as \v{SELECT}, capture group 1 replaces the name; in
+   this case both can be empty (\v{/+REGEX/::...}). Without slashes a capture group does not
+   change the name.}
 \item{\v{P//SELECT//S::...}}
    \car{As above, but the double-slash form also outputs the input column (with unchanged values)
    before the new column, with values in the new columns produced by the compute form.}
@@ -906,7 +918,9 @@ U02   02  02-U  Hld
 
 \par{
    The table is read whole; a repeated key or a ragged line is an error. Keys compare as
-   text (\v{01} is not \v{1}).}
+   text (\v{01} is not \v{1}). \v{KEY} cannot be a computed column; to join on a computed value,
+   compute it first and pipe the output into a second pluk. Joins cannot be combined with
+   \v{--sam}.}
 
 
 \sec{state-across-rows}{STATE ACROSS ROWS}
@@ -961,7 +975,8 @@ U02   02  02-U  Hld
 
 \begin{itemize}{{flow}{cascade}}
 \item{\v{--demux=NAME}}
-   \car{write each row to the file named by its value in column \v{NAME}; every file gets the
+   \car{write each row to the file named by its value in column \v{NAME}, a relative path (an
+   absolute path is an error); every file gets the
    header, a row rejected by an \v{@} filter still creates its file; a tally goes to stderr.}
 \item{\v{--demux-dir=PATH}}
    \car{make the \v{--demux} files in \v{PATH}, which must exist.}
@@ -995,6 +1010,8 @@ U02   02  02-U  Hld
    \v{: ^ , / ~ = @ + %} and white space are pluk syntax. In a name or value write them
    %-encoded: \v{%3A} for \v{:}, \v{%2C} for \v{,}, \v{%20} for a space. \v{pluk -% ARG}
    encodes, \v{pluk -%% ARG} decodes, \v{pluk -%} lists the codes.
+   This holds in options too: a \v{/} in a name is \v{%2F}, a \v{,} or \v{:} in a
+   \v{--cdict} list is \v{%2C} or \v{%3A}, and a \v{=} in a dictionary default is \v{%3D}.
 \item{\bf{Quoting}}
    pluk syntax is not interpreted by the shell and does not need quoting. Shell quoting is needed
    for arguments containing any of \v{* ? [ ] \\ ( ) $ | & ; < > !} or white space,

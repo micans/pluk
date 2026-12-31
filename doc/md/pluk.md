@@ -159,8 +159,12 @@ Accepted forms with headerless input (`-k`):
 
   Index range `o+x*m .. o+y*m` with steps `m`.
 
-A name, pattern or range that selects nothing is an error. A column selected twice is
-output once, at its first place.
+A name, pattern or range that selects nothing is an error. A range that extends beyond the
+last column is cut short, with a warning. A column selected twice is output once, at its
+first place.
+
+Every row must have as many fields as the header has names (with `-k`, as the first row has
+fields); anything else is an error, except as allowed by `-O<N>` and `-R` below.
 
 The following are pluk command line options that pertain to (1) presence or absence of headers in both
 input and output (2) selection of columns, (3) ragged input data (4) the production and placement
@@ -212,7 +216,8 @@ each passes.
 
 With option `-o` only a single
 successful filter is needed for acceptance for regular (post-) filters, with `-s` only a
-single successful filter is needed for acceptance for pre-filters.
+single successful filter is needed for acceptance for pre-filters. These options do not apply
+to assertions, which are checked before the filters of the same stage.
 
 ### Syntax <a id="filt-syntax"></a>
 
@@ -287,6 +292,7 @@ With `--rejected=FILE` rows that fail the filter stage are written to file `FILE
 Use `--assert-failed=FILE` to write all rows that fail any assertion to `FILE`.
 The latter option changes pluk's behaviour as it keeps processing when assertions fail.
 It can be used for debugging or a similar purpose.
+Both files have the same columns as the output, and a header line if the output has one.
 
 ## COMPUTES <a id="computes"></a>
 
@@ -298,6 +304,8 @@ It can be used for debugging or a similar purpose.
   Pluk will generate names internally for such columns — `PLUKAAAAA`, `PLUKAAAAB` and so on.
 
 A computed column can be used by later computes and by any `@` filter wherever it occurs.
+It is output at its place among the column arguments; see [COLUMNS](#selecting-columns) for its place
+with `-A`, `-A<N>` and `--after=NAME`.
 
 `COMP` is read left to right and works on a stack:
 
@@ -327,7 +335,9 @@ To compute new columns from many columns at once see [SELECTING AND RENAMING](#r
 - `P/SELECT/S::...`
 
   for each column of `SELECT` (`__`), a new column named `P` + name + `S`; `P` or
-  `S` may be empty. With a `+REGEX` as `SELECT`, capture group 1 replaces the name.
+  `S` may be empty. With a `+REGEX` as `SELECT`, capture group 1 replaces the name; in
+  this case both can be empty (`/+REGEX/::...`). Without slashes a capture group does not
+  change the name.
 - `P//SELECT//S::...`
 
   As above, but the double-slash form also outputs the input column (with unchanged values)
@@ -905,7 +915,9 @@ is by default set to `__EXIT__` but can be overridden using the `/default` synta
   `VALUE` instead of `NA` for keys not found; `__EXIT__` makes them an error.
 
 The table is read whole; a repeated key or a ragged line is an error. Keys compare as
-text (`01` is not `1`).
+text (`01` is not `1`). `KEY` cannot be a computed column; to join on a computed value,
+compute it first and pipe the output into a second pluk. Joins cannot be combined with
+`--sam`.
 
 ## STATE ACROSS ROWS <a id="state-across-rows"></a>
 
@@ -964,7 +976,8 @@ are compressed.
 
 - `--demux=NAME`
 
-  write each row to the file named by its value in column `NAME`; every file gets the
+  write each row to the file named by its value in column `NAME`, a relative path (an
+  absolute path is an error); every file gets the
   header, a row rejected by an `@` filter still creates its file; a tally goes to stderr.
 - `--demux-dir=PATH`
 
@@ -998,6 +1011,8 @@ are compressed.
 - **Special characters** `: ^ , / ~ = @ + %` and white space are pluk syntax. In a name or value write them
   %-encoded: `%3A` for `:`, `%2C` for `,`, `%20` for a space. `pluk -% ARG`
   encodes, `pluk -%% ARG` decodes, `pluk -%` lists the codes.
+  This holds in options too: a `/` in a name is `%2F`, a `,` or `:` in a
+  `--cdict` list is `%2C` or `%3A`, and a `=` in a dictionary default is `%3D`.
 - **Quoting** pluk syntax is not interpreted by the shell and does not need quoting. Shell quoting is needed
   for arguments containing any of `* ? [ ] \ ( ) $ | & ; < > !` or white space,
   and in zsh with `extendedglob` also `^` and `~`.

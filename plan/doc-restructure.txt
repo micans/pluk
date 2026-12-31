@@ -166,3 +166,13 @@ Open
     following lines keep the indent. .ZJ (right-aligned) to be checked likewise.
     For the aephea2 release work; until then a wider textindent avoids it.
     Filed in zoem/plan/docstep5.txt item 5, with the textindent units below.
+  - Examples from the old guide for EXAMPLES of pluk(1), deferred (2026-12-31; the old
+    text is in parts/pluk-setaside.azm). Its missing facts were added; nothing else in
+    it is needed.
+    E4 split a table into one file per value: --demux with a computed file name.
+       Highest priority; on the user's list.
+    E2 running total, or difference with the previous row: --pstore, pload.
+       Interesting, although a somewhat incidental feature.
+    E1 first row per value (removing duplicates): occno, @n/eq/1. The first city per
+       country means little without a sorting criterion.
+    E3 introns from exons: --group, exons.txt. Could be considered brittle.
