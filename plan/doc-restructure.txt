@@ -121,16 +121,21 @@ Phase 2: editing (now)
   pluk-ops(7) to be removed (2026-12-31): its content moved to notes below the
   operator tables (\opnotes, pluk.zmm) in pluk(1) and pluk-sam(7), to the sections
   that cover a family already (state, dictionaries, bio), and to FILTERS, which is now
-  the filter reference (pluk/test/filtcheck.py checks that it names every filter). The
-  page itself goes together with pluk-pick.
+  the filter reference (pluk/test/filtcheck.py checks that it names every filter).
+  pluk-ops(7) and pluk-pick(7) are out of the build; src/ keeps their .azm files.
+  pluk/test/Makefile's own invocations cover every operator, so the examples of
+  pluk-ops are not missed as tests. opscheck.py now checks the frozen pluk-manual.md
+  only; it, \op (pluk.zmm) and test/optest.azm can go when that file does.
+
+  Names: parts/pluk-devel.azm above is now parts/pluk.azm, and the old parts/pluk.azm
+  is parts/pluk-setaside.azm (2026-12-31).
 
 Phase 3: reinstate (with the example work)
   Done (2026-12-31): the example checks (item 2, and doccheck of item 3). make in doc
-  writes md/pluk.md, md/pluk-sam.md and md/pluk-ops.md (committed; not pluk-pick, which
-  is to leave the build), from the wrappers, after the all-in-one in md
+  writes md/pluk.md and md/pluk-sam.md (committed), from the wrappers, after the all-in-one in md
   (build/pluk-manual.md, for its reference table). \file links to ../data/ in md;
   \plukpage writes NAME in md. doccheck runs on md/ in doc's make check and in
-  pluk/test. Also items 3 and 4: opscheck on md/pluk-ops.md, optcheck on md/pluk.md
+  pluk/test. Also items 3 and 4: optcheck on md/pluk.md
   ('## OPTIONS'), in both places, and make update, page by page. tools/mditems.py joins
   a bullet and the text of \item \car{..}, which zoem's md output puts on separate
   lines. Open: a link check for the Markdown. Links from one page to another in md are still wrong (#id of the other

@@ -188,8 +188,7 @@ $}{}{\1}\@{\+{1}\W\N```\P}
 \: one row per operator: NAME, OPERANDS, RESULT, DESCRIPTION; no header row, no rules
 \: (the section's paragraph names the columns). All from build/ops.zmm
 \: (tools/mkops.py, from pluk --list-ops-tsv), so a new operator or category shows up
-\: by itself. No links to the entries of pluk-ops(7), no op- ids, no markers: the
-\: entries of pluk-ops(7) stay the only ones opscheck.py reads. The page in the id keeps
+\: by itself. No op- ids and no markers for opscheck.py. The page in the id keeps
 \: a category on two pages (bio in pluk(1) and pluk-sam(7)) apart.
 \:
 \: Not aephea2's table environment: it requires a header row, styles it, and sizes

@@ -1299,4 +1299,4 @@ This manual page was largely shaped and written by Stijn using input and checks 
 
 ## SEE ALSO <a id="pluk-seealso"></a>
 
-[pluk-sam(7)](#pluk-sam), [pluk-ops(7)](#pluk-ops).
+[pluk-sam(7)](#pluk-sam).

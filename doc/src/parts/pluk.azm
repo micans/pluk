@@ -22,14 +22,9 @@
 \:    (i) and /\ highlighted boxes: style hooks for colour, outline, mark (html); outline in troff?
 \:    also in-text operator styling.
 
-\: todo pluk-ops:
-\:    give filters their own place, semantically, distinguished from operators.
-
 \: fix pluk: pluk --help output
 \:    Usage: pluk [options] <column|filter>+ < FILE
 \:    to be consistent, best add compute within <>
-
-\: demote pluk-pick (retain, do not build).
 
 
 \sec{synopsis}{SYNOPSIS}
@@ -416,7 +411,7 @@ A computed column can be used by later computes and by any \v{@} filter wherever
    the SAM operators are in \xr{pluk-sam}.}
 
 \: \opnotes: the notes below the table of a category (pluk.zmm), one entry per family,
-\: for what does not fit in a table line. They hold the content of pluk-ops(7). A
+\: for what does not fit in a table line. They hold the content of the former pluk-ops(7). A
 \: family that has a section of its own is described there; the note points to it.
 
 \opnotes{string}{

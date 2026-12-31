@@ -678,4 +678,4 @@ is usually what is wanted (pick reports the region length as the edit count inst
 
 ## SEE ALSO <a id="pluk-sam-seealso"></a>
 
-[pluk(1)](#pluk), [pluk-ops(7)](#pluk-ops).
+[pluk(1)](#pluk).

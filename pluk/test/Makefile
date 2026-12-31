@@ -27,13 +27,12 @@ test: runpluk runtestopt rundiff rundoc
 MANUAL = ../../doc/pluk-manual.md
 DATA = ../../doc/data
 # The pages being rewritten, also generated and committed (plan/doc-restructure.txt).
-PAGES = ../../doc/md/pluk.md ../../doc/md/pluk-sam.md ../../doc/md/pluk-ops.md
+PAGES = ../../doc/md/pluk.md ../../doc/md/pluk-sam.md
 DOCS = --in $(DATA) $(MANUAL) $(PAGES) --copy $(DATA) ../../README.md
 
 rundoc:
 	@python3 -B doccheck.py $(p) $(DOCS)
 	@python3 -B opscheck.py $(p) $(MANUAL)
-	@python3 -B opscheck.py $(p) ../../doc/md/pluk-ops.md
 	@python3 -B optcheck.py --strict $(p) $(MANUAL)
 	@python3 -B optcheck.py --strict $(p) ../../doc/md/pluk.md
 	@python3 -B filtcheck.py $(p) ../../doc/md/pluk.md

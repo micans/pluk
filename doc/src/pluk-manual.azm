@@ -34,7 +34,4 @@
 \manpage{pluk-sam}{7}{pluk on SAM and BAM: fields, bio operators, NA}
 \input{parts/pluk-sam.azm}
 
-\manpage{pluk-ops}{7}{the pluk operator reference}
-\input{parts/pluk-ops.azm}
-
 \end{pud::man}

@@ -1,14 +1,14 @@
 # The pluk documentation, written in zoem with the aephea2/pud2 macros
 # (zoem/plan/docstep3.txt, docstep4.txt). Sources in src/; zoem works in build/.
 #
-#   make         html/, the four HTML pages with the stylesheet beside them and the
+#   make         html/, the HTML pages with the stylesheet beside them and the
 #                data files in html/data; man/, man1/pluk.1 and man7/pluk-*.7
 #                (man -M doc/man pluk-sam); md/, the pages in Markdown (committed)
 #   make check   lint the sources for Markdown (tools/azmlint.py), the man pages
 #                through groff and mandoc, the HTML pages through tidy and their links
 #                (tools/htmllinks.py), the console examples of md/ (doccheck.py), the
-#                operator reference (opscheck.py) and the option reference
-#                (optcheck.py) against pluk; and make optest
+#                option reference (optcheck.py) and the filters (filtcheck.py)
+#                against pluk; and make optest
 #   make optest  the operator entry test page test/optest.azm (pluk.zmm's \op), in
 #                build/test/: groff, tidy, opscheck.py and doccheck.py
 #   make update  rewrite the output of failing examples in src/parts; then run make
@@ -40,15 +40,15 @@ MACDIR   = ../zoem/mac
 export ZOEMSEARCHPATH := $(abspath $(MACDIR)):$(CURDIR)/src:$(CURDIR)/$(BUILD)
 export ZOEM
 
-# The manual (docstep3 decisions 2 and 6): four man pages, each a wrapper
-# src/<page>.azm around its text src/parts/<page>.azm (pluk(1): parts/pluk.azm;
-# the old parts/pluk.azm is no longer input), and the all-in-one src/pluk-manual.azm,
-# which inputs every part. The all-in-one is made first, in html and roff: the
+# The manual (docstep3 decisions 2 and 6): two man pages, each a wrapper
+# src/<page>.azm around its text src/parts/<page>.azm, and the all-in-one
+# src/pluk-manual.azm, which inputs every part. Kept in src/ but not built:
+# pluk-ops.azm (its content is in the two pages now), pluk-pick.azm and
+# parts/pluk-setaside.azm (the first pluk.azm). The all-in-one is made first, in html and roff: the
 # wrappers load its reference table for their device (pluk-manual.<device>.zmr), for
 # references to the other pages. It is not published (plan/doc-restructure.txt).
-PAGES    = pluk.1 pluk-sam.7 pluk-pick.7 pluk-ops.7
-PARTS    = src/parts/pluk.azm src/parts/pluk-sam.azm src/parts/pluk-pick.azm \
-           src/parts/pluk-ops.azm
+PAGES    = pluk.1 pluk-sam.7
+PARTS    = src/parts/pluk.azm src/parts/pluk-sam.azm
 MANUAL   = $(BUILD)/pluk-manual
 MACROS   = $(wildcard $(MACDIR)/*/*.zmm) src/pluk.zmm
 STAMP    = $(BUILD)/stamp.version
@@ -60,8 +60,8 @@ OPS      = $(BUILD)/ops.zmm
 
 DATA     = $(wildcard data/*)
 HTML     = $(patsubst %,html/%.html,$(basename $(PAGES)))
-# The pages in Markdown: not pluk-pick, which is to leave the build.
-MDPAGES  = pluk pluk-sam pluk-ops
+# The pages in Markdown.
+MDPAGES  = $(basename $(PAGES))
 MD       = $(MDPAGES:%=md/%.md)
 MAN      = $(foreach p,$(PAGES),man/man$(subst .,,$(suffix $(p)))/$(p))
 
@@ -166,7 +166,6 @@ check: all optest
 	  echo "check: tidy clean ($(words $(HTML)) pages)"
 	$(PYTHON) tools/htmllinks.py $(HTML)
 	$(PYTHON) -B $(CHECKS)/doccheck.py $(PLUK) --in data $(MD)
-	$(PYTHON) -B $(CHECKS)/opscheck.py $(PLUK) md/pluk-ops.md
 	$(PYTHON) -B $(CHECKS)/optcheck.py --strict $(PLUK) md/pluk.md
 	$(PYTHON) -B $(CHECKS)/filtcheck.py $(PLUK) md/pluk.md
 
