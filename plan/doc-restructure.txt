@@ -119,6 +119,14 @@ Phase 2: editing (now)
   cached pluk.css twice (the nowrap of the summary cells, the list indents).
 
 Phase 3: reinstate (with the example work)
+  Done (2026-12-31): the example checks (item 2, and doccheck of item 3). make in doc
+  writes md/pluk.md, md/pluk-sam.md and md/pluk-ops.md (committed; not pluk-pick, which
+  is to leave the build), from the wrappers, after the all-in-one in md
+  (build/pluk-manual.md, for its reference table). \file links to ../data/ in md;
+  \plukpage writes NAME in md. doccheck runs on md/ in doc's make check and in
+  pluk/test. Links from one page to another in md are still wrong (#id of the other
+  page), until item 1.
+
   1. pud2: Markdown links across files (\secref and \xr to <man>.md#id instead of an
      anchor in the same document); record in zoem/plan.
   2. Make doc/md/<page>.md from the wrappers (md device; the all-in-one in md again,

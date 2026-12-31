@@ -26,7 +26,9 @@ test: runpluk runtestopt rundiff rundoc
 # README.md (the introduction) names its files doc/data/..: it runs with --copy.
 MANUAL = ../../doc/pluk-manual.md
 DATA = ../../doc/data
-DOCS = --in $(DATA) $(MANUAL) --copy $(DATA) ../../README.md
+# The pages being rewritten, also generated and committed (plan/doc-restructure.txt).
+PAGES = ../../doc/md/pluk.md ../../doc/md/pluk-sam.md ../../doc/md/pluk-ops.md
+DOCS = --in $(DATA) $(MANUAL) $(PAGES) --copy $(DATA) ../../README.md
 
 rundoc:
 	@python3 -B doccheck.py $(p) $(DOCS)

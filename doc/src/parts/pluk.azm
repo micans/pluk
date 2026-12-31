@@ -952,7 +952,7 @@ Kyoto         JPN  1.45        828    0         none    Kyoto
    }
 
 \par{
-   The default is specified as \v{____}; any other string could have been chosen.
+   The default is specified as \v{___}; any other string could have been chosen.
    In particular the empty string could have been specified using \v{--fdict-CAP/=capital.txt}.
    \: todo link to uie?
    This could then optionally be combined with the \v{uie} (use if empty) operator to choose
@@ -961,7 +961,7 @@ Kyoto         JPN  1.45        828    0         none    Kyoto
 
 
 \console{
-$ pluk  -A --fdict-CAP/___=capital.txt residence::city^CAP,map < city.txt
+$ pluk  -x --fdict-CAP/___=capital.txt elevation residence::city^CAP,map < city.txt
 city          cc   population  area   olympics  when    residence
 Amsterdam     NLD  0.93        219    1         summer  Koninklijk Paleis Amsterdam
 Ankh-Morpork  DWD  1.0         130    18        spring  Patrician's Palace

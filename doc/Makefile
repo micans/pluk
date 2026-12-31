@@ -3,20 +3,23 @@
 #
 #   make         html/, the four HTML pages with the stylesheet beside them and the
 #                data files in html/data; man/, man1/pluk.1 and man7/pluk-*.7
-#                (man -M doc/man pluk-sam)
+#                (man -M doc/man pluk-sam); md/, the pages in Markdown (committed)
 #   make check   lint the sources for Markdown (tools/azmlint.py), the man pages
 #                through groff and mandoc, the HTML pages through tidy and their links
-#                (tools/htmllinks.py); and make optest
+#                (tools/htmllinks.py), the console examples of md/ (doccheck.py); and
+#                make optest
 #   make optest  the operator entry test page test/optest.azm (pluk.zmm's \op), in
 #                build/test/: groff, tidy, opscheck.py and doccheck.py
 #   make update  disabled during the restructuring
-#   make clean   remove build/, html/ and man/ (not pluk-manual.md)
+#   make clean   remove build/, html/ and man/ (not md/ and pluk-manual.md)
 #
 # The documentation restructuring (plan/doc-restructure.txt), phase 2: the pages are
 # being rewritten. pluk-manual.md is frozen (no longer made; pluk's make test still
 # checks it); the all-in-one pluk-manual.azm is made for its reference tables only.
-# Off until phase 3: the checks of the console examples, the operator and the option
-# references of the pages (doccheck.py, opscheck.py, optcheck.py), and make update.
+# md/<page>.md is committed, so that pluk's make test runs the examples of the pages
+# without zoem: run make here after editing a source, and commit md/ with it.
+# Still off: the checks of the operator and the option references of the pages
+# (opscheck.py, optcheck.py), and make update.
 #
 # The data files the examples use are in data/ (docstep4 item 1b), copied into
 # html/data/; the documents link to data/<file>. The examples run in data/ and name the
@@ -58,6 +61,9 @@ OPS      = $(BUILD)/ops.zmm
 
 DATA     = $(wildcard data/*)
 HTML     = $(patsubst %,html/%.html,$(basename $(PAGES)))
+# The pages in Markdown: not pluk-pick, which is to leave the build.
+MDPAGES  = pluk pluk-sam pluk-ops
+MD       = $(MDPAGES:%=md/%.md)
 MAN      = $(foreach p,$(PAGES),man/man$(subst .,,$(suffix $(p)))/$(p))
 
 .PHONY: all check optest update clean FORCE
@@ -70,7 +76,7 @@ MAN      = $(foreach p,$(PAGES),man/man$(subst .,,$(suffix $(p)))/$(p))
 # intermediate files.
 .SECONDARY:
 
-all: $(HTML) html/pluk.css $(DATA:%=html/%) $(MAN)
+all: $(HTML) html/pluk.css $(DATA:%=html/%) $(MAN) $(MD)
 
 # The version, from pluk's Cargo.toml. Rewritten only when it changes, so that the
 # outputs are not rebuilt for nothing.
@@ -85,7 +91,7 @@ $(STAMP): FORCE | $(BUILD)
 $(CSSSTAMP): src/pluk.css | $(BUILD)
 	cksum < src/pluk.css | cut -d ' ' -f 1 > $@
 
-$(BUILD) html html/data man/man1 man/man7:
+$(BUILD) html html/data man/man1 man/man7 md:
 	mkdir -p $@
 
 $(OPS): $(PLUK) tools/mkops.py | $(BUILD)
@@ -104,6 +110,9 @@ $(MANUAL).7: src/pluk-manual.azm $(DEPS)
 $(MANUAL).html: src/pluk-manual.azm $(DEPS) $(CSSSTAMP)
 	cd $(BUILD) && $(RUNZOEM) html $(CURDIR)/$< $(notdir $@)
 
+$(MANUAL).md: src/pluk-manual.azm $(DEPS)
+	cd $(BUILD) && $(RUNZOEM) md $(CURDIR)/$< $(notdir $@)
+
 # The man pages, after the all-in-one of their device.
 $(BUILD)/%.1: src/%.azm $(DEPS) $(MANUAL).7
 	cd $(BUILD) && $(RUNZOEM) roff $(CURDIR)/$< $(notdir $@)
@@ -114,6 +123,9 @@ $(BUILD)/%.7: src/%.azm $(DEPS) $(MANUAL).7
 $(BUILD)/%.html: src/%.azm $(DEPS) $(CSSSTAMP) $(MANUAL).html
 	cd $(BUILD) && $(RUNZOEM) html $(CURDIR)/$< $(notdir $@)
 
+$(BUILD)/%.md: src/%.azm $(DEPS) $(MANUAL).md
+	cd $(BUILD) && $(RUNZOEM) md $(CURDIR)/$< $(notdir $@)
+
 # The outputs, from build/ to their places. (pluk-manual.md is frozen: no rule makes it.)
 html/%.html: $(BUILD)/%.html | html
 	cp $< $@
@@ -123,6 +135,9 @@ html/pluk.css: src/pluk.css | html
 
 $(DATA:%=html/%): html/%: % | html/data
 	cp -p $< $@
+
+md/%.md: $(BUILD)/%.md | md
+	cp $< $@
 
 man/man1/%.1: $(BUILD)/%.1 | man/man1
 	cp $< $@
@@ -150,7 +165,8 @@ check: all optest
 	@for f in $(HTML); do tidy -q -e $$f || exit 1; done; \
 	  echo "check: tidy clean ($(words $(HTML)) pages)"
 	$(PYTHON) tools/htmllinks.py $(HTML)
-	@echo "check: examples, operator and option references off (plan/doc-restructure.txt)"
+	$(PYTHON) -B $(CHECKS)/doccheck.py $(PLUK) --in data $(MD)
+	@echo "check: operator and option references off (plan/doc-restructure.txt)"
 
 # The operator entry test page (docstep3 item 3; in zoem/test until docstep5 item 2,
 # where it was the one test of the aephea2 working copy that needed pluk). A few
