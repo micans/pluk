@@ -1,7 +1,6 @@
 # The working copy of the next aephea release (aephea2, pud2 in mac/; plan/docstep2.txt)
 # and its tests. They need zoem, groff, tidy and python3, not pluk (docstep5 item 2).
-# The pluk manual written with these macros is in ../doc, with its own test page for
-# pluk's \op (doc/test/optest.azm, make -C ../doc optest).
+# The pluk manual written with these macros is in ../doc.
 #
 #   make smoke   test/*.azm as man pages through groff (no warnings allowed), as HTML
 #                through tidy (no errors or warnings allowed) and the link check, and

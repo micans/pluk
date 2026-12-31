@@ -1,0 +1,17 @@
+name	fx	l	c
+Ann	dog	5	woof
+Bob	cat	NA	cat
+Charlie	bat	3	eek
+Dan	cow	NA	cow
+Esme	owl	NA	owl
+Fred	pig	NA	pig
+Gillian	bug	NA	bug
+Harriet	rat	NA	rat
+Inky	ant	NA	ant
+John	fly	NA	fly
+Kelly	eagle	NA	eagle
+Lucy	swift	NA	swift
+pluk: l::fx^legs,map^1,add: 10 rows with a non-numeric value (NA)
+name	c
+Ann	woof
+Charlie	eek
