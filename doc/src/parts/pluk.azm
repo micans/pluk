@@ -69,7 +69,7 @@
    {mark}{\*{itembullet}}
 }
 \item \car{Select columns in various ways.}
-\verbatim{\:/
+\verbatim{
    pluk -Ah     < data.txt      # all columns, drop headers
    pluk -k 2 3  < data.txt      # columns 2 and 3 from input without headers
    pluk foo bar < data.txt      # columns foo and bar, with headers}
@@ -509,6 +509,7 @@ A computed column can be used by later computes and by any \v{@} filter wherever
 \item \car{\v{--pstore}: keep the columns of each row for the next, read with \v{pload}; also \v{--pstore/LIST/DEFAULT}.}
 \item \car{\v{--group=COL}: groups of consecutive rows with the same value in COL; \v{pload} reads the previous row.}
 \item \car{\v{--group-first-ref=COL}: as \v{--group}, and \v{pload} reads the group's first row.}
+\item \car{\v{--quant-NAME=FILE}: the quantile steps for \v{qnl} and \v{qnu}, one number per line (\secref{misc}).}
 \item \car{\v{--progress}: dots on stderr while reading, also \v{--progress=K/N}.}
 \item \car{\v{--idx-list}: write the input indexes of the output columns, and stop.}
 \item \car{\v{--name-list}, \v{--idx-map}: write the output column names, or index and name per line, and stop.}

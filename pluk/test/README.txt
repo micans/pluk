@@ -30,9 +30,9 @@ example in README.md:
   3. git diff ../README.md         review the rewritten output;
   4. make test.
 
-In a manual page: edit the command and its output in doc/src/parts/<page>.azm, then run
-make in doc/ (doc/md/<page>.md regenerated; needs zoem), review with git diff, and run
-make test here. (make update in doc/, which rewrites the output, is off for now.)
+In a manual page: edit the command in doc/src/parts/<page>.azm, then in doc/: make update
+(the output rewritten in the parts), make (doc/md/<page>.md regenerated); review with git
+diff, then make test here. This needs zoem.
 
 docupdate does not rewrite a 'pluk:' (stderr) line that no longer matches; it reports
 it, and you fix it by hand.

@@ -29,58 +29,45 @@ reference is in [SAM and bio operator summary](#sam-operators) in pluk-sam(7).
 
 ### A few common use cases <a id="descr-common"></a>
 
--
+- Select columns in various ways.
 
-  Select columns in various ways.
-
-  ```   pluk -Ah     < data.txt      # all columns, drop headers
+  ```
+     pluk -Ah     < data.txt      # all columns, drop headers
      pluk -k 2 3  < data.txt      # columns 2 and 3 from input without headers
      pluk foo bar < data.txt      # columns foo and bar, with headers
   ```
 
--
-
-  Filter rows on columns `bar` (greater than ten) and `zut` (value `done`, column `zut` not output).
+- Filter rows on columns `bar` (greater than ten) and `zut` (value `done`, column `zut` not output).
 
   ```
      pluk foo bar @bar/gt/10 @zut=done < data.txt
   ```
 
--
-
-  Join the table in file `annot.txt` on the values in input column `foo`, output joined columns `annot1` and `annot2`.
+- Join the table in file `annot.txt` on the values in input column `foo`, output joined columns `annot1` and `annot2`.
 
   ```
      pluk --join^foo=annot.txt foo annot1 annot2     < data.txt
   ```
 
--
-
-  Compute new column `ratio` and select rows by its value.
+- Compute new column `ratio` and select rows by its value.
 
   ```
      pluk bar tim ratio::bar:tim,div @ratio/gt/1.0   < data.txt
   ```
 
--
-
-  Compute new value `ratio` without outputting it, select rows by its value (use `:=` rather than `::`).
+- Compute new value `ratio` without outputting it, select rows by its value (use `:=` rather than `::`).
 
   ```
      pluk bar tim ratio:=bar:tim,div @ratio/gt/1.0   < data.txt
   ```
 
--
-
-  Use a dictionary for membership test.
+- Use a dictionary for membership test.
 
   ```
      pluk --kdict-SET=list.txt foo bar @zut~isin~SET < data.txt
   ```
 
--
-
-  Search among operators. This will list all descriptions of operators matching by name or category and list available categories.
+- Search among operators. This will list all descriptions of operators matching by name or category and list available categories.
 
   ```
      pluk -l arithmetic,math
@@ -118,21 +105,11 @@ Input is processed as follows:
   Read the header row (unless in headerless mode) to obtain column names.
 - 3. Stream (line by line)
 
-  -
-
-    join annotation onto the input row.
-  -
-
-    run pre-filters (`@@`) and pre-assertions (`@@assert@`) on input and joined values.
-  -
-
-    run compute expressions (`::` / `:=`) to create or update values.
-  -
-
-    run post-filters (`@`) and post-assertions (`@assert@`) on all available values (input, joined, computed).
-  -
-
-    emit output (to stdout or demuxed files) or increment row count.
+  - join annotation onto the input row.
+  - run pre-filters (`@@`) and pre-assertions (`@@assert@`) on input and joined values.
+  - run compute expressions (`::` / `:=`) to create or update values.
+  - run post-filters (`@`) and post-assertions (`@assert@`) on all available values (input, joined, computed).
+  - emit output (to stdout or demuxed files) or increment row count.
 
 - 4. Summary
 
@@ -302,16 +279,10 @@ It can be used for debugging or a similar purpose.
 
 ## COMPUTES <a id="computes"></a>
 
--
-
-  `NAME::COMP` computes column `NAME` and outputs it.
--
-
-  `NAME:=COMP` computes it without output. In both cases `NAME` is available
+- `NAME::COMP` computes column `NAME` and outputs it.
+- `NAME:=COMP` computes it without output. In both cases `NAME` is available
   for later computes.
--
-
-  `::COMP` (computes without a user-specified name) can be used if no headers are needed, e.g. with `-h` (dropping headers),
+- `::COMP` (computes without a user-specified name) can be used if no headers are needed, e.g. with `-h` (dropping headers),
   or if no headers are available, e.g. with `-k`.
   Pluk will generate names internally for such columns — `PLUKAAAAA`, `PLUKAAAAB` and so on.
 
@@ -526,226 +497,115 @@ Reference sections describing functionality related to these options are
 Reference sections describing functionality related to these options are
 [COLUMNS](#selecting-columns) and [FILTERS](#filters-and-assertions).
 
--
-
-  `-O<N>`: ragged input with N columns, the rest merged into column N; requires `-k`.
--
-
-  `-o`: keep the rows that pass any `@` filter, instead of all.
--
-
-  `-s`: keep the rows that pass any `@@` filter, instead of all.
+- `-O<N>`: ragged input with N columns, the rest merged into column N; requires `-k`.
+- `-o`: keep the rows that pass any `@` filter, instead of all.
+- `-s`: keep the rows that pass any `@@` filter, instead of all.
 
 ### Header and column variants <a id="opt-header-and-column-variants"></a>
 
 Reference sections describing functionality related to these options are
 [SYNTAX DETAILS](#concepts), [INPUT AND OUTPUT](#input-and-output) and [FILTERS](#filters-and-assertions).
 
--
-
-  `-K`: as `-k`, and output a header line with the output column names, e.g. `-K name::1 len::2`.
--
-
-  `-H`: output a header line, also with `-k`; `-h` takes precedence.
--
-
-  `-u`: make duplicate input column names unique.
--
-
-  `-R`: the header has no name for the first (row name) column, which is named `_`.
--
-
-  `-p`: output the selected columns in input order.
+- `-K`: as `-k`, and output a header line with the output column names, e.g. `-K name::1 len::2`.
+- `-H`: output a header line, also with `-k`; `-h` takes precedence.
+- `-u`: make duplicate input column names unique.
+- `-R`: the header has no name for the first (row name) column, which is named `_`.
+- `-p`: output the selected columns in input order.
 
 ### Input lines <a id="opt-input-lines"></a>
 
--
-
-  `-/<pat>`: skip input lines that match the regular expression ([INPUT AND OUTPUT](#input-and-output)).
--
-
-  `-//<pat>`: output input lines that match unchanged ([INPUT AND OUTPUT](#input-and-output)).
+- `-/<pat>`: skip input lines that match the regular expression ([INPUT AND OUTPUT](#input-and-output)).
+- `-//<pat>`: output input lines that match unchanged ([INPUT AND OUTPUT](#input-and-output)).
 
 ### Messages and checks <a id="opt-messages-and-checks"></a>
 
--
-
-  `-q`: quiet; no messages other than errors ([EXIT STATUS AND DIAGNOSTICS](#messages-and-reports)).
--
-
-  `-C<N>`: the number of output rows must be N, else an error at the end ([INPUT AND OUTPUT](#input-and-output)).
--
-
-  `-w`: remove white space from filters and computes before reading them ([COMPUTES](#computes)).
+- `-q`: quiet; no messages other than errors ([EXIT STATUS AND DIAGNOSTICS](#messages-and-reports)).
+- `-C<N>`: the number of output rows must be N, else an error at the end ([INPUT AND OUTPUT](#input-and-output)).
+- `-w`: remove white space from filters and computes before reading them ([COMPUTES](#computes)).
 
 ### Other output files <a id="opt-other-output-files"></a>
 
 Reference sections describing functionality related to these options are
 [INPUT AND OUTPUT](#input-and-output) and [FILTERS](#filters-and-assertions).
 
--
-
-  `--rejected=FILE`: write the rows rejected by `@` and `@@` filters to FILE.
--
-
-  `--assert-failed=FILE`: write the rows that fail an assertion to FILE, and continue.
--
-
-  `--demux=NAME`: write each output row to the file named by its value in column NAME.
--
-
-  `--demux-dir=PATH`: the directory for the `--demux` files.
+- `--rejected=FILE`: write the rows rejected by `@` and `@@` filters to FILE.
+- `--assert-failed=FILE`: write the rows that fail an assertion to FILE, and continue.
+- `--demux=NAME`: write each output row to the file named by its value in column NAME.
+- `--demux-dir=PATH`: the directory for the `--demux` files.
 
 ### State, progress, column lists <a id="opt-state-progress-column-lists"></a>
 
 Reference sections describing functionality related to these options are
 [STATE ACROSS ROWS](#state-across-rows) and [INPUT AND OUTPUT](#input-and-output).
 
--
-
-  `--pstore`: keep the columns of each row for the next, read with `pload`; also `--pstore/LIST/DEFAULT`.
--
-
-  `--group=COL`: groups of consecutive rows with the same value in COL; `pload` reads the previous row.
--
-
-  `--group-first-ref=COL`: as `--group`, and `pload` reads the group's first row.
--
-
-  `--progress`: dots on stderr while reading, also `--progress=K/N`.
--
-
-  `--idx-list`: write the input indexes of the output columns, and stop.
--
-
-  `--name-list`, `--idx-map`: write the output column names, or index and name per line, and stop.
+- `--pstore`: keep the columns of each row for the next, read with `pload`; also `--pstore/LIST/DEFAULT`.
+- `--group=COL`: groups of consecutive rows with the same value in COL; `pload` reads the previous row.
+- `--group-first-ref=COL`: as `--group`, and `pload` reads the group's first row.
+- `--quant-NAME=FILE`: the quantile steps for `qnl` and `qnu`, one number per line ([MISCELLANEOUS](#misc)).
+- `--progress`: dots on stderr while reading, also `--progress=K/N`.
+- `--idx-list`: write the input indexes of the output columns, and stop.
+- `--name-list`, `--idx-map`: write the output column names, or index and name per line, and stop.
 
 ### SAM and BAM <a id="opt-sam-and-bam"></a>
 
 Reference sections describing functionality related to these options are
 [SYNTAX DETAILS](#concepts), [COMPUTES](#computes) and [SAM and BAM](#sam) in pluk-sam(7).
 
--
-
-  `--sam`: SAM or BAM input; implies `-k` and `-O12`, skips the header lines.
--
-
-  `--sam-header`, `--sam-h`: as `--sam`, and output the header lines unchanged.
--
-
-  `--sam/FILE`, `--sam-header/FILE`, `--sam-h/FILE`: as `--sam` and `--sam-header`, with the reference sequences from FASTA FILE.
--
-
-  `--sam-nonf`, `--sam-keep-flanks`: keep exterior deletions and insertions (no normal form).
--
-
-  `--sam-seqmiss=skip|exit`: skip (default) or stop at a record with SEQ `*` whose sequence is not found in an earlier record of the read.
--
-
-  `--sam-aln-prefix=STR`: put STR before every line of the alignment display.
--
-
-  `--sam-aln-mark`: end `aln_ref` and `aln_qry` in markers with the lengths of the trailing parts.
--
-
-  `--sam-qual-simple`: simplify quality symbols, five values per symbol.
--
-
-  `--sam-aln-context=N`: extend alignments by up to N bases of reference and read.
--
-
-  `--sam-aln-extend=X,Y`: extend alignments to include reference positions X..Y.
--
-
-  `--sam-aln-narrow=X,Y`: reduce alignments to reference positions X..Y.
--
-
-  `--sam-ND-adjust=NAME`: dictionary NAME gives intervals per reference; an N operation that overlaps none of them becomes D.
--
-
-  `--sam-rbt-region=X,Y`, `--sam-rbt=X,Y`: the region of the `rbt_` operators for every row.
--
-
-  `--threads=N`: threads for BAM decompression.
+- `--sam`: SAM or BAM input; implies `-k` and `-O12`, skips the header lines.
+- `--sam-header`, `--sam-h`: as `--sam`, and output the header lines unchanged.
+- `--sam/FILE`, `--sam-header/FILE`, `--sam-h/FILE`: as `--sam` and `--sam-header`, with the reference sequences from FASTA FILE.
+- `--sam-nonf`, `--sam-keep-flanks`: keep exterior deletions and insertions (no normal form).
+- `--sam-seqmiss=skip|exit`: skip (default) or stop at a record with SEQ `*` whose sequence is not found in an earlier record of the read.
+- `--sam-aln-prefix=STR`: put STR before every line of the alignment display.
+- `--sam-aln-mark`: end `aln_ref` and `aln_qry` in markers with the lengths of the trailing parts.
+- `--sam-qual-simple`: simplify quality symbols, five values per symbol.
+- `--sam-aln-context=N`: extend alignments by up to N bases of reference and read.
+- `--sam-aln-extend=X,Y`: extend alignments to include reference positions X..Y.
+- `--sam-aln-narrow=X,Y`: reduce alignments to reference positions X..Y.
+- `--sam-ND-adjust=NAME`: dictionary NAME gives intervals per reference; an N operation that overlaps none of them becomes D.
+- `--sam-rbt-region=X,Y`, `--sam-rbt=X,Y`: the region of the `rbt_` operators for every row.
+- `--threads=N`: threads for BAM decompression.
 
 ### Computes <a id="opt-computes"></a>
 
 Reference sections describing functionality related to these options are
 [SYNTAX DETAILS](#concepts) and [COMPUTES](#computes).
 
--
-
-  `--num-perl`: write numbers as Perl does.
--
-
-  `--seed=N`: the seed for `rand`, for reproducible output.
--
-
-  `-i`: computes may redefine a name in place.
+- `--num-perl`: write numbers as Perl does.
+- `--seed=N`: the seed for `rand`, for reproducible output.
+- `-i`: computes may redefine a name in place.
 
 ### Dictionaries <a id="opt-dictionaries"></a>
 
 The reference section describing functionality related to these options is [USING DICTIONARIES](#dictionaries).
 
--
-
-  `--kdict-NAME=FILE`: keys from the first column of FILE, all values 1.
--
-
-  `--fdict-NAME=FILE`: keys and values from the first two columns of FILE.
--
-
-  `--cdict-NAME=k1:v1,k2:v2`: keys and values from the list.
--
-
-  `--fasta-dict-NAME=FILE`: sequences from FASTA FILE, keyed by identifier.
--
-
-  `--tdict^KEY/DEFAULT=FILE`: a table with column names, one dictionary per column other than KEY.
--
-
-  `--kd-`, `--fd-`, `--cd-`, `--td`, `--table-dict`: short forms of `--kdict-`, `--fdict-`, `--cdict-` and `--tdict`.
+- `--kdict-NAME=FILE`: keys from the first column of FILE, all values 1.
+- `--fdict-NAME=FILE`: keys and values from the first two columns of FILE.
+- `--cdict-NAME=k1:v1,k2:v2`: keys and values from the list.
+- `--fasta-dict-NAME=FILE`: sequences from FASTA FILE, keyed by identifier.
+- `--tdict^KEY/DEFAULT=FILE`: a table with column names, one dictionary per column other than KEY.
+- `--kd-`, `--fd-`, `--cd-`, `--td`, `--table-dict`: short forms of `--kdict-`, `--fdict-`, `--cdict-` and `--tdict`.
 
 ### Joining tables <a id="opt-joins"></a>
 
 The reference section describing functionality related to these options is [JOINING TABLES](#joins).
 
--
-
-  `--join^KEY=FILE`: append the columns of table FILE to each row, looking up input column KEY in the table's first column; a key not found gives NA.
--
-
-  `--join-inner^KEY=FILE`: as `--join`, but a row whose key is not found is rejected.
--
-
-  `--join^KEY/SPEC=FILE`, `--join^KEY/P/SPEC/S=FILE`: append only the table columns of SPEC, named P + name + S with a prefix or suffix; also for `--join-inner`.
--
-
-  `--join-missing=VALUE`: the value of the joined columns when a key is not found, for every `--join` (default NA); `__EXIT__` makes it an error.
+- `--join^KEY=FILE`: append the columns of table FILE to each row, looking up input column KEY in the table's first column; a key not found gives NA.
+- `--join-inner^KEY=FILE`: as `--join`, but a row whose key is not found is rejected.
+- `--join^KEY/SPEC=FILE`, `--join^KEY/P/SPEC/S=FILE`: append only the table columns of SPEC, named P + name + S with a prefix or suffix; also for `--join-inner`.
+- `--join-missing=VALUE`: the value of the joined columns when a key is not found, for every `--join` (default NA); `__EXIT__` makes it an error.
 
 ### Listings and help <a id="opt-listings-and-help"></a>
 
 Reference sections describing functionality related to these options are
 [SYNTAX DETAILS](#concepts) and [INPUT AND OUTPUT](#input-and-output).
 
--
-
-  `-l TERM..`: list the operators, all or by category or name.
--
-
-  `-% ARG..`: write each ARG with the characters that pluk treats specially %-encoded; no ARG: a table of those characters.
--
-
-  `-%% ARG..`: write the %-decoding of each ARG.
--
-
-  `--help`: print the help.
--
-
-  `--list-ops-tsv`: all operators, tab-separated, for scripts.
--
-
-  `--version`: print the version.
+- `-l TERM..`: list the operators, all or by category or name.
+- `-% ARG..`: write each ARG with the characters that pluk treats specially %-encoded; no ARG: a table of those characters.
+- `-%% ARG..`: write the %-decoding of each ARG.
+- `--help`: print the help.
+- `--list-ops-tsv`: all operators, tab-separated, for scripts.
+- `--version`: print the version.
 
 ## USING DICTIONARIES <a id="dictionaries"></a>
 

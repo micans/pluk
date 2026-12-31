@@ -124,7 +124,10 @@ Phase 3: reinstate (with the example work)
   is to leave the build), from the wrappers, after the all-in-one in md
   (build/pluk-manual.md, for its reference table). \file links to ../data/ in md;
   \plukpage writes NAME in md. doccheck runs on md/ in doc's make check and in
-  pluk/test. Links from one page to another in md are still wrong (#id of the other
+  pluk/test. Also items 3 and 4: opscheck on md/pluk-ops.md, optcheck on md/pluk.md
+  ('## OPTIONS'), in both places, and make update, page by page. tools/mditems.py joins
+  a bullet and the text of \item \car{..}, which zoem's md output puts on separate
+  lines. Open: a link check for the Markdown. Links from one page to another in md are still wrong (#id of the other
   page), until item 1.
 
   1. pud2: Markdown links across files (\secref and \xr to <man>.md#id instead of an

@@ -6,11 +6,12 @@
 #                (man -M doc/man pluk-sam); md/, the pages in Markdown (committed)
 #   make check   lint the sources for Markdown (tools/azmlint.py), the man pages
 #                through groff and mandoc, the HTML pages through tidy and their links
-#                (tools/htmllinks.py), the console examples of md/ (doccheck.py); and
-#                make optest
+#                (tools/htmllinks.py), the console examples of md/ (doccheck.py), the
+#                operator reference (opscheck.py) and the option reference
+#                (optcheck.py) against pluk; and make optest
 #   make optest  the operator entry test page test/optest.azm (pluk.zmm's \op), in
 #                build/test/: groff, tidy, opscheck.py and doccheck.py
-#   make update  disabled during the restructuring
+#   make update  rewrite the output of failing examples in src/parts; then run make
 #   make clean   remove build/, html/ and man/ (not md/ and pluk-manual.md)
 #
 # The documentation restructuring (plan/doc-restructure.txt), phase 2: the pages are
@@ -18,8 +19,6 @@
 # checks it); the all-in-one pluk-manual.azm is made for its reference tables only.
 # md/<page>.md is committed, so that pluk's make test runs the examples of the pages
 # without zoem: run make here after editing a source, and commit md/ with it.
-# Still off: the checks of the operator and the option references of the pages
-# (opscheck.py, optcheck.py), and make update.
 #
 # The data files the examples use are in data/ (docstep4 item 1b), copied into
 # html/data/; the documents link to data/<file>. The examples run in data/ and name the
@@ -136,8 +135,9 @@ html/pluk.css: src/pluk.css | html
 $(DATA:%=html/%): html/%: % | html/data
 	cp -p $< $@
 
-md/%.md: $(BUILD)/%.md | md
-	cp $< $@
+# tools/mditems.py puts the text of '\item \car{..}' on the line of its bullet.
+md/%.md: $(BUILD)/%.md tools/mditems.py | md
+	$(PYTHON) tools/mditems.py < $< > $@
 
 man/man1/%.1: $(BUILD)/%.1 | man/man1
 	cp $< $@
@@ -166,7 +166,8 @@ check: all optest
 	  echo "check: tidy clean ($(words $(HTML)) pages)"
 	$(PYTHON) tools/htmllinks.py $(HTML)
 	$(PYTHON) -B $(CHECKS)/doccheck.py $(PLUK) --in data $(MD)
-	@echo "check: operator and option references off (plan/doc-restructure.txt)"
+	$(PYTHON) -B $(CHECKS)/opscheck.py $(PLUK) md/pluk-ops.md
+	$(PYTHON) -B $(CHECKS)/optcheck.py --strict $(PLUK) md/pluk.md
 
 # The operator entry test page (docstep3 item 3; in zoem/test until docstep5 item 2,
 # where it was the one test of the aephea2 working copy that needed pluk). A few
@@ -198,13 +199,13 @@ $(OPTEST).md: test/optest.azm $(STAMP) $(MACROS) $(OPS)
 	cd $(BUILD)/test && $(RUNZOEM) md $(CURDIR)/$< $(notdir $@)
 
 # The expected output of failing examples rewritten in the parts from pluk's actual
-# output (tools/azmupdate.py). Disabled during the restructuring: azmupdate.py pairs
-# the examples of pluk-manual.md with those of the parts in order, and the frozen
-# pluk-manual.md no longer matches the parts, so it would write wrong outputs into
-# the sources. Back in phase 3, on the per-page Markdown (plan/doc-restructure.txt).
-update:
-	@echo "make update is disabled during the restructuring (plan/doc-restructure.txt)" >&2
-	@exit 1
+# output (tools/azmupdate.py), page by page: each page's Markdown is paired with its own
+# part. Run make afterwards, to remake the pages. A 'pluk:' line that no longer matches
+# is reported, to be fixed by hand.
+update: $(MD)
+	@s=0; for p in $(MDPAGES); do \
+	  $(PYTHON) -B tools/azmupdate.py $(PLUK) --in data md/$$p.md src/parts/$$p.azm || s=1; \
+	done; exit $$s
 
 clean:
 	rm -rf $(BUILD) html man
