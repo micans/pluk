@@ -55,6 +55,13 @@
   dord does it for dictionary keys only. Cheap: the occno table would keep a second number
   per value, the table size at insertion. Name to be decided in the -no family (e.g.
   valno). Add when a need appears.
+- ppl and ppr with UTF-8 (2026-12-31): they pad to N bytes, so text with multi-byte
+  characters comes out short (Zoë with ^5,ppr one column less than Zoe). Of the byte-based
+  string operators these have the best case for a character-aware version, since they are
+  used for text in any language; head, tail, skip and substr serve formats where a byte is
+  the unit (alignments, codes, dates). Counting code points would fix accented letters, not
+  combining accents or wide characters (display width needs Unicode tables). Add when a
+  need appears.
 - (done in step39: reporting of NA in operands, NUMERIC.design.txt section 5: end-of-run
   counters for input NA/"" entering a filter or a compute (two overall row counters), and
   per-compute/per-filter counts of other non-numeric values; no notes for the first 5 rows)
