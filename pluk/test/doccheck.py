@@ -10,7 +10,7 @@
               in a scratch copy of the files of the document's own directory, so its
               examples name files as 'harvest.txt'.
     --in DIR  the documents after it run instead in a scratch copy of DIR, so their
-              examples name its files as 'harvest.txt'. For doc/pluk-manual.md, whose
+              examples name its files as 'harvest.txt'. For doc/md/*.md, whose
               data files are in doc/data.
     --copy DIR  the documents after it run instead in a scratch directory that holds a
               copy of DIR at its path relative to the document's directory, so their
@@ -38,7 +38,8 @@ every expected line is compared with stdout, where pluk's messages then are); a 
 of lines. Runs of white space count as one separator. The exit status is not compared.
 
 Outside the code blocks two references are checked as well (plan/step31.txt decision 5):
-a relative link [text](FILE) must name an existing file relative to the document, and in a
+a relative link [text](FILE) must name an existing file relative to the document, the ID in
+a link to #ID or FILE.md#ID must be an id or a heading there, and in a
 document with numbered sections (## N. Title, ### N.M ...) 'section N' and 'sections N,
 M and K' must name one of them; a reference preceded by a file name (plan/X.txt section
 6) is to that file and is not checked.
@@ -127,6 +128,16 @@ SECTION = re.compile(r'(\S+\.(?:txt|md)\)?\s+)?\b[Ss]ections?\s+(' + NUM + r'(?:
 HEADING = re.compile(r'^#{2,4}\s+(' + NUM + r')\.?\s')
 
 
+def anchors(path):
+    """The targets of #fragment links to a Markdown file: its <a id=".."> and, as GitHub
+    makes them, its headings in lower case, without punctuation, spaces as '-'."""
+    text = open(path, encoding='utf-8').read()
+    found = set(re.findall(r'<a id="([^"]*)"', text))
+    for heading in re.findall(r'^#+ +(.*?) *$', text, re.M):
+        found.add(re.sub(r'[^\w\- ]', '', heading.lower()).replace(' ', '-'))
+    return found
+
+
 def references(path):
     """Failures of the link and section references of one document (text)."""
     lines = open(path, encoding='utf-8').read().split('\n')
@@ -146,10 +157,14 @@ def references(path):
     failures = []
     for lineno, line in prose:
         for target in LINK.findall(line):
-            if re.match(r'^[a-z]+:', target) or target.startswith('#'):
+            if re.match(r'^[a-z]+:', target):
                 continue
-            if not os.path.exists(os.path.join(here, target.split('#')[0])):
+            name, _, fragment = target.partition('#')
+            file = os.path.join(here, name) if name else path
+            if not os.path.exists(file):
                 failures.append('%s:%d: link to [%s], which does not exist relative to %s' % (path, lineno, target, here))
+            elif fragment and file.endswith('.md') and fragment not in anchors(file):
+                failures.append('%s:%d: link to [%s]: no such id or heading' % (path, lineno, target))
         if not sections:
             continue
         for m in SECTION.finditer(line):

@@ -6,17 +6,15 @@
 #                (man -M doc/man pluk-sam); md/, the pages in Markdown (committed)
 #   make check   lint the sources for Markdown (tools/azmlint.py), the man pages
 #                through groff and mandoc, the HTML pages through tidy and their links
-#                (tools/htmllinks.py), the console examples of md/ (doccheck.py), the
-#                option reference (optcheck.py) and the filters (filtcheck.py)
-#                against pluk; and make optest
-#   make optest  the operator entry test page test/optest.azm (pluk.zmm's \op), in
-#                build/test/: groff, tidy, opscheck.py and doccheck.py
+#                (tools/htmllinks.py), the console examples and links of md/
+#                (doccheck.py), the operator tables (opscheck.py), the option
+#                reference (optcheck.py) and the filters (filtcheck.py)
+#                against pluk
 #   make update  rewrite the output of failing examples in src/parts; then run make
-#   make clean   remove build/, html/ and man/ (not md/ and pluk-manual.md)
+#   make clean   remove build/, html/ and man/ (not md/)
 #
-# The documentation restructuring (plan/doc-restructure.txt), phase 2: the pages are
-# being rewritten. pluk-manual.md is frozen (no longer made; pluk's make test still
-# checks it); the all-in-one pluk-manual.azm is made for its reference tables only.
+# The all-in-one pluk-manual.azm is made for its reference tables only
+# (plan/doc-restructure.txt).
 # md/<page>.md is committed, so that pluk's make test runs the examples of the pages
 # without zoem: run make here after editing a source, and commit md/ with it.
 #
@@ -65,7 +63,7 @@ MDPAGES  = $(basename $(PAGES))
 MD       = $(MDPAGES:%=md/%.md)
 MAN      = $(foreach p,$(PAGES),man/man$(subst .,,$(suffix $(p)))/$(p))
 
-.PHONY: all check optest update clean FORCE
+.PHONY: all check update clean FORCE
 
 # A failed zoem run (e.g. a reference to an unknown id) leaves its output file; make
 # must not take that for up to date.
@@ -125,7 +123,7 @@ $(BUILD)/%.html: src/%.azm $(DEPS) $(CSSSTAMP) $(MANUAL).html
 $(BUILD)/%.md: src/%.azm $(DEPS) $(MANUAL).md
 	cd $(BUILD) && $(RUNZOEM) md $(CURDIR)/$< $(notdir $@)
 
-# The outputs, from build/ to their places. (pluk-manual.md is frozen: no rule makes it.)
+# The outputs, from build/ to their places.
 html/%.html: $(BUILD)/%.html | html
 	cp $< $@
 
@@ -150,7 +148,7 @@ man/man7/%.7: $(BUILD)/%.7 | man/man7
 # mandoc (the man of macOS and the BSDs; docstep4 item 3), if installed: lint at
 # warning level, its 'skipping paragraph macro' left out (a break or space next to a
 # heading or a blank line that mandoc drops; the output is right).
-check: all optest
+check: all
 	$(PYTHON) tools/azmlint.py $(PARTS)
 	@for f in $(MAN); do \
 	  w=$$(groff -t -ww -z -Tutf8 -man $$f 2>&1); \
@@ -166,37 +164,9 @@ check: all optest
 	  echo "check: tidy clean ($(words $(HTML)) pages)"
 	$(PYTHON) tools/htmllinks.py $(HTML)
 	$(PYTHON) -B $(CHECKS)/doccheck.py $(PLUK) --in data $(MD)
+	$(PYTHON) -B $(CHECKS)/opscheck.py $(PLUK) $(MD)
 	$(PYTHON) -B $(CHECKS)/optcheck.py --strict $(PLUK) md/pluk.md
 	$(PYTHON) -B $(CHECKS)/filtcheck.py $(PLUK) md/pluk.md
-
-# The operator entry test page (docstep3 item 3; in zoem/test until docstep5 item 2,
-# where it was the one test of the aephea2 working copy that needed pluk). A few
-# operators, not all: opscheck.py reports the rest as missing, so only its signature
-# and marker complaints count. doccheck.py runs its one example (the other follows
-# \notest).
-OPTEST   = $(BUILD)/test/optest
-
-optest: $(OPTEST).7 $(OPTEST).html $(OPTEST).md
-	@w=$$(groff -t -ww -z -Tutf8 -man $(OPTEST).7 2>&1); \
-	  if [ -n "$$w" ]; then echo "$$w"; exit 1; fi; echo "optest: groff clean"
-	@tidy -q -e $(OPTEST).html && echo "optest: tidy clean"
-	@o=$$($(PYTHON) -B $(CHECKS)/opscheck.py $(PLUK) $(OPTEST).md); \
-	  echo "$$o" | grep -q '^--- operator reference' || { echo "$$o"; exit 1; }; \
-	  if echo "$$o" | grep -e 'signature of' -e 'is not a pluk operator'; then exit 1; fi; \
-	  echo "optest: operator entries as opscheck reads them"
-	@$(PYTHON) -B $(CHECKS)/doccheck.py $(PLUK) --in data $(OPTEST).md
-
-$(OPTEST).7: test/optest.azm $(STAMP) $(MACROS) $(OPS)
-	@mkdir -p $(BUILD)/test
-	cd $(BUILD)/test && $(RUNZOEM) roff $(CURDIR)/$< $(notdir $@)
-
-$(OPTEST).html: test/optest.azm $(STAMP) $(CSSSTAMP) $(MACROS) $(OPS)
-	@mkdir -p $(BUILD)/test
-	cd $(BUILD)/test && $(RUNZOEM) html $(CURDIR)/$< $(notdir $@)
-
-$(OPTEST).md: test/optest.azm $(STAMP) $(MACROS) $(OPS)
-	@mkdir -p $(BUILD)/test
-	cd $(BUILD)/test && $(RUNZOEM) md $(CURDIR)/$< $(notdir $@)
 
 # The expected output of failing examples rewritten in the parts from pluk's actual
 # output (tools/azmupdate.py), page by page: each page's Markdown is paired with its own

@@ -19,13 +19,13 @@ It processes input line-by-line and uses lazy evaluation where possible and thus
 Using column names or indexes as variables it filters rows and columns, updates and computes new columns or
 constructs formatted output from the rows.
 
-This manual describes all functionality of pluk except BAM/SAM support ([pluk-sam(7)](#pluk-sam)).
+This manual describes all functionality of pluk except BAM/SAM support ([pluk-sam(7)](pluk-sam.md)).
 A few examples in this section illustrate several common and useful pluk applications, followed by systematic documentation.
 See [EXAMPLES](#main-examples) for a larger set of examples, use cases and patterns.
 All examples can be run under `doc/data` in the pluk source repository.
 The full option reference is under [OPTIONS](#options), grouped by functionality.
 The operator reference is under [OPERATORS](#operators), also grouped by functionality. The SAM operator
-reference is in [SAM and bio operator summary](#sam-operators) in pluk-sam(7).
+reference is in [SAM and bio operator summary](pluk-sam.md#sam-operators) in pluk-sam(7).
 
 ### A few common use cases <a id="descr-common"></a>
 
@@ -347,7 +347,7 @@ To compute new columns from many columns at once see [SELECTING AND RENAMING](#r
 
 Every operator by category, in the order of `pluk -l`: name, operands, result and
 a short description. The filter operators are under [FILTERS](#filters-and-assertions);
-the SAM operators are in [pluk-sam(7)](#pluk-sam).
+the SAM operators are in [pluk-sam(7)](pluk-sam.md).
 
 ### stack <a id="pluk-op-stack"></a>
 
@@ -705,7 +705,7 @@ U02   02  02-U  Hld
 - `fastQ` `i s q` → `fastq` — FASTQ record of i, s and quality q (q \* gives Z; other length: NA)
 - `strpair` `x y` → `pair(x,y)` — Per position \| where x and y are equal, x where not (shorter length)
 
-These operators are described in [Bio operators](#bio) in pluk-sam(7).
+These operators are described in [Bio operators](pluk-sam.md#bio) in pluk-sam(7).
 
 ## OPTIONS <a id="options"></a>
 
@@ -783,7 +783,7 @@ Reference sections describing functionality related to these options are
 ### SAM and BAM <a id="opt-sam-and-bam"></a>
 
 Reference sections describing functionality related to these options are
-[SYNTAX DETAILS](#concepts), [COMPUTES](#computes) and [SAM and BAM](#sam) in pluk-sam(7).
+[SYNTAX DETAILS](#concepts), [COMPUTES](#computes) and [SAM and BAM](pluk-sam.md#sam) in pluk-sam(7).
 
 - `--sam`: SAM or BAM input; implies `-k` and `-O12`, skips the header lines.
 - `--sam-header`, `--sam-h`: as `--sam`, and output the header lines unchanged.
@@ -1318,4 +1318,4 @@ This manual page was largely shaped and written by Stijn using input and checks 
 
 ## SEE ALSO <a id="pluk-seealso"></a>
 
-[pluk-sam(7)](#pluk-sam).
+[pluk-sam(7)](pluk-sam.md).

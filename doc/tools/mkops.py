@@ -6,8 +6,7 @@
 One line per operator: the data key pluk::op::NAME with its id, category, operands,
 result and description, for pluk.zmm's \\op{NAME}, which writes the operator's heading
 and signature line from it (the user, 2026-12-09: the signature is generated at build
-time, not kept in the source). Whether every operator is described is opscheck.py's
-check, on the generated Markdown.
+time, not kept in the source).
 
 Per category, for pluk.zmm's \\opsummary (the operator summaries of pluk(1) and
 pluk-sam(7); plan/doc-restructure.txt): the data key pluk::opcat with, under the

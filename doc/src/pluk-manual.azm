@@ -4,8 +4,7 @@
 \: pluk-manual.<device>.zmr are loaded by the man page wrappers ({xrefs}{pluk-manual}),
 \: and its build is where an id defined on two pages is caught (tools/runzoem.sh).
 \: Nothing of it is published: build/pluk-manual.html and build/pluk-manual.7 stay in
-\: build/. doc/pluk-manual.md, made from it before the restructuring (with the old
-\: parts/pluk.azm and parts/pluk-options.azm), is frozen: pluk/test still checks it.
+\: build/.
 
 \import{pud2/man.zmm}
 \import{pluk.zmm}

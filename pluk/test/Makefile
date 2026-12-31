@@ -15,25 +15,22 @@ p=../target/release/pluk
 test: runpluk runtestopt rundiff rundoc
 	@echo "--- All tests passed ---"
 
-# The console examples of the manual and of ../../README.md, run and compared, and the
-# operator reference of the manual checked against pluk --list-ops-tsv
-# (plan/MANUAL.design.txt sections 3 and 4; Python 3).
-# optcheck.py --strict: the option reference of the manual (the page pluk-options(7))
-# and pluk --help must name the same options (plan/step34.txt decision 6).
-# The manual, ../../doc/pluk-manual.md, is generated from the zoem sources in
-# ../../doc/src and committed (zoem/plan/docstep4.txt): checking it needs no zoem.
-# The manual's examples run in (a copy of) the data directory, ../../doc/data;
+# The console examples of the manual pages and of ../../README.md, run and compared, and
+# the links in them (doccheck.py; Python 3). The reference parts of the pages against
+# pluk: the operator tables and pluk --list-ops-tsv (opscheck.py), the section OPTIONS
+# and pluk --help, which must name the same options (optcheck.py --strict), and the
+# filters in FILTERS (filtcheck.py).
+# The pages, ../../doc/md/*.md, are generated from the zoem sources in ../../doc/src and
+# committed: checking them needs no zoem.
+# Their examples run in (a copy of) the data directory, ../../doc/data;
 # README.md (the introduction) names its files doc/data/..: it runs with --copy.
-MANUAL = ../../doc/pluk-manual.md
 DATA = ../../doc/data
-# The pages being rewritten, also generated and committed (plan/doc-restructure.txt).
 PAGES = ../../doc/md/pluk.md ../../doc/md/pluk-sam.md
-DOCS = --in $(DATA) $(MANUAL) $(PAGES) --copy $(DATA) ../../README.md
+DOCS = --in $(DATA) $(PAGES) --copy $(DATA) ../../README.md
 
 rundoc:
 	@python3 -B doccheck.py $(p) $(DOCS)
-	@python3 -B opscheck.py $(p) $(MANUAL)
-	@python3 -B optcheck.py --strict $(p) $(MANUAL)
+	@python3 -B opscheck.py $(p) $(PAGES)
 	@python3 -B optcheck.py --strict $(p) ../../doc/md/pluk.md
 	@python3 -B filtcheck.py $(p) ../../doc/md/pluk.md
 
@@ -43,7 +40,7 @@ rundoc:
 #      of README.md that no longer matches, keeping '...' and 'pluk:' lines, then aligns
 #      it; a 'pluk:' line that no longer matches is reported, to be fixed by hand);
 #      for the manual: make update, then make, in ../../doc (needs zoem), which writes
-#      into the sources ../../doc/src/parts and regenerates pluk-manual.md;
+#      into the sources ../../doc/src/parts and regenerates ../../doc/md/*.md;
 #   c. git diff ../../doc ../../README.md, to review the new output;
 #   d. make test.
 docupdate:
@@ -324,7 +321,8 @@ runpluk: data.txt big.txt big.keep.txt sam.txt sam-clean.txt sam.bam sam-clean.b
 	{ $(p) --num-perl name ms 'a::ms^\Q.\E,del' 'b::ms^\Q.\E^[.],ed' 'c::ms^\Q0.\E\d,get' 'd::foo11^\Q_\E,npat' < data.txt; $(p) name ms '@ms~\Q1.\E' < data.txt; $(p) name ms '@ms/~\Q.2\E' < data.txt; } > o.regex-quote.test
 	{ printf 'a.b\ta*b\tab\n1\t2\t3\nx.y\t4\t5\n' > out/q.txt; $(p) '-/\Q.\E' -k 1 < out/q.txt; $(p) '+a\Q.\Eb' < out/q.txt; $(p) '+a\Q*b' < out/q.txt; $(p) 'x::a.b^\Q.,del' a.b < out/q.txt; $(p) '+a\\Qb' < out/q.txt; echo "exit $$?"; } > o.regex-quote-other.test 2>&1
 	{ $(p) -A --cdict-123/0=2,3 'x:=num4^123,map' '@x=0' < data.txt; $(p) --cdict-F=dog:hund,cat:katze name fx 'a::fx^F,map' < data.txt; $(p) --cdict-F/none=dog:hund,cat:katze name fx 'a::fx^F,map' 'b::name^F,map' < data.txt; $(p) --kdict-K=big.keep.txt id 'a::id^K,map' < big.txt; printf 'A\tapple\nB\tbanana\nC\tcherry\n' > out/g.dict; $(p) --fdict-G=out/g.dict id grp 'a::grp^G,map' < big.txt; } > o.dict-map.test
-	{ $(p) --cdict-F=dog:hund,cat:katze name fx 'b::fx^F,dord' < data.txt; $(p) --kdict-K=big.keep.txt id 'b::id^K,dord' < big.txt | head -n 12; printf 'k\nb\nfox\nc\n' | $(p) --cd-D=a:1,b:2 --cd-D=c:3,a:9 k 'o::k^D,dord' 'm::k^D,map' 'n::k^1,add^D,map'; } > o.dict-dord.test 2>&1
+	{ printf 'fx\tlegs\tcall\ndog\t4\twoof\nbat\t2\teek\n' > out/td.txt; $(p) --td=out/td.txt name fx 'l::fx^legs,map^1,add' 'c::fx^call,map' < data.txt; $(p) --td/none=out/td.txt name 'c::fx^call,map' @fx~isin~legs < data.txt; } > o.dict-td-map.test 2>&1
+	{ $(p) --cdict-F=dog:hund,cat:katze name fx 'b::fx^F,dord' < data.txt;$(p) --kdict-K=big.keep.txt id 'b::id^K,dord' < big.txt | head -n 12; printf 'k\nb\nfox\nc\n' | $(p) --cd-D=a:1,b:2 --cd-D=c:3,a:9 k 'o::k^D,dord' 'm::k^D,map' 'n::k^1,add^D,map'; } > o.dict-dord.test 2>&1
 	{ $(p) --cd-E/__EXIT__=dog:1 name 'x::fx^E,map' < data.txt; echo "exit $$?"; $(p) --cd-E=a:1 name 'x::fx:name,map' < data.txt; echo "exit $$?"; $(p) name 'x::fx^Q,map' < data.txt; echo "exit $$?"; $(p) --sam 1 3 'x::3^seqlen,map' 'y::3^seqlen,dord' < sam.txt 2>/dev/null; } > o.dict-ops-edge.test 2>&1
 	{ $(p) --num-perl name 'a::fib^3^/gt/,test' 'b::fib:fib2^/le/,test' 'c::fx^cat^~eq~,test' 'd::fx^cat^=,test' 'e::name^%5E[A-D]^~,test' 'f::name^n$$^/~,test' 'g::ud^1^/all/,test' 'h::ms^0.15^/ep/,test' 'i::fib:sq^/om/,test' < data.txt; $(p) --num-perl --cdict-K=dog,owl name 'a::fx^K^~isin~,test' 'b::fx^K^~isnotin~,test' 'c::fib^3^/gt/,test^big^small,ifelse' 'd::ud^yes^no,ifelse' 'e::fx^Y^N,ifelse' 'f::^0.0^Y^N,ifelse' 'g::^^Y^N,ifelse' 'h::ms^Y^N,ifelse' < data.txt; $(p) --num-perl id 'a::n1^0^/gt/,test:s1:s2,ifelse' 'b::s1^%5E[a-m]^~,test:n4:n5,ifelse' 'c::f1:f2^/om/,test' 'd::flag^4^/any/,test' < big.txt; } > o.branch-test.test
 	{ printf 'x\ty\nfox\t1\n3\tbar\n2.5\t1\n' | $(p) x y 'a::x:y^/gt/,test' 'b::x:y^~lt~,test' 'c::x^1^/all/,test' 'd::x^1,add^A^B,ifelse'; for a in 'x::fib^3^/foo/,test' 'x::fib^3:fx,test' 'x::fib^D^~hasval~,test' 'x::fib^%5E^/ISNUM,test' 'x::fib:fx^~,test' 'x::fib^Q^~isin~,test'; do $(p) name "$$a" < data.txt; echo "exit $$?"; done; } > o.branch-edge.test 2>&1

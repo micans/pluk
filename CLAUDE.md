@@ -30,8 +30,9 @@ documentation.
   o.*.ref) plus `cargo test` for unit tests.
 - Documentation: README.md (the introduction; its examples name doc/data/...) and doc/ at
   the top level: data files in doc/data/, and the manual written in zoem (doc/src/, built by doc/Makefile
-  with the aephea2/pud2 macros of zoem/mac) into doc/pluk-manual.md (generated,
-  committed) and the ignored doc/html/, doc/man/. The console examples of README.md and
-  pluk-manual.md are run by `make test` (pluk/test/doccheck.py). Plan: zoem/plan/docstep*.txt.
+  with the aephea2/pud2 macros of zoem/mac) into doc/md/pluk.md and doc/md/pluk-sam.md
+  (generated, committed) and the ignored doc/html/, doc/man/. The console examples of README.md
+  and doc/md/ are run by `make test` (pluk/test/doccheck.py). Plan: plan/doc-restructure.txt
+  and, for the macros, zoem/plan/docstep*.txt.
 - Reference behaviour: compare against pick (pick/pick) on the same input.
 - shed/ is a scratch Cargo project for small Rust exercises.

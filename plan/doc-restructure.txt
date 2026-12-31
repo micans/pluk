@@ -138,8 +138,18 @@ Phase 3: reinstate (with the example work)
   pluk/test. Also items 3 and 4: optcheck on md/pluk.md
   ('## OPTIONS'), in both places, and make update, page by page. tools/mditems.py joins
   a bullet and the text of \item \car{..}, which zoem's md output puts on separate
-  lines. Open: a link check for the Markdown. Links from one page to another in md are still wrong (#id of the other
-  page), until item 1.
+  lines.
+  Done (2026-12-31): items 1, 3 and 6. In md \secref and \xr link to <man>.md#id and
+  <man>.md for another page (pud2/man.zmm). doccheck.py checks the ids of links as well,
+  in README.md and the pages. opscheck.py is rewritten: the operator tables of the pages
+  against pluk --list-ops-tsv (before: the entries of pluk-manual.md). README.md links to
+  doc/md/; nothing checks or links to pluk-manual.md any more.
+  Item 5, done (2026-12-31): doc/pluk-manual.md removed, with test/optest.azm (make
+  optest) and the data files ccmap.txt, ragged.txt and trees.fa, which only it used
+  (parts/pluk-setaside.azm still names the last two; it is not built). Its examples are
+  not kept as tests: the suite has every operator, option and message in them; what it
+  lacked, --td with map, is now o.dict-td-map. exons.txt and fruits.txt stay for the
+  deferred examples (Open, below). \op (pluk.zmm) stays as long as parts/pluk-ops.azm.
 
   1. pud2: Markdown links across files (\secref and \xr to <man>.md#id instead of an
      anchor in the same document); record in zoem/plan.

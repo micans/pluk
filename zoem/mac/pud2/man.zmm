@@ -274,13 +274,13 @@
 
 \'def{"pud::man::htmlclose"}{\@{\N</main>\N</body>\N</html>\N}}
 
-\: The link to a section (html): its page, if not the current output file, and its
+\: The link to a section (html, md): its page, if not the current output file, and its
 \: id. The page is recorded by \sec in the .zmr.
 
-\: A section of another man page is in <man>.html, unless it is
+\: A section of another man page is in <man>.html or <man>.md (the device), unless it is
 \: in the current output file (the all-in-one manual).
 
-\'def{"pud::man::href"#1}{\'if{\'cmp{eq}{\ref{\1}{page}}{\__fnout__}}{}{\'if{\'cmp{eq}{\ref{\1}{man}}{\_pud_man_page}}{\ref{\1}{page}}{\ref{\1}{man}.html}}#\1}
+\'def{"pud::man::href"#1}{\'if{\'cmp{eq}{\ref{\1}{page}}{\__fnout__}}{}{\'if{\'cmp{eq}{\ref{\1}{man}}{\_pud_man_page}}{\ref{\1}{page}}{\ref{\1}{man}.\__device__}}#\1}
 
 \: \mdcomment{text}: an HTML comment, <!-- text -->, on a line of its own, in Markdown
 \: only: markers for tools that read the Markdown, such as a test runner's
@@ -634,7 +634,7 @@
       \'def{_pud_man_pagename#2}{\@{\\fB\+{3}}\1\@{\+{1}\\fP}(\2)}
    }
    {md}{
-      \'def{_pud_man_seccap#1}{\iref{\1}{\ref{\1}{cap}}}
+      \'def{_pud_man_seccap#1}{\lref{\"pud::man::href"{\1}}{\ref{\1}{cap}}}
       \'def{_pud_man_pagename#2}{\1(\2)}
    }
 }
@@ -648,8 +648,8 @@
 
 \: \xr{name}: a man page of the set, name(section) (mdoc's .Xr); the section comes
 \: from the page's entry, so an unknown page is reported as an unknown reference.
-\: HTML: a link to name.html, or to its heading in the all-in-one manual; no link
-\: to the page itself. Markdown (one document): a link to the page's heading.
+\: HTML and Markdown: a link to name.html or name.md, or to its heading in the
+\: all-in-one manual; no link to the page itself.
 
 \'def{xr#1}{
    \'setx{_pud_man_xrtext}{\_pud_man_pagename{\1}{\ref{manpage::\1}{mansec}}}
@@ -663,7 +663,15 @@
             }
          }
       }
-      {md}{\iref{\1}{\_pud_man_xrtext}}
+      {md}{
+         \'if{\'cmp{eq}{\1}{\_pud_man_page}}{\_pud_man_xrtext}{
+            \'if{\'cmp{eq}{\ref{manpage::\1}{page}}{\__fnout__}}{
+               \iref{\1}{\_pud_man_xrtext}
+            }{
+               \lref{\1.md}{\_pud_man_xrtext}
+            }
+         }
+      }
       {\_pud_man_xrtext}
    }
 }

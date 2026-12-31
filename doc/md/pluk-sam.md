@@ -333,7 +333,7 @@ read2  40  41  0  4
 ## Bio operators <a id="bio"></a>
 
 The bio operators work on sequences given as text: a column, a constant, or the result of
-a SAM operator. They do not need `--sam` ([OPERATORS](#operators) in pluk(1)).
+a SAM operator. They do not need `--sam` ([OPERATORS](pluk.md#operators) in pluk(1)).
 
 - strand: `rc` (reverse complement, IUPAC codes included, case kept; other bytes stay as they
   are) and `forward` (a sequence or its
@@ -678,4 +678,4 @@ is usually what is wanted (pick reports the region length as the edit count inst
 
 ## SEE ALSO <a id="pluk-sam-seealso"></a>
 
-[pluk(1)](#pluk).
+[pluk(1)](pluk.md).

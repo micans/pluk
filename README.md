@@ -364,7 +364,8 @@ lines are also valid pluk invocations.
 
 ## Where next
 
-- [The pluk manual](doc/pluk-manual.md): everything above in detail, and the rest.
+- [pluk(1)](doc/md/pluk.md): the manual, everything above in detail, and the rest.
+- [pluk-sam(7)](doc/md/pluk-sam.md): SAM and BAM input, and the operators for it.
 - `pluk --help` for the options, `pluk -l` for the operators.
-- [NA in SAM processing](doc/pluk-manual.md#na): what happens when a SAM value cannot be
+- [NA in SAM processing](doc/md/pluk-sam.md#na): what happens when a SAM value cannot be
   computed.

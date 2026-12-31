@@ -66,7 +66,8 @@ plan/docstep1-notes.txt):
     when on another page (pud::man::href); the HTML page opening and closing are the
     macros pud::man::htmlopen/htmlclose; the definitions and the .zmr loading in the
     environment's begin part run once per document, so that it can be begun again
-    on a new output file. secref#1 for md.
+    on a new output file. secref#1 for md. In md too, links to another man page go to
+    its file, <man>.md#id and <man>.md (\secref, \xr; 2026-12-31).
   - Tables (docstep1 item 10): the table environment in aephea2/base.zmm (\thead,
     \trow; keys spec, rowsep, roff) for html, roff (tbl, or a list) and md;
     pud2/man.zmm key $preprocess, written as '\" <letters> on the first line of a man

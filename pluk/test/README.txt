@@ -19,11 +19,9 @@ After a deliberate change in output, check the difference and accept it:
 
 Documentation examples
 ----------------------
-The ```console examples in README.md, doc/md/*.md and doc/pluk-manual.md are run and
-their output compared (doccheck.py). doc/md/*.md is generated from the zoem sources in
-doc/src/ (doc/Makefile) and committed, so that make test needs no zoem;
-doc/pluk-manual.md is frozen (plan/doc-restructure.txt). To change an
-example in README.md:
+The ```console examples in README.md and doc/md/*.md are run and their output compared
+(doccheck.py). doc/md/*.md is generated from the zoem sources in doc/src/ (doc/Makefile)
+and committed, so that make test needs no zoem. To change an example in README.md:
 
   1. edit the command in README.md;
   2. make docupdate                (in pluk/)
@@ -53,8 +51,8 @@ Scripts
 -------
   doccheck.py   run the console examples of documents (also checks links, section refs)
   docalign.py   align the example output in columns (used by doccheck.py --update)
-  opscheck.py   operator reference of the manual against pluk --list-ops-tsv
-  optcheck.py   option reference of the manual against pluk --help
+  opscheck.py   the operator tables of doc/md/*.md against pluk --list-ops-tsv
+  optcheck.py   the section OPTIONS of doc/md/pluk.md against pluk --help
   filtcheck.py  the filter operators in FILTERS of doc/md/pluk.md against pluk
   mkdata.py     write a large random TAB-separated test file
   mkbam.py      write the hand-made BAM test files (run once; the files are committed)

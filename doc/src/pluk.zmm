@@ -162,7 +162,7 @@ $}{}{\1}\@{\+{1}\W\N```\P}
 \: description in the source follows. ops.zmm is imported at the first \op, so that
 \: documents without operators do not need it.
 \:
-\: Markdown: exactly the form tools/opscheck.py reads: the marker <!-- op NAME --> on
+\: Markdown: the form that opscheck.py read until 2026-12-31: the marker <!-- op NAME --> on
 \: the line after the heading, the signature on the next, at the code level (nothing
 \: escaped, as in the present manual). The lines that write it are single lines: the
 \: newlines of a macro body go into the output.
@@ -188,7 +188,7 @@ $}{}{\1}\@{\+{1}\W\N```\P}
 \: one row per operator: NAME, OPERANDS, RESULT, DESCRIPTION; no header row, no rules
 \: (the section's paragraph names the columns). All from build/ops.zmm
 \: (tools/mkops.py, from pluk --list-ops-tsv), so a new operator or category shows up
-\: by itself. No op- ids and no markers for opscheck.py. The page in the id keeps
+\: by itself. No op- ids. opscheck.py reads the Markdown tables. The page in the id keeps
 \: a category on two pages (bio in pluk(1) and pluk-sam(7)) apart.
 \:
 \: Not aephea2's table environment: it requires a header row, styles it, and sizes

@@ -259,8 +259,8 @@
    \v{<name>.<device>.zmr}, so that \mc{secref#1} finds the sections of the
    other pages. Ids must be unique across all pages. \mc{xr#1} refers to a
    whole page of the set, as \v{foo-options(7)}: the name in bold in the manual
-   page, a link to \v{name.html} in \html (in the all-in-one page to the
-   page's heading), a link to the page's heading in Markdown. An unknown page
+   page, a link to \v{name.html} in \html and to \v{name.md} in Markdown (in
+   the all-in-one page to the page's heading). An unknown page
    is an unknown reference.
    }
 
