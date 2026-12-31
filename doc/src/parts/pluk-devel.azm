@@ -13,33 +13,24 @@
 \: The second is the EXAMPLES section later in the document, with command lines and
 \: (sometimes clipped) output for common use cases and patterns.
 \: Pluk features are pretty orthogonal and combine in many ways.
-\: It is OK if some advanced features are formally defined but lack examples.
+\: It is OK if some features are formally defined but lack examples.
+\: It is also OK if some features are not fully formally defined. We list them here
+\: in this comment block:
+\:
 
 \: todo aephea: https://docs.seqera.io/nextflow/reference/operator
 \:    (i) and /\ highlighted boxes: style hooks for colour, outline, mark (html); outline in troff?
 \:    also in-text operator styling.
 
+\: todo pluk-ops:
+\:    give filters their own place, semantically, distinguished from operators.
+
 \: fix pluk: pluk --help output
-\:     Usage: pluk [options] <column|filter>+ < FILE
-\:     to be consistent, best add compute within <>
+\:    Usage: pluk [options] <column|filter>+ < FILE
+\:    to be consistent, best add compute within <>
 
 \: demote pluk-pick (retain, do not build).
-\: get rid of \sec{dictionaries-joins-and-quantiles}{DICTIONARIES AND JOINS}
 
-\: todo: move this to its place or not if redundant
-\: \item\car{Use \v{-K} if headerless input should be output with headers. Named computes are the only way to create header entries.
-\:    The simplest way to do is e.g. \v{pluk -K foo::1 bar::2 < data.txt}.
-\:    }
-
-\: note: // // is syntax to retain original columns.
-\: pluk  -A --join^foo/annot1=annot.txt < data.txt
-\: pluk  -A --join^foo/annot1:annot2=annot.txt < data.txt
-\: pluk  -A --join^foo/p_/annot1:annot2/=annot.txt < data.txt
-\: pluk -i p_/+.*/_s::__ < data.txt
-\: pluk -Ai p_/+.*/_s::__ < data.txt  (includes original columns)
-
-\: important:
-\: : ^ , / ~ = @ + % and white space are pluk syntax. In a name or value write them %-encoded: %3A for :, %2C for ,, %20 for a space.
 
 \sec{synopsis}{SYNOPSIS}
 
