@@ -406,6 +406,46 @@ A computed column can be used by later computes and by any \v{@} filter wherever
    a short description. The filter operators are under \secref{filters-and-assertions};
    the SAM operators are in \xr{pluk-sam}.}
 
+\: \opnotes: the notes below the table of a category (pluk.zmm), one entry per family,
+\: for what does not fit in a table line. Trial (arithmetic, state) for moving the
+\: content of pluk-ops(7) here.
+
+\opnotes{arithmetic}{
+\begin{itemize}{{flow}{cascade}}
+\item{\v{add sub mul}}
+   \car{integers stay integers while the result fits, otherwise the result is a float.
+   The same holds for \v{neg abs sq incr decr}.}
+\item{\v{div}}
+   \car{always a float, written without decimals if it has none (\v{2} for 6/3).
+   Division by zero gives \v{inf}, \v{-inf} or \v{nan}.}
+\item{\v{idiv mod}}
+   \car{integers only: \v{NA} for a float (also \v{7.0}) and for division by zero.
+   Both are floored: -7 and 2 give \v{-4} and \v{1}; \v{mod} has the sign of y.}
+\item{\v{pow ipow}}
+   \car{\v{pow} computes in floats. \v{ipow} is exact: \v{NA} for a float or if the result does
+   not fit; with a negative y it is \v{pow}.}
+\item{\v{rand}}
+   \car{seeded from the clock; use \v{--seed=N} for reproducible output.}
+\item{\v{addall mulall maxall minall meanall hmeanall gmeanall}}
+   \car{take the whole stack, e.g. \v{total::+num.*,addall}. One value that is not a number
+   makes the result \v{NA}. On an empty stack \v{addall} gives 0, \v{mulall} 1 and the others \v{NA}.}
+\end{itemize}
+
+\console{
+$ pluk id x y s::x:y,add d::x:y,div i::x:y,idiv r::x:y,mod '@id~[ABD]' < numbers.txt
+id  x    y    s                    d      i   r
+A   7    2    9                    3.5    3   1
+B   -3   4    1                    -0.75  -1  1
+D   0.1  0.2  0.30000000000000004  0.5    NA  NA
+}
+}
+
+\opnotes{state}{
+\par{
+   These operators are described in \secref{state-across-rows}, with the options
+   that \v{pload}, \v{groupi} and \v{groupno} need.}
+}
+
 \opsummary{except}{{filter}{sam}}
 
 
@@ -687,15 +727,22 @@ A computed column can be used by later computes and by any \v{@} filter wherever
 
 \begin{itemize}{{flow}{cascade}}
 \item{\v{save fetch}}
-   \car{registers: a value saved in one compute, fetched in a later one of the same row.}
+   \car{registers: a value saved in one compute, fetched in a later one of the same row.
+   \v{save} leaves the value on the stack. Every row starts with empty registers. Fetching
+   a register that no earlier compute saves is an error; if the register name comes from a column
+   it gives \v{NA}.}
 \item{\v{rowno r0wno lineno}}
    \car{row number from 1, from 0; input line number, header included. Rejected rows count.}
 \item{\v{occno}}
    \car{occurrence of a value so far: 1 for the first, 2 for the next... Counts the rows that
-   are computed, so \v{@@} filters exclude rows from the count and \v{@} filters do not.}
+   are computed, so \v{@@} filters exclude rows from the count and \v{@} filters do not.
+   Values compare as text and each \v{occno} has its own count. A value that cannot be computed
+   gives \v{NA} and is not counted.}
 \item{\v{--pstore}}
    \car{keep each row (computed columns too) for the next: \v{^c,pload} reads column \v{c} of the
-   previous row that passed the \v{@@} filters; \v{NA} for the first row.
+   previous row that passed the \v{@@} filters, as it was after the computes; \v{NA} for the first
+   row. A column can thus build on its own previous value, as the running total
+   \v{--pstore//0 total::^total,pload:kg,add}.
    \v{--pstore/k:v,k:v/DEFAULT} sets values for the first row.}
 \item{\v{--group=COL}}
    \car{groups of consecutive rows with equal \v{COL}; \v{pload} reads within the group, the

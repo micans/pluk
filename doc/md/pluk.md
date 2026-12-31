@@ -376,6 +376,38 @@ the SAM operators are in [pluk-sam(7)](#pluk-sam).
 - `hmeanall` `*` → `hmean(Stack)` — Harmonic mean of the absolute values in stack
 - `gmeanall` `*` → `gmean(Stack)` — Geometric mean of the absolute values in stack
 
+- `add sub mul`
+
+  integers stay integers while the result fits, otherwise the result is a float.
+  The same holds for `neg abs sq incr decr`.
+- `div`
+
+  always a float, written without decimals if it has none (`2` for 6/3).
+  Division by zero gives `inf`, `-inf` or `nan`.
+- `idiv mod`
+
+  integers only: `NA` for a float (also `7.0`) and for division by zero.
+  Both are floored: -7 and 2 give `-4` and `1`; `mod` has the sign of y.
+- `pow ipow`
+
+  `pow` computes in floats. `ipow` is exact: `NA` for a float or if the result does
+  not fit; with a negative y it is `pow`.
+- `rand`
+
+  seeded from the clock; use `--seed=N` for reproducible output.
+- `addall mulall maxall minall meanall hmeanall gmeanall`
+
+  take the whole stack, e.g. `total::+num.*,addall`. One value that is not a number
+  makes the result `NA`. On an empty stack `addall` gives 0, `mulall` 1 and the others `NA`.
+
+```console
+$ pluk id x y s::x:y,add d::x:y,div i::x:y,idiv r::x:y,mod '@id~[ABD]' < numbers.txt
+id  x    y    s                    d      i   r
+A   7    2    9                    3.5    3   1
+B   -3   4    1                    -0.75  -1  1
+D   0.1  0.2  0.30000000000000004  0.5    NA  NA
+```
+
 ### math <a id="pluk-op-math"></a>
 
 - `int` `x` → `int(x)` — x truncated towards zero (do not use for rounding)
@@ -424,6 +456,9 @@ the SAM operators are in [pluk-sam(7)](#pluk-sam).
 - `r0wno` `-` → `x` — Current table row number (start zero)
 - `lineno` `-` → `x` — Current input line number
 - `occno` `x` → `n` — Occurrence number of x: how often x has occurred so far, this row included (1 the first time)
+
+These operators are described in [STATE ACROSS ROWS](#state-across-rows), with the options
+that `pload`, `groupi` and `groupno` need.
 
 ### time <a id="pluk-op-time"></a>
 
@@ -697,6 +732,9 @@ text (`01` is not `1`).
 - `save fetch`
 
   registers: a value saved in one compute, fetched in a later one of the same row.
+  `save` leaves the value on the stack. Every row starts with empty registers. Fetching
+  a register that no earlier compute saves is an error; if the register name comes from a column
+  it gives `NA`.
 - `rowno r0wno lineno`
 
   row number from 1, from 0; input line number, header included. Rejected rows count.
@@ -704,10 +742,14 @@ text (`01` is not `1`).
 
   occurrence of a value so far: 1 for the first, 2 for the next... Counts the rows that
   are computed, so `@@` filters exclude rows from the count and `@` filters do not.
+  Values compare as text and each `occno` has its own count. A value that cannot be computed
+  gives `NA` and is not counted.
 - `--pstore`
 
   keep each row (computed columns too) for the next: `^c,pload` reads column `c` of the
-  previous row that passed the `@@` filters; `NA` for the first row.
+  previous row that passed the `@@` filters, as it was after the computes; `NA` for the first
+  row. A column can thus build on its own previous value, as the running total
+  `--pstore//0 total::^total,pload:kg,add`.
   `--pstore/k:v,k:v/DEFAULT` sets values for the first row.
 - `--group=COL`
 

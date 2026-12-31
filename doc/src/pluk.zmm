@@ -204,6 +204,19 @@ $}{}{\1}\@{\+{1}\W\N```\P}
 \: be the idiom, but data keys set or tested in its anonymous macro did not behave
 \: (2026-12-17).
 
+\: \opnotes{CATEGORY}{TEXT}: text that \opsummary puts after the table of CATEGORY:
+\: what does not fit in a table line, per family of operators. Given before the
+\: \opsummary, in the order of the categories (tools/azmupdate.py pairs the console
+\: examples in the order of the source). An unknown category is an error.
+
+\'def{opnotes#2}{
+   \'if{\'defined{key}{_pluk_ops}}{}{\'set{_pluk_ops}{1}\'import{ops.zmm}}
+   \'if{\'defined{data}{{pluk::opcat}{\1}}}{}{
+      \'write{stderr}{txt}{\\opnotes{\1}: not an operator category of pluk (ops.zmm)\|}\'exit
+   }
+   \'set{_pluk_opnotes_\1}{\2}
+}
+
 \'def{opsummary#2}{
    \'if{\'defined{key}{_pluk_ops}}{}{\'set{_pluk_ops}{1}\'import{ops.zmm}}
    \'switch{\1}{
@@ -236,6 +249,7 @@ $}{}{\1}\@{\+{1}\W\N```\P}
          {out}{
             \sec2{\_pud_man_page-op-\1}{\1}
             \_pluk_optable{\%{pluk::opcat}{\1}}
+            \'if{\'defined{key}{_pluk_opnotes_\1}}{\get{''}{_pluk_opnotes_\1}}{}
          }
       }
    }{}
