@@ -34,9 +34,6 @@
 \manpage{pluk-sam}{7}{pluk on SAM and BAM: fields, bio operators, NA}
 \input{parts/pluk-sam.azm}
 
-\manpage{pluk-pick}{7}{differences between pluk and pick}
-\input{parts/pluk-pick.azm}
-
 \manpage{pluk-ops}{7}{the pluk operator reference}
 \input{parts/pluk-ops.azm}
 

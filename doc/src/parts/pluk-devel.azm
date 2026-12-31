@@ -252,6 +252,7 @@
    same row; a leading \v{^} marks a constant explicitly. \v{VALUE} is %-decoded after that
    \v{:} or \v{^}. A \v{COLUMN} that names several columns (list, pattern, range) passes when
    each passes.
+\: ^ this sentence: candidate_for_box_highlighting
    }
 
 \: candidate_for_box_highlighting
