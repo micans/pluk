@@ -193,9 +193,9 @@ pub static OPERATORS: &[OpDef] = &[
     OpDef { name: "now",    pops: Pops::N(0), pushes: 1, shape: NUM, prepare: Prepare::Nothing, category: Category::Time,
             operands: "-", result: "t", doc: "Current epoch (unix seconds)", fun: op_now },
     OpDef { name: "ttu",    pops: Pops::N(1), pushes: 1, shape: NUM, prepare: Prepare::FoldTtu, category: Category::Time,
-            operands: "tu", result: "s", doc: "Time unit (3h, 1.5d; units s m h d w y) in seconds", fun: op_ttu },
+            operands: "tu", result: "s", doc: "Time (3h, 1.5d, 1h30m; units s m h d w y) in seconds", fun: op_ttu },
     OpDef { name: "rttu",   pops: Pops::N(1), pushes: 1, shape: STR, prepare: Prepare::Nothing, category: Category::Time,
-            operands: "s", result: "tu", doc: "Integer seconds as days, hours, minutes, seconds (1d,2h,3m,4s)", fun: op_rttu },
+            operands: "s", result: "tu", doc: "Seconds as days, hours, minutes, seconds (1d2h3m4s)", fun: op_rttu },
     OpDef { name: "todate", pops: Pops::N(1), pushes: 1, shape: STR, prepare: Prepare::Nothing, category: Category::Time,
             operands: "u", result: "date", doc: "Epoch as local date and time (%Y-%m-%d-%H-%M-%S)", fun: op_todate },
     OpDef { name: "bitand", pops: Pops::N(2), pushes: 1, shape: NUM, prepare: Prepare::Nothing, category: Category::Bit,
@@ -1656,11 +1656,9 @@ fn op_now(m: &mut Machine, _: &Row, _: &Attached) {
     m.push(Value::Num(Num::I(secs as num::Int)));
 }
 
-// A time unit as seconds: a number directly followed by one of s m h d w y (a year
-// is 31556952 seconds, as pick); None if the text is not of that form.
-pub fn time_unit(text: &[u8]) -> Option<Num> {
-    let (&unit, number) = text.split_last()?;
-    let seconds: num::Int = match unit {
+// The seconds in a unit (a year is 31556952 seconds, as pick).
+fn unit_seconds(unit: u8) -> Option<num::Int> {
+    Some(match unit {
         b's' => 1,
         b'm' => 60,
         b'h' => 3600,
@@ -1668,13 +1666,50 @@ pub fn time_unit(text: &[u8]) -> Option<Num> {
         b'w' => 7 * 24 * 3600,
         b'y' => 31556952,
         _ => return None,
+    })
+}
+
+// A time as seconds: a number directly followed by a unit (3h, 1.5d, -2m, 1e1s), or
+// several such parts from large to small units, each unit at most once (1h30m,
+// -1d2h3m4s: a leading minus holds for all). In several parts the numbers are plain
+// digits, only the last may have a fraction. None if the text is not of that form.
+pub fn time_unit(text: &[u8]) -> Option<Num> {
+    let (&unit, number) = text.split_last()?;
+    let seconds = unit_seconds(unit)?;
+    let total = match num::parse_num(number) {
+        Some(n) => num::mul(n, Num::I(seconds)),
+        None => time_parts(text)?,
     };
     // Seconds are whole when the unit is exact (1.5h is 5400): then an integer, so
-    // that ttu and rttu can be chained (pick: 1.5d,ttu,rttu is 1d,12h,0m,0s).
-    match num::mul(num::parse_num(number)?, Num::I(seconds)) {
+    // that ttu and rttu can be chained.
+    match total {
         Num::F(x) if x.fract() == 0.0 => Some(num::round_with(Num::F(x), f64::trunc)),
         n => Some(n),
     }
+}
+
+// The sum of the parts of a time such as 1d2h3m4s. The sign is applied to each part,
+// so that the smallest Int, whose absolute value does not fit Int, is read back too.
+fn time_parts(text: &[u8]) -> Option<Num> {
+    let (sign, mut rest) = match text.strip_prefix(b"-") {
+        Some(rest) => (-1, rest),
+        None => (1, text),
+    };
+    let mut total = Num::I(0);
+    let mut previous = num::Int::MAX;
+    while !rest.is_empty() {
+        let k = rest.iter().position(|c| !c.is_ascii_digit() && *c != b'.')?;
+        let seconds = unit_seconds(rest[k])?;
+        let last = k + 1 == rest.len();
+        if k == 0 || seconds >= previous || (!last && rest[..k].contains(&b'.')) {
+            return None;
+        }
+        let part = num::mul(num::parse_num(&rest[..k])?, Num::I(sign * seconds));
+        total = num::add(total, part);
+        previous = seconds;
+        rest = &rest[k + 1..];
+    }
+    Some(total)
 }
 
 // ttu: a constant was translated at compile time (Attached::Value); otherwise the
@@ -1689,31 +1724,25 @@ fn op_ttu(m: &mut Machine, row: &Row, a: &Attached) {
     m.push(result);
 }
 
-// rttu: seconds as pick writes them: the components from seconds upwards (s, then
-// m, h, d), stopping when nothing is left, so 3600 is 1h,0m,0s; a negative number
-// gets minus-. A float is rounded to the nearest second, halves to even, as round
-// (1.11m,ttu is 66.6, written 1m,7s; pick truncates); nan, inf and floats beyond the
-// integer range are NA.
+// rttu: seconds as days, hours, minutes and seconds, 1d2h3m4s, as ttu reads them. Parts
+// that are zero are left out (3600 is 1h; 0 is 0s), a negative number starts with a
+// minus. (pick: 1h,0m,0s and minus-1h,0m,0s.) A float is rounded to the nearest second,
+// halves to even, as round (1.11m,ttu is 66.6, written 1m7s; pick truncates); nan, inf
+// and floats beyond the integer range are NA.
 fn op_rttu(m: &mut Machine, row: &Row, _: &Attached) {
     let x = m.pop();
     let seconds = m.num(&x, row).map(|n| num::round_with(n, f64::round_ties_even));
     let result = match seconds {
         Some(Num::I(n)) => {
-            let mut rest = n.unsigned_abs() as u128;        // u128 holds |Int| in both builds
-            let mut parts = Vec::new();
-            for (size, unit) in [(60, 's'), (60, 'm'), (24, 'h')] {
-                parts.push(format!("{}{}", rest % size, unit));
-                rest /= size;
-                if rest == 0 {
-                    break;
+            let rest = n.unsigned_abs() as u128;            // u128 holds |Int| in both builds
+            let mut text = String::from(if n < 0 { "-" } else { "" });
+            let parts = [(rest / 86400, 'd'), (rest / 3600 % 24, 'h'), (rest / 60 % 60, 'm'), (rest % 60, 's')];
+            for (count, unit) in parts {
+                if count > 0 || (rest == 0 && unit == 's') {
+                    text.push_str(&format!("{}{}", count, unit));
                 }
             }
-            if rest > 0 {
-                parts.push(format!("{}d", rest));
-            }
-            parts.reverse();
-            let sign = if n < 0 { "minus-" } else { "" };
-            Value::Bytes(format!("{}{}", sign, parts.join(",")).into_bytes())
+            Value::Bytes(text.into_bytes())
         }
         _ => Value::Na,
     };
@@ -1957,6 +1986,12 @@ mod tests {
         assert_eq!(time_unit(b"3h"), Some(Num::I(10800)));
         assert_eq!(time_unit(b"1.5d"), Some(Num::I(129600)));
         assert_eq!(time_unit(b"0.5s"), Some(Num::F(0.5)));
+        assert_eq!(time_unit(b"1h30m"), Some(Num::I(5400)));
+        assert_eq!(time_unit(b"-1d2h3m4s"), Some(Num::I(-93784)));
+        assert_eq!(time_unit(b"1m0.5s"), Some(Num::F(60.5)));
+        for bad in ["30m1h", "1h1h", "1.5h30m", "1h-2m", "--1h2m", "1h30", "h30m", "1h.s", "1d,2h", "1h 30m", "-"] {
+            assert_eq!(time_unit(bad.as_bytes()), None, "{}", bad);
+        }
         assert_eq!((time_unit(b"3x"), time_unit(b" 3h"), time_unit(b"h"), time_unit(b"")), (None, None, None, None));
         assert_eq!((format_slots(b"a#b#"), format_slots(b"\\#x#"), format_slots(b"\\x#"), format_slots(b"#\\")), (2, 1, 1, 1));
         // Names are unique.

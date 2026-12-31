@@ -572,18 +572,21 @@ Hilde   7.9   0  light
 \opnotes{time}{
 \begin{itemize}{{flow}{cascade}}
 \item{\v{ttu}}
-   \car{a number and one of \v{s m h d w y}; a year is 31556952 seconds. Anything else is \v{NA}.}
+   \car{a number and one of \v{s m h d w y}, or several of these from large to small units, as in
+   \v{1h30m}. A minus in front applies to all of it. A year is 31556952 seconds. Anything else is
+   \v{NA}.}
 \item{\v{rttu}}
-   \car{rounds to whole seconds. A negative number gives e.g. \v{minus-1m,1s}.}
+   \car{rounds to whole seconds and leaves out parts that are zero: 3600 is \v{1h}, -61 is \v{-1m1s}.
+   \v{ttu} reads the result back.}
 \item{\v{todate}}
    \car{in the time zone of the system, or that of the environment variable \v{TZ}. A
    float is \v{NA}.}
 \end{itemize}
 
 \console{
-$ TZ=UTC pluk a::^1.5d,ttu b::^90061,rttu c::^1700000000,todate @picker=Annie < harvest.txt
-a       b            c
-129600  1d,1h,1m,1s  2023-11-14-22-13-20
+$ TZ=UTC pluk a::^1h30m,ttu b::^90061,rttu c::^1700000000,todate @picker=Annie < harvest.txt
+a     b         c
+5400  1d1h1m1s  2023-11-14-22-13-20
 }
 }
 

@@ -140,9 +140,11 @@
       condition gives NA; a fetch of a constant register name that no earlier save stores
       is an error before input is read (pick: an error per row and NA).
     - Time operators: ttu needs exactly a number and a unit (pick also matches the end of
-      a longer value) and gives NA otherwise (pick: 0), a constant that is not a time unit
-      is an error before input is read; rttu rounds a float to the nearest second (pick
-      truncates); todate takes integers (a float is NA).
+      a longer value), or several parts from large to small units (1h30m, not in pick),
+      and gives NA otherwise (pick: 0), a constant that is not a time is an error before
+      input is read; rttu writes what ttu reads, 1d2h3m4s, without zero parts and with a
+      plain minus (pick: 1d,2h,3m,4s, 1h,0m,0s and minus-1m,1s), so that rttu then ttu
+      gives the same seconds; it rounds a float to the nearest second (pick truncates); todate takes integers (a float is NA).
     - Bit operators take the absolute value of both operands (pick: of y only; Perl treats
       a negative x as unsigned 64-bit, -1 bitor 0 is 18446744073709551615), a float
       (including 3.0) or a non-number is NA (pick: Perl's conversion, fox is 0); bitoff

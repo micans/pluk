@@ -828,21 +828,21 @@ Annie   1
 
 ### `ttu` <a id="op-ttu"></a>
 <!-- op ttu -->
-`tu` → `s` — Time unit (3h, 1.5d; units s m h d w y) in seconds
+`tu` → `s` — Time (3h, 1.5d, 1h30m; units s m h d w y) in seconds
 
-`ttu` reads a time unit, a number followed by one of s m h d w y (a year is 31556952 seconds), and gives seconds; anything else is NA (a constant that is not a time unit is an error before input is read). `rttu` writes seconds as days, hours, minutes and seconds (1d,2h,3m,4s; 0 as 0s; a negative number with a minus sign); a float is rounded to the nearest second.
+`ttu` reads a time unit, a number followed by one of s m h d w y (a year is 31556952 seconds) or several of these from large to small units (1h30m), and gives seconds; anything else is NA (a constant that is not a time unit is an error before input is read). `rttu` writes seconds as days, hours, minutes and seconds (1d2h3m4s; parts that are zero are left out, 0 is 0s; a negative number with a minus sign); a float is rounded to the nearest second.
 
 ```console
 $ pluk a::^1.5d,ttu b::^90061,rttu c::^1.11m,ttu,rttu @picker=Annie < harvest.txt
-a       b            c
-129600  1d,1h,1m,1s  1m,7s
+a       b         c
+129600  1d1h1m1s  1m7s
 ```
 
 ### `rttu` <a id="op-rttu"></a>
 <!-- op rttu -->
-`s` → `tu` — Integer seconds as days, hours, minutes, seconds (1d,2h,3m,4s)
+`s` → `tu` — Seconds as days, hours, minutes, seconds (1d2h3m4s)
 
-Seconds written as 1d,2h,3m,4s. Example under `ttu`.
+Seconds written as 1d2h3m4s. Example under `ttu`.
 
 ### `todate` <a id="op-todate"></a>
 <!-- op todate -->

@@ -582,25 +582,28 @@ that `pload`, `groupi` and `groupno` need.
 ### time <a id="pluk-op-time"></a>
 
 - `now` `-` → `t` — Current epoch (unix seconds)
-- `ttu` `tu` → `s` — Time unit (3h, 1.5d; units s m h d w y) in seconds
-- `rttu` `s` → `tu` — Integer seconds as days, hours, minutes, seconds (1d,2h,3m,4s)
+- `ttu` `tu` → `s` — Time (3h, 1.5d, 1h30m; units s m h d w y) in seconds
+- `rttu` `s` → `tu` — Seconds as days, hours, minutes, seconds (1d2h3m4s)
 - `todate` `u` → `date` — Epoch as local date and time (%Y-%m-%d-%H-%M-%S)
 
 - `ttu`
 
-  a number and one of `s m h d w y`; a year is 31556952 seconds. Anything else is `NA`.
+  a number and one of `s m h d w y`, or several of these from large to small units, as in
+  `1h30m`. A minus in front applies to all of it. A year is 31556952 seconds. Anything else is
+  `NA`.
 - `rttu`
 
-  rounds to whole seconds. A negative number gives e.g. `minus-1m,1s`.
+  rounds to whole seconds and leaves out parts that are zero: 3600 is `1h`, -61 is `-1m1s`.
+  `ttu` reads the result back.
 - `todate`
 
   in the time zone of the system, or that of the environment variable `TZ`. A
   float is `NA`.
 
 ```console
-$ TZ=UTC pluk a::^1.5d,ttu b::^90061,rttu c::^1700000000,todate @picker=Annie < harvest.txt
-a       b            c
-129600  1d,1h,1m,1s  2023-11-14-22-13-20
+$ TZ=UTC pluk a::^1h30m,ttu b::^90061,rttu c::^1700000000,todate @picker=Annie < harvest.txt
+a     b         c
+5400  1d1h1m1s  2023-11-14-22-13-20
 ```
 
 ### bit <a id="pluk-op-bit"></a>

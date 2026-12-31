@@ -596,7 +596,7 @@ fn fold_ttu(instrs: &[Instr], stack: &[Slot], shown: &str) -> Result<Option<crat
     let Instr::Const(c) = &instrs[*k] else { unreachable!("Slot::Const refers to a constant") };
     match ops::time_unit(c) {
         Some(n) => Ok(Some(crate::exec::Value::Num(n))),
-        None => Err(format!("[{}]: ttu: [{}] is not a time unit (a number and one of s m h d w y)",
+        None => Err(format!("[{}]: ttu: [{}] is not a time (a number and one of s m h d w y, or parts as 1h30m)",
                             shown, String::from_utf8_lossy(c))),
     }
 }

@@ -260,10 +260,12 @@
    \v{ifelse} with an NA condition gives NA; a \v{fetch} of a register that no earlier \v{save}
    stores is an error before input is read (pick: an error per row).
 \item
-   Time: \v{ttu} needs exactly a number and a unit and gives NA otherwise (pick: it also
+   Time: \v{ttu} needs exactly a number and a unit, or several parts such as
+   \v{1h30m}, and gives NA otherwise (pick: it also
    matches the end of a longer value, and gives 0 with a message); a constant that is not
-   a unit is an error before input is read; \v{rttu} rounds to the nearest second (pick
-   truncates); \v{todate} takes integers only.
+   a time is an error before input is read; \v{rttu} writes \v{1d2h3m4s}, without zero parts and
+   with a plain minus, which \v{ttu} reads back (pick: \v{1d,2h,3m,4s} and \v{minus-1m,1s}), and
+   rounds to the nearest second (pick truncates); \v{todate} takes integers only.
 \item
    Bit operators take the absolute value of both operands (pick: of y only, and Perl
    treats a negative x as unsigned: \v{-1 bitor 0} is 18446744073709551615); a float,

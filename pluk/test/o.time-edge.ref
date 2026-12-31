@@ -6,11 +6,34 @@ fox	NA	NA	NA
 nan	NA	NA	NA
 pluk: b::x,rttu: 4 rows with a non-numeric value (NA)
 pluk: c::x,todate: 4 rows with a non-numeric value (NA)
-1.11m	1m,7s
+1.11m	1m7s
 0.5s	0s
 1.5s	2s
 2.5s	2s
--1.11m	minus-1m,7s
-pluk: [x::^3q,ttu]: ttu: [3q] is not a time unit (a number and one of s m h d w y)
+-1.11m	-1m7s
+1h30m	5400
+-1d2h3m4s	-93784
+1y2w	32766552
+1m0.5s	60.5
+1.5h30m	NA
+30m1h	NA
+1h1h	NA
+1h-2m	NA
+--1h2m	NA
+1h30	NA
+1h 30m	NA
+h30m	NA
+1h.s	NA
+1d,2h	NA
+5400
+0	0s	1
+1	1s	1
+-61	-1m1s	1
+3600	1h	1
+86399	23h59m59s	1
+-90061	-1d1h1m1s	1
+9223372036854775807	106751991167300d15h30m7s	1
+-9223372036854775808	-106751991167300d15h30m8s	1
+pluk: [x::^3q,ttu]: ttu: [3q] is not a time (a number and one of s m h d w y, or parts as 1h30m)
 exit 1
 now ok

@@ -87,8 +87,8 @@ r0wno	state	-	x	Current table row number (start zero)
 lineno	state	-	x	Current input line number
 occno	state	x	n	Occurrence number of x: how often x has occurred so far, this row included (1 the first time)
 now	time	-	t	Current epoch (unix seconds)
-ttu	time	tu	s	Time unit (3h, 1.5d; units s m h d w y) in seconds
-rttu	time	s	tu	Integer seconds as days, hours, minutes, seconds (1d,2h,3m,4s)
+ttu	time	tu	s	Time (3h, 1.5d, 1h30m; units s m h d w y) in seconds
+rttu	time	s	tu	Seconds as days, hours, minutes, seconds (1d2h3m4s)
 todate	time	u	date	Epoch as local date and time (%Y-%m-%d-%H-%M-%S)
 bitand	bit	x y	x and y	Bitwise and of |x| and |y|
 bitor	bit	x y	x or y	Bitwise or of |x| and |y|
