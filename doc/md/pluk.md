@@ -238,37 +238,48 @@ Filters of the form `@COLUMN OP VALUE`
   Numeric comparisons; a value that is not a number fails, and the row is counted and
   summarised in a diagnostic message. The comparisons are *less than*, *less than or equal*, *equal*,
   *greater than or equal*, *greater than* and *not equal*; their names are identical
-  to the perl equivalents for string comparisons.
+  to the perl equivalents for string comparisons. Integers are compared exactly.
 - `~lt~ ~le~ ~eq~ ~ge~ ~gt~ ~ne~`
 
   String comparisons, following the same naming system as the numeric comparisons.
+  Strings are compared byte by byte.
 - `= /=`
 
   String equal, not equal; these are synonyms for `~eq~` and `~ne~` respectively.
 - `~PATTERN /~PATTERN`
 
-  Regular expression match filter and its negation. If `PATTERN` is of the form
+  Regular expression match filter and its negation. The pattern may match anywhere in the
+  value; use `^` and `$` to anchor it. An empty pattern is an error. If `PATTERN` is of the form
   `:OTHER` (that is leads with `:`) then the pattern is obtained from column `OTHER`
   and used as a fixed string rather than a regular expression.
 - `~isin~ ~isnotin~ ~notin~`
 
   Filter on dictionary presence/absence. The value in `COLUMN` is the key that is searched, `VALUE`
   is the name of a dictionary. The last two (`~isnotin~` and `~notin~`) are synonyms.
-- `/all/ /any/ /notall/ /none/` bit masks.
+- `/all/ /any/ /notall/ /none/`
+
+  Bit masks: all bits of `VALUE` are set in the value of `COLUMN`, at least one is set, not all are
+  set, none are set. For example, `@2/none/4` on SAM input leaves out unmapped reads.
+  `VALUE` is a non-negative integer. A value that is not an integer fails, and a negative value
+  is tested without its sign.
 - `~hasval~ ~hasnotval~ ~notval~`
 
   Filter on the value that the value in `COLUMN` maps to.
   The value in `COLUMN` is the key that is searched, `VALUE`
   is the name of a dictionary, `VALUE2` is the expected value that the key is mapped to.
+  A key that is absent satisfies the negated filter; dictionary defaults are not used.
   The last two (`~hasnotval~` and `~notval~`) are synonyms.
 - `/ep/V/E /om/V/K`
 
   Filter on additive (`/ep/` for epsilon) and multiplicative (`/om/` for order-of-magnitude) numeric bands.
   The filters are respectively within `E` of `V` for `/ep/`
-  and within a factor `K` of `V` for `/om/`; their negations are `/epx/ /omx/`.
+  and within a factor `K` of `V` for `/om/`, disregarding signs; their negations are `/epx/ /omx/`.
+  `/E` and `/K` can be omitted, the defaults are 0.0001 and 2. A value that is not a number
+  fails all four.
 - `/ISINT /NOTINT /ISNUM /NOTNUM`
 
-  These test whether the value in `COLUMN` satisfies the predicate.
+  These test whether the value in `COLUMN` satisfies the predicate. `1.0` and `1e3` are
+  numbers but not integers; `inf` is a number, `nan` is not.
 
 ### Logging filters and assertions <a id="filt-log"></a>
 
@@ -328,10 +339,10 @@ the SAM operators are in [pluk-sam(7)](#pluk-sam).
 - `rev` `x` → `rev(x)` — String reverse of x (bytes)
 - `rot13` `x` → `rot13(x)` — Rot13 encoding of x
 - `substr` `x i k` → `x[i:i+k-1]` — Substring of x starting at i (zero-based) of length k (as Perl)
-- `head` `x k` → `x[0:k-1]` — Initial part of string x, of length k \[head,tail,skip,shed\]
-- `tail` `x k` → `x[#x-k:#x-1]` — Trailing part of string x, of length k \[head,tail,skip,shed\]
-- `skip` `x k` → `x[k:#x-1]` — Trailing part of string x, skipping first k \[head,tail,skip,shed\]
-- `shed` `x k` → `x[0:#x-k-1]` — Leading part of string x, shedding last k \[head,tail,skip,shed\]
+- `head` `x k` → `x[0:k-1]` — Initial part of string x, of length k
+- `tail` `x k` → `x[#x-k:#x-1]` — Trailing part of string x, of length k
+- `skip` `x k` → `x[k:#x-1]` — Trailing part of string x, skipping first k
+- `shed` `x k` → `x[0:#x-k-1]` — Leading part of string x, shedding last k
 - `strim` `s nx ny` → `s'` — Trim nx bytes from the start and ny from the end of s
 - `ppl` `x N` → `x'` — x right-padded with blanks to width N (left-aligned)
 - `ppr` `x N` → `x'` — x left-padded with blanks to width N (right-aligned)
@@ -348,6 +359,49 @@ the SAM operators are in [pluk-sam(7)](#pluk-sam).
 - `cgcount` `c s` → `Count of s in c` — Number of s operations in CIGAR c
 - `md5` `x` → `md5(x)` — MD5 sum of x (hexadecimal)
 - `fmtall` `f *` → `Map-*-into-f` — In f replace \# instances by stack (\\\# is a literal \#)
+
+- `cat len`
+
+  a computed number is text here, as it would be output: 0.1 + 0.2 has length 19
+  (`0.30000000000000004`).
+- `substr`
+
+  as in Perl: a negative i counts from the end of x, a negative k leaves off that many bytes
+  at the end. What lies outside x is empty.
+- `head tail skip shed`
+
+  `head` and `tail` keep k bytes, `skip` and `shed` drop them, at the start and at the
+  end respectively. If k is larger than the length of x all of x is kept or dropped; a negative k
+  counts as 0.
+- `ppl ppr zp`
+
+  x is never shortened. `zp` does not treat a sign specially: -2 to width 4 is `00-2`.
+- `urlec urldc`
+
+  a space is `%20`; `urldc` leaves `+` as it is.
+- `cgsum cgmax cgcount`
+
+  take any CIGAR string, SAM input is not needed; s is a set of operations, e.g. `ID`.
+  A CIGAR `*` gives 0, one that is not valid `NA`.
+- `fmtall`
+
+  the format is at the bottom of the stack: `::^#-#:foo:bar,fmtall`. The number of `#`
+  must equal the number of values.
+
+A count, offset or width that is not an integer gives `NA`, as does a negative width.
+
+```console
+$ pluk picker h::picker^2,head t::picker^2,tail k::picker^2,skip s::picker^2,shed z::bruised^3,zp < harvest.txt
+picker  h   t   k    s    z
+Annie   An  ie  nie  Ann  002
+Bert    Be  rt  rt   Be   000
+Chen    Ch  en  en   Ch   005
+Dora    Do  ra  ra   Do   011
+Eamon   Ea  on  mon  Eam  000
+Fenna   Fe  na  nna  Fen  001
+Gus     Gu  us  s    G    003
+Hilde   Hi  de  lde  Hil  000
+```
 
 ### arithmetic <a id="pluk-op-arithmetic"></a>
 
@@ -427,6 +481,29 @@ D   0.1  0.2  0.30000000000000004  0.5    NA  NA
 - `cos` `x` → `cos(x)` — Cosine of x
 - `tan` `x` → `tan(x)` — Tangent of x
 
+- `int floor ceil round`
+
+  an integer is unchanged; a float too large for an integer remains a float.
+- `sqrt log log2 log10`
+
+  the logarithm of 0 is `-inf`; the logarithm or square root of a negative number is
+  `nan`.
+- `sin cos tan`
+
+  x is in radians.
+- `qnl qnu`
+
+  Q is the name given in `--quant-Q=FILE` ([MISCELLANEOUS](#misc)), and n the number of steps
+  in the file.
+
+```console
+$ printf '2.5\n3.5\n-2.5\n-1.7\n' | pluk -k 1 i::1,int f::1,floor c::1,ceil r::1,round
+2.5   2   2   3   2
+3.5   3   3   4   4
+-2.5  -2  -3  -2  -2
+-1.7  -1  -2  -1  -2
+```
+
 ### precision <a id="pluk-op-precision"></a>
 
 - `dd` `x N` → `x'` — x written with N decimal digits
@@ -435,15 +512,57 @@ D   0.1  0.2  0.30000000000000004  0.5    NA  NA
 - `pct` `x y N` → `pct(x/y)` — Percentage of x relative to y with N decimal digits
 - `pml` `x y N` → `pml(x/y)` — Per mille of x relative to y with N decimal digits
 
+N is an integer from 0 to 1000, otherwise the result is `NA`. Division by zero gives
+`inf`, `-inf` or `nan`.
+
+```console
+$ pluk picker d::kg^2,dd s::kg^2,sn f::bruised:kg^3,frac p::bruised:kg^1,pct m::bruised:kg^0,pml < harvest.txt
+picker  d      s         f      p      m
+Annie   14.50  1.45e+01  0.138  13.8   138
+Bert    9.00   9.00e+00  0.000  0.0    0
+Chen    22.10  2.21e+01  0.226  22.6   226
+Dora    6.40   6.40e+00  1.719  171.9  1719
+Eamon   3.20   3.20e+00  0.000  0.0    0
+Fenna   18.00  1.80e+01  0.056  5.6    56
+Gus     12.70  1.27e+01  0.236  23.6   236
+Hilde   7.90   7.90e+00  0.000  0.0    0
+```
+
 ### dictionary <a id="pluk-op-dictionary"></a>
 
 - `map` `x D` → `map-of-x` — Value of x in dictionary D (not found: as D's default)
 - `dord` `x D` → `ord-of-x` — Order of x in dictionary D (first appearance, 1-based; NA if absent)
 
+These operators are described in [USING DICTIONARIES](#dictionaries).
+
 ### branch <a id="pluk-op-branch"></a>
 
 - `ifelse` `B x y` → `x or y` — If B put x else put y (B: a non-zero number, or a non-empty string)
 - `test` `x y T` → `B` — Test T applied to x y: 1 or 0 (T a filter operator: /gt/ \~eq\~ \~ \~isin\~ ...)
+
+- `ifelse`
+
+  a number is true if it is not zero, other text if it is not empty. If B is `NA` the
+  result is `NA`.
+- `test`
+
+  T is a filter operator ([FILTERS](#filters-and-assertions)) written as a constant,
+  e.g. `^/gt/`, `^~eq~`, `^~` or `^~isin~`. With `^~` and `^~isin~` y must be a constant
+  too. A numeric test on a value that is not a number gives `NA`. `~hasval~`,
+  its negation and `/ISNUM` and the like are not available.
+
+```console
+$ pluk picker kg h::kg^10^/gt/,test w::kg^10^/gt/,test^heavy^light,ifelse < harvest.txt
+picker  kg    h  w
+Annie   14.5  1  heavy
+Bert    9.0   0  light
+Chen    22.1  1  heavy
+Dora    6.4   0  light
+Eamon   3.2   0  light
+Fenna   18.0  1  heavy
+Gus     12.7  1  heavy
+Hilde   7.9   0  light
+```
 
 ### state <a id="pluk-op-state"></a>
 
@@ -467,6 +586,23 @@ that `pload`, `groupi` and `groupno` need.
 - `rttu` `s` → `tu` — Integer seconds as days, hours, minutes, seconds (1d,2h,3m,4s)
 - `todate` `u` → `date` — Epoch as local date and time (%Y-%m-%d-%H-%M-%S)
 
+- `ttu`
+
+  a number and one of `s m h d w y`; a year is 31556952 seconds. Anything else is `NA`.
+- `rttu`
+
+  rounds to whole seconds. A negative number gives e.g. `minus-1m,1s`.
+- `todate`
+
+  in the time zone of the system, or that of the environment variable `TZ`. A
+  float is `NA`.
+
+```console
+$ TZ=UTC pluk a::^1.5d,ttu b::^90061,rttu c::^1700000000,todate @picker=Annie < harvest.txt
+a       b            c
+129600  1d,1h,1m,1s  2023-11-14-22-13-20
+```
+
 ### bit <a id="pluk-op-bit"></a>
 
 - `bitand` `x y` → `x and y` — Bitwise and of \|x\| and \|y\|
@@ -476,6 +612,8 @@ that `pload`, `groupi` and `groupno` need.
 - `bitlsh` `x y` → `x << y` — Shift \|x\| left by \|y\| (overflow: NA)
 - `bitrsh` `x y` → `x >> y` — Shift \|x\| right by \|y\|
 
+Integers only; a float (also `3.0`) gives `NA`. A sign is ignored.
+
 ### radix <a id="pluk-op-radix"></a>
 
 - `tobin` `x` → `x'` — Binary representation of x (negative: -101)
@@ -484,6 +622,14 @@ that `pload`, `groupi` and `groupno` need.
 - `binto` `x` → `x'` — Read binary representation x (optional - and 0b)
 - `hexto` `x` → `x'` — Read hex representation x (optional - and 0x)
 - `octto` `x` → `x'` — Read octal representation x (optional - and 0o)
+
+- `tobin tohex tooct`
+
+  integers only; a float gives `NA`.
+- `binto hexto octto`
+
+  accept upper and lower case and single underscores between digits (`1_000`). Anything
+  else, or a number that does not fit an integer, gives `NA`.
 
 ### regex <a id="pluk-op-regex"></a>
 
@@ -496,6 +642,29 @@ that `pload`, `groupi` and `groupno` need.
 - `edbr` `x p s` → `x =~ s/p/s/` — As ed, $1 $2 .. (groups) and $0 (match) in s
 - `edgbr` `x p s` → `x =~ s/p/s/g` — As edg, $1 $2 .. (groups) and $0 (match) in s
 
+- the pattern p
+
+  is a constant (`^PATTERN`), and may not be empty. See [SYNTAX DETAILS](#concepts) for its syntax.
+- `ed edg`
+
+  s is literal text and may come from a column; `$1` has no special meaning.
+- `edbr edgbr`
+
+  a `$` not followed by a digit is a `$`.
+
+```console
+$ pluk tree 'n::tree^\d+,get' 'b::tree^([A-Z])(\d+)^$2-$1,edbr' 'd::picker^[aeiou],delg' < harvest.txt
+tree  n   b     d
+A12   12  12-A  Ann
+P03   03  03-P  Brt
+A07   07  07-A  Chn
+U11   11  11-U  Dr
+C02   02  02-C  Emn
+A12   12  12-A  Fnn
+P08   08  08-P  Gs
+U02   02  02-U  Hld
+```
+
 ### bio <a id="pluk-op-bio"></a>
 
 - `rc` `x` → `rc(x)` — Reverse complement (IUPAC codes complemented, U as A)
@@ -507,6 +676,8 @@ that `pload`, `groupi` and `groupno` need.
 - `fastq` `i s` → `fastq` — FASTQ record of i and s, quality Z for every base
 - `fastQ` `i s q` → `fastq` — FASTQ record of i, s and quality q (q \* gives Z; other length: NA)
 - `strpair` `x y` → `pair(x,y)` — Per position \| where x and y are equal, x where not (shorter length)
+
+These operators are described in [Bio operators](#bio) in pluk-sam(7).
 
 ## OPTIONS <a id="options"></a>
 
@@ -658,6 +829,8 @@ The two basic forms used to specify a dictionary are:
 
 With this a value is mapped for example with `:foo^NAME,map`.
 The characters in `NAME` must all be from the set of letters, digits and `_` (underscore).
+`NAME` must be a constant. The operator `dord` (`:foo^NAME,dord`) gives the position, from 1,
+at which a key first appeared in the dictionary, and `NA` if it is absent.
 `FILE` may be gzip-compressed.
 Different dictionaries may share the same name and will be merged. Later maps
 overwite earlier maps.

@@ -185,7 +185,7 @@ read1  20  20S25M
 `aln_nmatch` is the number of aligned bases (`M` `=` `X`) and `aln_nedit` the edit
 distance of the `NM:i` field. `aln_nmatchx` is the number of mismatches: NM minus the
 deleted and inserted bases of the matched part. With `--sam/FILE` the differences are
-counted on the alignment itself, `aln_nedit_pia` and `aln_nedit_piu` (with and without
+counted on the alignment itself, `aln_nedit_pia` and `aln_nedit_piu` (without and with
 counting an `N` as an edit), and listed by `aln_posinfo`:
 
 ```console
@@ -335,13 +335,17 @@ read2  40  41  0  4
 The bio operators work on sequences given as text: a column, a constant, or the result of
 a SAM operator. They do not need `--sam` ([OPERATORS](#operators) in pluk(1)).
 
-- strand: `rc` (reverse complement, IUPAC codes included) and `forward` (a sequence or its
+- strand: `rc` (reverse complement, IUPAC codes included, case kept; other bytes stay as they
+  are) and `forward` (a sequence or its
   reverse complement, depending on a flag such as `isforward`);
-- cleaning: `todna` (U to T, other letters to N, case kept);
-- content: `dnagc` (GC percentage) and `dnatl` (translation from an offset 0, 1 or 2);
+- cleaning: `todna` (U to T, other letters to N, case kept; other bytes to N);
+- content: `dnagc` (GC percentage; `NA` if there are no bases) and `dnatl` (translation from an
+  offset 0, 1 or 2 with the standard genetic code; a stop codon is `*`, a codon with other
+  letters than A C G T U is `?`, and one or two bases left at the end are put between braces);
 - records: `fasta` (`>ID` and the sequence), `fastq` (quality `Z` for every base) and
-  `fastQ` (with a quality string);
-- comparison: `strpair` (`|` where two sequences agree, `x` where not).
+  `fastQ` (with a quality string; `*` gives `Z` for every base, another length than the sequence `NA`);
+- comparison: `strpair` (`|` where two sequences agree, `x` where not, up to the length of the
+  shorter; upper and lower case differ).
 
 ```console
 $ printf 'id\tseq\nm1\tauguuuggcuaa\nm2\tAUGRNNx\n' > rna.txt
@@ -476,6 +480,55 @@ short description.
 - `qry_trail3p` `-` → `seq` — Query sequence of the 3' trail
 - `sam_put` `tag val` → `-` — Put tag:val in the optional fields (column 12; replaces the same tag)
 - `sam_get` `tag def` → `value` — Value of optional field tag (XX:T, XX.T, XX-T), def if absent
+
+- `ref_trail5p_N ref_trail3p_N ref_trail5p_V ref_trail3p_V`
+
+  the `_N` operators count the whole reference before and after the matched part, the
+  `_V` operators only what the trails of the CIGAR cover.
+- `aln_nedit`
+
+  the value of `NM:i`, or 0 if the record has none.
+- `aln_aln aln_qlt`
+
+  upper and lower case compare equal. At either end insertions are drawn `_` and deletions
+  `` ` ``. The quality is `!` for every base if QUAL is `*`.
+- `aln_nedit_pia aln_nedit_piu`
+
+  the number of `x`, `-` and `~` in `aln_aln`; `piu` counts `=` (an N) as well.
+- `aln_posinfo`
+
+  the differences in CIGAR order, joined by `:`. A mismatch is `x=P,c=RQ`, with P the
+  reference position, R the reference base and Q the base of the read. An insertion before P,
+  a deletion at P and an N at P of L bases are `i=P,n=L`, `d=P,n=L` and `e=P,n=L`. The
+  bases are added as `,s=SEQ` if L is at most n, or for every length if n is 0.
+- `patchiness patchiness2`
+
+  s is read as runs of the same symbol. A run of `x` has penalty 2, a run of `-` or `~`
+  penalty 1, other runs 0. The score is the largest sum of penalties of runs that
+  start within d columns of each other. `patchiness2` measures d in aligned columns only.
+- `rbt_refx rbt_refy rbt_qryx rbt_qryy rbt_qrylen`
+
+  the region clipped to the matched part, on the reference and on the read. Read positions
+  count from 1 and include soft clips. If the region lies within a deletion `rbt_qrylen` is 0.
+- `rbt_nmatch rbt_nmatchx rbt_ndel rbt_nins rbt_nedit`
+
+  count bases in the region: aligned, mismatched, deleted, inserted, and the sum of the
+  last three. An N is not counted, and an insertion only if it lies between two positions of
+  the region.
+- `sam_rbt`
+
+  the last one in a row wins, and it overrides `--sam-rbt-region`.
+
+```console
+$ pluk -q --sam/transgene.fa 1 a::^0,aln_posinfo b::^2,aln_posinfo @@2/none/260 < align.sam
+read1  x=21,c=CA:i=31,n=3,s=TTT:d=39,n=3,s=CCA  x=21,c=CA:i=31,n=3:d=39,n=3
+read2  x=35,c=GA                                x=35,c=GA
+$ pluk -q --sam 1 6 n5::,ref_trail5p_N m::,ref_matched_N n3::,ref_trail3p_N v5::,ref_trail5p_V < align.sam
+read1  3S22M3I8M3D9M  8   42  3   0
+read1  20S25M         19  25  9   0
+read2  2H4S12M3S      29  12  12  0
+read3  *              NA  NA  NA  NA
+```
 
 ### bio <a id="pluk-sam-op-bio"></a>
 

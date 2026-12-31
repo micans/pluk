@@ -55,6 +55,7 @@ Scripts
   docalign.py   align the example output in columns (used by doccheck.py --update)
   opscheck.py   operator reference of the manual against pluk --list-ops-tsv
   optcheck.py   option reference of the manual against pluk --help
+  filtcheck.py  the filter operators in FILTERS of doc/md/pluk.md against pluk
   mkdata.py     write a large random TAB-separated test file
   mkbam.py      write the hand-made BAM test files (run once; the files are committed)
 

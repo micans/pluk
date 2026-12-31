@@ -207,7 +207,7 @@ read1  20  20S25M
    \v{aln_nmatch} is the number of aligned bases (\v{M} \v{=} \v{X}) and \v{aln_nedit} the edit
    distance of the \v{NM:i} field. \v{aln_nmatchx} is the number of mismatches: NM minus the
    deleted and inserted bases of the matched part. With \v{--sam/FILE} the differences are
-   counted on the alignment itself, \v{aln_nedit_pia} and \v{aln_nedit_piu} (with and without
+   counted on the alignment itself, \v{aln_nedit_pia} and \v{aln_nedit_piu} (without and with
    counting an \v{N} as an edit), and listed by \v{aln_posinfo}:}
 
 \console{
@@ -380,17 +380,21 @@ read2  40  41  0  4
 
 \begin{itemize}{{flow}{compact}}
 \item
-   strand: \v{rc} (reverse complement, IUPAC codes included) and \v{forward} (a sequence or its
+   strand: \v{rc} (reverse complement, IUPAC codes included, case kept; other bytes stay as they
+   are) and \v{forward} (a sequence or its
    reverse complement, depending on a flag such as \v{isforward});
 \item
-   cleaning: \v{todna} (U to T, other letters to N, case kept);
+   cleaning: \v{todna} (U to T, other letters to N, case kept; other bytes to N);
 \item
-   content: \v{dnagc} (GC percentage) and \v{dnatl} (translation from an offset 0, 1 or 2);
+   content: \v{dnagc} (GC percentage; \v{NA} if there are no bases) and \v{dnatl} (translation from an
+   offset 0, 1 or 2 with the standard genetic code; a stop codon is \v{*}, a codon with other
+   letters than A C G T U is \v{?}, and one or two bases left at the end are put between braces);
 \item
    records: \v{fasta} (\v{>ID} and the sequence), \v{fastq} (quality \v{Z} for every base) and
-   \v{fastQ} (with a quality string);
+   \v{fastQ} (with a quality string; \v{*} gives \v{Z} for every base, another length than the sequence \v{NA});
 \item
-   comparison: \v{strpair} (\v{|} where two sequences agree, \v{x} where not).
+   comparison: \v{strpair} (\v{|} where two sequences agree, \v{x} where not, up to the length of the
+   shorter; upper and lower case differ).
 \end{itemize}
 
 \console{
@@ -466,6 +470,53 @@ read2  GCTAAGGTTCCA  GCTAAAGTTCCA  |||||x||||||
 \par{
    The SAM and bio operators, in the order of \v{pluk -l}: name, operands, result and a
    short description.}
+
+\: The notes below the tables (\opnotes, pluk.zmm): the exact definitions that the
+\: sections above leave out.
+
+\opnotes{sam}{
+\begin{itemize}{{flow}{cascade}}
+\item{\v{ref_trail5p_N ref_trail3p_N ref_trail5p_V ref_trail3p_V}}
+   \car{the \v{_N} operators count the whole reference before and after the matched part, the
+   \v{_V} operators only what the trails of the CIGAR cover.}
+\item{\v{aln_nedit}}
+   \car{the value of \v{NM:i}, or 0 if the record has none.}
+\item{\v{aln_aln aln_qlt}}
+   \car{upper and lower case compare equal. At either end insertions are drawn \v{_} and deletions
+   \v{`}. The quality is \v{!} for every base if QUAL is \v{*}.}
+\item{\v{aln_nedit_pia aln_nedit_piu}}
+   \car{the number of \v{x}, \v{-} and \v{~} in \v{aln_aln}; \v{piu} counts \v{=} (an N) as well.}
+\item{\v{aln_posinfo}}
+   \car{the differences in CIGAR order, joined by \v{:}. A mismatch is \v{x=P,c=RQ}, with P the
+   reference position, R the reference base and Q the base of the read. An insertion before P,
+   a deletion at P and an N at P of L bases are \v{i=P,n=L}, \v{d=P,n=L} and \v{e=P,n=L}. The
+   bases are added as \v{,s=SEQ} if L is at most n, or for every length if n is 0.}
+\item{\v{patchiness patchiness2}}
+   \car{s is read as runs of the same symbol. A run of \v{x} has penalty 2, a run of \v{-} or \v{~}
+   penalty 1, other runs 0. The score is the largest sum of penalties of runs that
+   start within d columns of each other. \v{patchiness2} measures d in aligned columns only.}
+\item{\v{rbt_refx rbt_refy rbt_qryx rbt_qryy rbt_qrylen}}
+   \car{the region clipped to the matched part, on the reference and on the read. Read positions
+   count from 1 and include soft clips. If the region lies within a deletion \v{rbt_qrylen} is 0.}
+\item{\v{rbt_nmatch rbt_nmatchx rbt_ndel rbt_nins rbt_nedit}}
+   \car{count bases in the region: aligned, mismatched, deleted, inserted, and the sum of the
+   last three. An N is not counted, and an insertion only if it lies between two positions of
+   the region.}
+\item{\v{sam_rbt}}
+   \car{the last one in a row wins, and it overrides \v{--sam-rbt-region}.}
+\end{itemize}
+
+\console{
+$ pluk -q --sam/transgene.fa 1 a::^0,aln_posinfo b::^2,aln_posinfo @@2/none/260 < align.sam
+read1  x=21,c=CA:i=31,n=3,s=TTT:d=39,n=3,s=CCA  x=21,c=CA:i=31,n=3:d=39,n=3
+read2  x=35,c=GA                                x=35,c=GA
+$ pluk -q --sam 1 6 n5::,ref_trail5p_N m::,ref_matched_N n3::,ref_trail3p_N v5::,ref_trail5p_V < align.sam
+read1  3S22M3I8M3D9M  8   42  3   0
+read1  20S25M         19  25  9   0
+read2  2H4S12M3S      29  12  12  0
+read3  *              NA  NA  NA  NA
+}
+}
 
 \opsummary{only}{{sam}{bio}}
 

@@ -106,7 +106,7 @@ P03   03  03  P0
 
 ### `head` <a id="op-head"></a>
 <!-- op head -->
-`x k` → `x[0:k-1]` — Initial part of string x, of length k [head,tail,skip,shed]
+`x k` → `x[0:k-1]` — Initial part of string x, of length k
 
 `head` keeps the first k bytes of x, `tail` the last k; `skip` drops the first k, `shed` the last k. k is clamped to the length of x (a k beyond it takes or drops everything, a negative k counts as 0); a k that is not an integer gives NA.
 
@@ -120,19 +120,19 @@ Bert    Be  rt  rt   Be   Bert
 
 ### `tail` <a id="op-tail"></a>
 <!-- op tail -->
-`x k` → `x[#x-k:#x-1]` — Trailing part of string x, of length k [head,tail,skip,shed]
+`x k` → `x[#x-k:#x-1]` — Trailing part of string x, of length k
 
 The last k bytes of x. Example under `head`.
 
 ### `skip` <a id="op-skip"></a>
 <!-- op skip -->
-`x k` → `x[k:#x-1]` — Trailing part of string x, skipping first k [head,tail,skip,shed]
+`x k` → `x[k:#x-1]` — Trailing part of string x, skipping first k
 
 x without its first k bytes. Example under `head`.
 
 ### `shed` <a id="op-shed"></a>
 <!-- op shed -->
-`x k` → `x[0:#x-k-1]` — Leading part of string x, shedding last k [head,tail,skip,shed]
+`x k` → `x[0:#x-k-1]` — Leading part of string x, shedding last k
 
 x without its last k bytes. Example under `head`.
 

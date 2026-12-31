@@ -36,6 +36,7 @@ rundoc:
 	@python3 -B opscheck.py $(p) ../../doc/md/pluk-ops.md
 	@python3 -B optcheck.py --strict $(p) $(MANUAL)
 	@python3 -B optcheck.py --strict $(p) ../../doc/md/pluk.md
+	@python3 -B filtcheck.py $(p) ../../doc/md/pluk.md
 
 # Changing an example (plan/step34.txt decision 5):
 #   a. edit the command in the document;

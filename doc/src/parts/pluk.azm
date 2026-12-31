@@ -289,13 +289,15 @@
    \car{Numeric comparisons; a value that is not a number fails, and the row is counted and
      summarised in a diagnostic message. The comparisons are \it{less than}, \it{less than or equal}, \it{equal},
      \it{greater than or equal}, \it{greater than} and \it{not equal}; their names are identical
-     to the perl equivalents for string comparisons.}
+     to the perl equivalents for string comparisons. Integers are compared exactly.}
 \item{\v{~lt~ ~le~ ~eq~ ~ge~ ~gt~ ~ne~}}
-   \car{String comparisons, following the same naming system as the numeric comparisons.}
+   \car{String comparisons, following the same naming system as the numeric comparisons.
+   Strings are compared byte by byte.}
 \item{\v{= /=}}
    \car{String equal, not equal; these are synonyms for \v{~eq~} and \v{~ne~} respectively.}
 \item{\v{~PATTERN /~PATTERN}}
-   \car{Regular expression match filter and its negation. If \v{PATTERN} is of the form
+   \car{Regular expression match filter and its negation. The pattern may match anywhere in the
+   value; use \v{^} and \v{$} to anchor it. An empty pattern is an error. If \v{PATTERN} is of the form
    \v{:OTHER} (that is leads with \v{:}) then the pattern is obtained from column \v{OTHER}
    and used as a fixed string rather than a regular expression.
    }
@@ -303,7 +305,10 @@
    \car{Filter on dictionary presence/absence. The value in \v{COLUMN} is the key that is searched, \v{VALUE}
    is the name of a dictionary. The last two (\v{~isnotin~} and \v{~notin~}) are synonyms.}
 \item{\v{/all/ /any/ /notall/ /none/}}
-   bit masks.
+   \car{Bit masks: all bits of \v{VALUE} are set in the value of \v{COLUMN}, at least one is set, not all are
+   set, none are set. For example, \v{@2/none/4} on SAM input leaves out unmapped reads.
+   \v{VALUE} is a non-negative integer. A value that is not an integer fails, and a negative value
+   is tested without its sign.}
    \set{$interitem}{1}
 
 \intermezzo{Filters of the form \v{@COLUMN OP VALUE VALUE2}}
@@ -311,17 +316,21 @@
    \car{Filter on the value that the value in \v{COLUMN} maps to.
    The value in \v{COLUMN} is the key that is searched, \v{VALUE}
    is the name of a dictionary, \v{VALUE2} is the expected value that the key is mapped to.
+   A key that is absent satisfies the negated filter; dictionary defaults are not used.
    The last two (\v{~hasnotval~} and \v{~notval~}) are synonyms.}
    \set{$interitem}{0}
 \item{\v{/ep/V/E /om/V/K}}
    \car{Filter on additive (\v{/ep/} for epsilon) and multiplicative (\v{/om/} for order-of-magnitude) numeric bands.
      The filters are respectively within \v{E} of \v{V} for \v{/ep/}
-     and within a factor \v{K} of \v{V} for \v{/om/}; their negations are \v{/epx/ /omx/}.}
+     and within a factor \v{K} of \v{V} for \v{/om/}, disregarding signs; their negations are \v{/epx/ /omx/}.
+     \v{/E} and \v{/K} can be omitted, the defaults are 0.0001 and 2. A value that is not a number
+     fails all four.}
    \set{$interitem}{1}
 
 \intermezzo{Filters of the form \v{@COLUMN OP}}
 \item{\v{/ISINT /NOTINT /ISNUM /NOTNUM}}
-   \car{These test whether the value in \v{COLUMN} satisfies the predicate.}
+   \car{These test whether the value in \v{COLUMN} satisfies the predicate. \v{1.0} and \v{1e3} are
+   numbers but not integers; \v{inf} is a number, \v{nan} is not.}
    \set{$interitem}{0}
 \end{itemize}
 
@@ -407,8 +416,49 @@ A computed column can be used by later computes and by any \v{@} filter wherever
    the SAM operators are in \xr{pluk-sam}.}
 
 \: \opnotes: the notes below the table of a category (pluk.zmm), one entry per family,
-\: for what does not fit in a table line. Trial (arithmetic, state) for moving the
-\: content of pluk-ops(7) here.
+\: for what does not fit in a table line. They hold the content of pluk-ops(7). A
+\: family that has a section of its own is described there; the note points to it.
+
+\opnotes{string}{
+\begin{itemize}{{flow}{cascade}}
+\item{\v{cat len}}
+   \car{a computed number is text here, as it would be output: 0.1 + 0.2 has length 19
+   (\v{0.30000000000000004}).}
+\item{\v{substr}}
+   \car{as in Perl: a negative i counts from the end of x, a negative k leaves off that many bytes
+   at the end. What lies outside x is empty.}
+\item{\v{head tail skip shed}}
+   \car{\v{head} and \v{tail} keep k bytes, \v{skip} and \v{shed} drop them, at the start and at the
+   end respectively. If k is larger than the length of x all of x is kept or dropped; a negative k
+   counts as 0.}
+\item{\v{ppl ppr zp}}
+   \car{x is never shortened. \v{zp} does not treat a sign specially: -2 to width 4 is \v{00-2}.}
+\item{\v{urlec urldc}}
+   \car{a space is \v{%20}; \v{urldc} leaves \v{+} as it is.}
+\item{\v{cgsum cgmax cgcount}}
+   \car{take any CIGAR string, SAM input is not needed; s is a set of operations, e.g. \v{ID}.
+   A CIGAR \v{*} gives 0, one that is not valid \v{NA}.}
+\item{\v{fmtall}}
+   \car{the format is at the bottom of the stack: \v{::^#-#:foo:bar,fmtall}. The number of \v{#}
+   must equal the number of values.}
+\end{itemize}
+
+\par{
+   A count, offset or width that is not an integer gives \v{NA}, as does a negative width.}
+
+\console{
+$ pluk picker h::picker^2,head t::picker^2,tail k::picker^2,skip s::picker^2,shed z::bruised^3,zp < harvest.txt
+picker  h   t   k    s    z
+Annie   An  ie  nie  Ann  002
+Bert    Be  rt  rt   Be   000
+Chen    Ch  en  en   Ch   005
+Dora    Do  ra  ra   Do   011
+Eamon   Ea  on  mon  Eam  000
+Fenna   Fe  na  nna  Fen  001
+Gus     Gu  us  s    G    003
+Hilde   Hi  de  lde  Hil  000
+}
+}
 
 \opnotes{arithmetic}{
 \begin{itemize}{{flow}{cascade}}
@@ -440,10 +490,145 @@ D   0.1  0.2  0.30000000000000004  0.5    NA  NA
 }
 }
 
+\opnotes{math}{
+\begin{itemize}{{flow}{cascade}}
+\item{\v{int floor ceil round}}
+   \car{an integer is unchanged; a float too large for an integer remains a float.}
+\item{\v{sqrt log log2 log10}}
+   \car{the logarithm of 0 is \v{-inf}; the logarithm or square root of a negative number is
+   \v{nan}.}
+\item{\v{sin cos tan}}
+   \car{x is in radians.}
+\item{\v{qnl qnu}}
+   \car{Q is the name given in \v{--quant-Q=FILE} (\secref{misc}), and n the number of steps
+   in the file.}
+\end{itemize}
+
+\console{
+$ printf '2.5\\n3.5\\n-2.5\\n-1.7\\n' | pluk -k 1 i::1,int f::1,floor c::1,ceil r::1,round
+2.5   2   2   3   2
+3.5   3   3   4   4
+-2.5  -2  -3  -2  -2
+-1.7  -1  -2  -1  -2
+}
+}
+
+\opnotes{precision}{
+\par{
+   N is an integer from 0 to 1000, otherwise the result is \v{NA}. Division by zero gives
+   \v{inf}, \v{-inf} or \v{nan}.}
+
+\console{
+$ pluk picker d::kg^2,dd s::kg^2,sn f::bruised:kg^3,frac p::bruised:kg^1,pct m::bruised:kg^0,pml < harvest.txt
+picker  d      s         f      p      m
+Annie   14.50  1.45e+01  0.138  13.8   138
+Bert    9.00   9.00e+00  0.000  0.0    0
+Chen    22.10  2.21e+01  0.226  22.6   226
+Dora    6.40   6.40e+00  1.719  171.9  1719
+Eamon   3.20   3.20e+00  0.000  0.0    0
+Fenna   18.00  1.80e+01  0.056  5.6    56
+Gus     12.70  1.27e+01  0.236  23.6   236
+Hilde   7.90   7.90e+00  0.000  0.0    0
+}
+}
+
+\opnotes{dictionary}{
+\par{
+   These operators are described in \secref{dictionaries}.}
+}
+
+\opnotes{branch}{
+\begin{itemize}{{flow}{cascade}}
+\item{\v{ifelse}}
+   \car{a number is true if it is not zero, other text if it is not empty. If B is \v{NA} the
+   result is \v{NA}.}
+\item{\v{test}}
+   \car{T is a filter operator (\secref{filters-and-assertions}) written as a constant,
+   e.g. \v{^/gt/}, \v{^~eq~}, \v{^~} or \v{^~isin~}. With \v{^~} and \v{^~isin~} y must be a constant
+   too. A numeric test on a value that is not a number gives \v{NA}. \v{~hasval~},
+   its negation and \v{/ISNUM} and the like are not available.}
+\end{itemize}
+
+\console{
+$ pluk picker kg h::kg^10^/gt/,test w::kg^10^/gt/,test^heavy^light,ifelse < harvest.txt
+picker  kg    h  w
+Annie   14.5  1  heavy
+Bert    9.0   0  light
+Chen    22.1  1  heavy
+Dora    6.4   0  light
+Eamon   3.2   0  light
+Fenna   18.0  1  heavy
+Gus     12.7  1  heavy
+Hilde   7.9   0  light
+}
+}
+
 \opnotes{state}{
 \par{
    These operators are described in \secref{state-across-rows}, with the options
    that \v{pload}, \v{groupi} and \v{groupno} need.}
+}
+
+\opnotes{time}{
+\begin{itemize}{{flow}{cascade}}
+\item{\v{ttu}}
+   \car{a number and one of \v{s m h d w y}; a year is 31556952 seconds. Anything else is \v{NA}.}
+\item{\v{rttu}}
+   \car{rounds to whole seconds. A negative number gives e.g. \v{minus-1m,1s}.}
+\item{\v{todate}}
+   \car{in the time zone of the system, or that of the environment variable \v{TZ}. A
+   float is \v{NA}.}
+\end{itemize}
+
+\console{
+$ TZ=UTC pluk a::^1.5d,ttu b::^90061,rttu c::^1700000000,todate @picker=Annie < harvest.txt
+a       b            c
+129600  1d,1h,1m,1s  2023-11-14-22-13-20
+}
+}
+
+\opnotes{bit}{
+\par{
+   Integers only; a float (also \v{3.0}) gives \v{NA}. A sign is ignored.}
+}
+
+\opnotes{radix}{
+\begin{itemize}{{flow}{cascade}}
+\item{\v{tobin tohex tooct}}
+   \car{integers only; a float gives \v{NA}.}
+\item{\v{binto hexto octto}}
+   \car{accept upper and lower case and single underscores between digits (\v{1_000}). Anything
+   else, or a number that does not fit an integer, gives \v{NA}.}
+\end{itemize}
+}
+
+\opnotes{regex}{
+\begin{itemize}{{flow}{cascade}}
+\item{the pattern p}
+   \car{is a constant (\v{^PATTERN}), and may not be empty. See \secref{concepts} for its syntax.}
+\item{\v{ed edg}}
+   \car{s is literal text and may come from a column; \v{$1} has no special meaning.}
+\item{\v{edbr edgbr}}
+   \car{a \v{$} not followed by a digit is a \v{$}.}
+\end{itemize}
+
+\console{
+$ pluk tree 'n::tree^\\d+,get' 'b::tree^([A-Z])(\\d+)^$2-$1,edbr' 'd::picker^[aeiou],delg' < harvest.txt
+tree  n   b     d
+A12   12  12-A  Ann
+P03   03  03-P  Brt
+A07   07  07-A  Chn
+U11   11  11-U  Dr
+C02   02  02-C  Emn
+A12   12  12-A  Fnn
+P08   08  08-P  Gs
+U02   02  02-U  Hld
+}
+}
+
+\opnotes{bio}{
+\par{
+   These operators are described in \secref{bio}.}
 }
 
 \opsummary{except}{{filter}{sam}}
@@ -652,6 +837,8 @@ D   0.1  0.2  0.30000000000000004  0.5    NA  NA
 \par{
    With this a value is mapped for example with \v{:foo^NAME,map}.
    The characters in \v{NAME} must all be from the set of letters, digits and \v{_} (underscore).
+   \v{NAME} must be a constant. The operator \v{dord} (\v{:foo^NAME,dord}) gives the position, from 1,
+   at which a key first appeared in the dictionary, and \v{NA} if it is absent.
    \v{FILE} may be gzip-compressed.
    Different dictionaries may share the same name and will be merged. Later maps
    overwite earlier maps.

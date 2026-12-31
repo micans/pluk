@@ -168,6 +168,7 @@ check: all optest
 	$(PYTHON) -B $(CHECKS)/doccheck.py $(PLUK) --in data $(MD)
 	$(PYTHON) -B $(CHECKS)/opscheck.py $(PLUK) md/pluk-ops.md
 	$(PYTHON) -B $(CHECKS)/optcheck.py --strict $(PLUK) md/pluk.md
+	$(PYTHON) -B $(CHECKS)/filtcheck.py $(PLUK) md/pluk.md
 
 # The operator entry test page (docstep3 item 3; in zoem/test until docstep5 item 2,
 # where it was the one test of the aephea2 working copy that needed pluk). A few

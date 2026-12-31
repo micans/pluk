@@ -8,10 +8,10 @@ uc	string	x	uc(x)	Upper case of x (ASCII)
 rev	string	x	rev(x)	String reverse of x (bytes)
 rot13	string	x	rot13(x)	Rot13 encoding of x
 substr	string	x i k	x[i:i+k-1]	Substring of x starting at i (zero-based) of length k (as Perl)
-head	string	x k	x[0:k-1]	Initial part of string x, of length k [head,tail,skip,shed]
-tail	string	x k	x[#x-k:#x-1]	Trailing part of string x, of length k [head,tail,skip,shed]
-skip	string	x k	x[k:#x-1]	Trailing part of string x, skipping first k [head,tail,skip,shed]
-shed	string	x k	x[0:#x-k-1]	Leading part of string x, shedding last k [head,tail,skip,shed]
+head	string	x k	x[0:k-1]	Initial part of string x, of length k
+tail	string	x k	x[#x-k:#x-1]	Trailing part of string x, of length k
+skip	string	x k	x[k:#x-1]	Trailing part of string x, skipping first k
+shed	string	x k	x[0:#x-k-1]	Leading part of string x, shedding last k
 strim	string	s nx ny	s'	Trim nx bytes from the start and ny from the end of s
 ppl	string	x N	x'	x right-padded with blanks to width N (left-aligned)
 ppr	string	x N	x'	x left-padded with blanks to width N (right-aligned)

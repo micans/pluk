@@ -118,6 +118,12 @@ Phase 2: editing (now)
   wrappers and test/optest.azm; htmllinks.py ignores the query). The browser kept a
   cached pluk.css twice (the nowrap of the summary cells, the list indents).
 
+  pluk-ops(7) to be removed (2026-12-31): its content moved to notes below the
+  operator tables (\opnotes, pluk.zmm) in pluk(1) and pluk-sam(7), to the sections
+  that cover a family already (state, dictionaries, bio), and to FILTERS, which is now
+  the filter reference (pluk/test/filtcheck.py checks that it names every filter). The
+  page itself goes together with pluk-pick.
+
 Phase 3: reinstate (with the example work)
   Done (2026-12-31): the example checks (item 2, and doccheck of item 3). make in doc
   writes md/pluk.md, md/pluk-sam.md and md/pluk-ops.md (committed; not pluk-pick, which
