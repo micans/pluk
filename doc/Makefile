@@ -51,6 +51,7 @@ MANUAL   = $(BUILD)/pluk-manual
 MACROS   = $(wildcard $(MACDIR)/*/*.zmm) src/pluk.zmm
 STAMP    = $(BUILD)/stamp.version
 CSSSTAMP = $(BUILD)/stamp.css
+CSS      = $(BUILD)/pluk.css
 
 # The operator table of pluk (docstep3 item 3): the signatures of \op (pluk.zmm),
 # generated from the pluk binary at build time, remade when pluk is.
@@ -84,9 +85,13 @@ $(STAMP): FORCE | $(BUILD)
 
 # The checksum of the stylesheet, for its link in the HTML pages (pluk.css?v=SUM,
 # pluk.zmm's \pluk_css): a new stylesheet gets a new URL, so that browsers do not
-# keep a cached copy. Remade, and the HTML with it, only when src/pluk.css changes.
-$(CSSSTAMP): src/pluk.css | $(BUILD)
-	cksum < src/pluk.css | cut -d ' ' -f 1 > $@
+# keep a cached copy. Remade, and the HTML with it, only when the stylesheet changes.
+$(CSSSTAMP): $(CSS)
+	cksum < $(CSS) | cut -d ' ' -f 1 > $@
+
+# The stylesheet: aephea2's, then pluk's own rules.
+$(CSS): $(MACDIR)/aephea2/base.css src/pluk.css | $(BUILD)
+	cat $(MACDIR)/aephea2/base.css src/pluk.css > $@
 
 $(BUILD) html html/data man/man1 man/man7 md:
 	mkdir -p $@
@@ -127,7 +132,7 @@ $(BUILD)/%.md: src/%.azm $(DEPS) $(MANUAL).md
 html/%.html: $(BUILD)/%.html | html
 	cp $< $@
 
-html/pluk.css: src/pluk.css | html
+html/pluk.css: $(CSS) | html
 	cp $< $@
 
 $(DATA:%=html/%): html/%: % | html/data

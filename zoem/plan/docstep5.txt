@@ -282,6 +282,11 @@ proposed order of work.
       aephea2-base. Check: make smoke and pluk's doc check clean.
    f. pluk: pluk.css back in line with base.css, textindent 14 in
       COLUMNS of doc/src/parts/pluk.azm back to 10.
+      DONE 2027-01-01: doc/src/pluk.css keeps only pluk's own rules (the operator
+      summaries); doc/Makefile appends it to aephea2/base.css as build/pluk.css, copied
+      to html/, so that a style change is made once. Check: the same set of 75 CSS
+      rules as before; pluk.1 differs in COLUMNS only; pluk-sam.7 and doc/md unchanged;
+      pluk's doc check clean.
    Not done: tables as lists on narrow screens (tables scroll sideways).
    $textindent per list exists already (--indent, per item).
    The user looks at b, c and d in a browser.

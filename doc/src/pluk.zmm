@@ -25,7 +25,7 @@
 \'setx{pluk_version}{\'tr{{delete}{[:space:]}}{\'zinsert{stamp.version}}}
 
 \: \pluk_css: the stylesheet link of the pages ({css_link}). In HTML pluk.css?v=HASH,
-\: HASH the checksum of src/pluk.css in build/stamp.css (written by the Makefile when
+\: HASH the checksum of build/pluk.css in build/stamp.css (written by the Makefile when
 \: the stylesheet changes): a changed stylesheet gets a new URL, so a browser does not
 \: keep using a cached copy (file:// pages in particular). Other devices: pluk.css.
 
