@@ -49,7 +49,8 @@
    All examples can be run under \v{doc/data} in the pluk source repository.
    The full option reference is under \secref{options}, grouped by functionality.
    The operator reference is under \secref{operators}, also grouped by functionality. The SAM operator
-   reference is in \secref{sam-operators}.
+   reference is in \secref{sam-operators} and available on the command line with \v{pluk -l sam}.
+   Use \v{pluk -l} for the full reference and \v{pluk -v needle} to find operators or sections matching \v{needle}.
    }
 
 \sec2{descr-common}{A few common use cases}
@@ -134,10 +135,10 @@
      {mark}{\*{itembullet}}
   }
   \item\car{join annotation onto the input row.}
-  \item\car{run pre-filters (\v{@@}) and pre-assertions (\v{@@assert@}) on input and joined values.}
+  \item\car{run pre-assertions (\v{@@assert@}) and pre-filters (\v{@@}) on input and joined values.}
   \item\car{run compute expressions (\v{::} / \v{:=}) to create or update values.}
-  \item\car{run post-filters (\v{@}) and post-assertions (\v{@assert@}) on all available values (input, joined, computed).}
-  \item\car{emit output (to stdout or demuxed files) or increment row count.}
+  \item\car{run post-assertions (\v{@assert@}) and post-filters (\v{@}) on all available values (input, joined, computed).}
+  \item\car{emit output (to stdout or demuxed files).}
   \end{itemize}
 \item{4. Summary}\car{Print diagnostic tallies, if any, to \v{stderr} (such as \v{NA} events or join misses).}
 
@@ -164,6 +165,9 @@
 \par{
    A column name that contains a colon (\v{:}) or starts with a plus sign (\v{+})
    needs to have those characters %-encoded (\secref{concepts}).
+   Specifying multiple columns in a filter multiplexes the filter over all
+   columns and requires each to pass. Specifying multiple columns in a compute
+   pushes all corresponding row values onto the stack.
    }
 
 \par{
@@ -227,14 +231,26 @@
 
 \sec{filters-and-assertions}{FILTERS}
 
-\par{Filters and assertions come in four flavours}
+\par{Filters and assertions come in four flavours. In the table below white space is used in
+   the format column to distinguish the different syntactic elements, but is not present in actual usage;
+   a typical example is \v{@foo/gt/10} (select rows where column \v{foo} is greater than 10).
+   }
 
-\begin{itemize}{{flow}{compact}{textindent}{28}{margintop}{0}}
-\item{\v{@COLUMN OP VALUE}}            \car{Applied after computes, failure leads to skip.}
-\item{\v{@assert@COLUMN OP VALUE}}     \car{Applied after computes, failure leads to halt.}
-\item{\v{@@assert@COLUMN OP VALUE}}    \car{Applied before computes, failure leads to halt.}
-\item{\v{@@COLUMN OP VALUE}}           \car{Applied before computes, failure leads to skip.}
-\end{itemize}
+\begin{table}{{spec}{{l}{l}{l}}}
+\thead{{Format}{Applied}{Failure results in}}
+\trow{ {\v{@assert@COLUMN OP VALUE}}     {after computes}  {halt} }
+\trow{ {\v{@COLUMN OP VALUE}}            {after computes}  {skip} }
+\trow{ {\v{@@assert@COLUMN OP VALUE}}    {before computes} {halt} }
+\trow{ {\v{@@COLUMN OP VALUE}}           {before computes} {skip} }
+\end{table}
+
+
+\: \begin{itemize}{{flow}{compact}{textindent}{28}{margintop}{0}}
+\: \item{\v{@assert@COLUMN OP VALUE}}     \car{Applied after computes, failure leads to halt.}
+\: \item{\v{@COLUMN OP VALUE}}            \car{Applied after computes, failure leads to skip.}
+\: \item{\v{@@assert@COLUMN OP VALUE}}    \car{Applied before computes, failure leads to halt.}
+\: \item{\v{@@COLUMN OP VALUE}}           \car{Applied before computes, failure leads to skip.}
+\: \end{itemize}
 
 \sec2{filt-overview}{Overview}
 
@@ -281,7 +297,7 @@
 
 \sec2{filt-list}{All pluk filters}
 
-\par{Filters of the form \v{@COLUMN OP VALUE}}
+\par{Filters of the form \v{@COLUMN OP VALUE}. Below are the choices for \v{OP}.}
 \begin{itemize}{{flow}{cascade}{interitem}{0}{margintop}{0}}
 \item{\v{/lt/ /le/ /eq/ /ge/ /gt/ /ne/}}
    \car{Numeric comparisons; a value that is not a number fails, and the row is counted and
@@ -309,7 +325,7 @@
    is tested without its sign.}
    \set{$interitem}{1}
 
-\intermezzo{Filters of the form \v{@COLUMN OP VALUE VALUE2}}
+\intermezzo{Filters of the form \v{@COLUMN OP VALUE VALUE2}.}
 \item{\v{~hasval~ ~hasnotval~ ~notval~}}
    \car{Filter on the value that the value in \v{COLUMN} maps to.
    The value in \v{COLUMN} is the key that is searched, \v{VALUE}
@@ -325,7 +341,7 @@
      fails all four.}
    \set{$interitem}{1}
 
-\intermezzo{Filters of the form \v{@COLUMN OP}}
+\intermezzo{Filters of the form \v{@COLUMN OP}.}
 \item{\v{/ISINT /NOTINT /ISNUM /NOTNUM}}
    \car{These test whether the value in \v{COLUMN} satisfies the predicate. \v{1.0} and \v{1e3} are
    numbers but not integers; \v{inf} is a number, \v{nan} is not.}
@@ -413,11 +429,17 @@
 
 \sec{rename-select}{SELECTING AND RENAMING}
 
+\par{Computes can be used to rename columns, (optionally) modifying the column at the same time,
+   and again optionally retaining both the original column and the modified column.
+   The modes for renaming are threefold and can be combined: substring retrieval from the name, addition of a
+   prefix, and addition of a suffix. All of these are available using the syntax described below.
+   }
+
 \begin{itemize}{{flow}{cascade}}
 \item{\v{P/SELECT/S::...}}
-   \car{for each column of \v{SELECT} (\v{__}), a new column named \v{P} + name + \v{S}; \v{P} or
-   \v{S} may be empty.  With a \v{+REGEX} as \v{SELECT}, capture group 1 replaces the name; in
-   this case both can be empty (\v{/+REGEX/::...}). Without slashes a capture group does not
+   \car{for each column of \v{SELECT} (\v{__}), a new column named \v{P} + name + \v{S}; Either
+   the prefix \v{P} or the suffix \v{S} may be empty.  With a \v{+REGEX} as \v{SELECT}, capture group 1 replaces the name; in
+   this case both prefix and suffix can be empty (\v{/+REGEX/::...}). Without slashes a capture group does not
    change the name.}
 \item{\v{P//SELECT//S::...}}
    \car{As above, but the double-slash form also outputs the input column (with unchanged values)
@@ -977,7 +999,10 @@ U02   02  02-U  Hld
 \item{\v{--demux=NAME}}
    \car{write each row to the file named by its value in column \v{NAME}, a relative path (an
    absolute path is an error); every file gets the
-   header, a row rejected by an \v{@} filter still creates its file; a tally goes to stderr.}
+   header, a row rejected by an \v{@} filter still creates its file; a tally goes to stderr.
+   Normally \v{NAME} is of a column that is not output, e.g. \v{NAME:=gene^.txt} will demultiplex
+   over the values in the gene column with a \v{.txt} suffix added.
+   }
 \item{\v{--demux-dir=PATH}}
    \car{make the \v{--demux} files in \v{PATH}, which must exist.}
 \item{\v{--idx-list}}
