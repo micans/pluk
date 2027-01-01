@@ -11,20 +11,27 @@ pluk: c::x,todate: 4 rows with a non-numeric value (NA)
 1.5s	2s
 2.5s	2s
 -1.11m	-1m7s
-1h30m	5400
--1d2h3m4s	-93784
-1y2w	32766552
-1m0.5s	60.5
-1.5h30m	NA
-30m1h	NA
-1h1h	NA
-1h-2m	NA
---1h2m	NA
-1h30	NA
-1h 30m	NA
-h30m	NA
-1h.s	NA
-1d,2h	NA
+1h30m	5400	1h30m
+-1d2h3m4s	-93784	-1d2h3m4s
+1y2w	32766552	379d5h49m12s
+1m0.5s	60.5	1m
+1.5h30m	7200	2h
+30m1h	5400	1h30m
+1h1h	7200	2h
+1h-2m	NA	NA
+--1h2m	NA	NA
+1h30	NA	NA
+1h 30m	NA	NA
+h30m	NA	NA
+1h.s	NA	NA
+1d,2h	NA	NA
+1d5s2y3s	63200312	731d11h38m32s
+-30m1h	-5400	-1h30m
+1.5d2h0.5s	136800.5	1d14h
+1e1s2m	NA	NA
+30m	1h	5400	5400
+1.5d	2h3s	136803	136803
+5s	5s	10	10
 5400
 0	0s	1
 1	1s	1

@@ -199,7 +199,7 @@ strpair	bio	x y	pair(x,y)	Per position | where x and y are equal, x where not (s
 /=	filter	x y	x ne y	String not equal
 ~	filter	x p	x =~ p	Regex p matches x (:NAME: a fixed string)
 /~	filter	x p	x !~ p	Regex p does not match x
-~isin~	filter	x D	x in D	x is a key of dictionary D
+~isin~	filter	x D	x in D	x is a key of dictionary D, or in list a,b (test: no list)
 ~isnotin~	filter	x D	x not in D	x is not a key of dictionary D
 ~hasval~	filter	x D~v	D{x} eq v	x is a key of D with value v (not in test)
 ~hasnotval~	filter	x D~v	D{x} ne v	x is not a key of D with value v (not in test)

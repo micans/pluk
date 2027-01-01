@@ -1,0 +1,51 @@
+== @x~isin~a,b
+x	y
+a	b
+b	c
+== @x~isnotin~a,b
+x	y
+a,b	a
+/	a
+	a
+== @x~notin~a,b
+x	y
+a,b	a
+/	a
+	a
+== @@x~isin~a,b
+x	y
+a	b
+b	c
+== @x~isin~a,
+x	y
+a	b
+== @x~isin~,a,,b,
+x	y
+a	b
+b	c
+== @x~isin~a%2Cb,%2F
+x	y
+a,b	a
+/	a
+== @x~isin~D
+x	y
+a	b
+== @x~isin~a%2Cb
+pluk: Dictionary [a,b] not found (in @x~isin~a%2Cb); for a list of one value, end it with a comma
+== @x:y~isin~a,b
+x	y
+a	b
+== @x~isin~x,y
+x	y
+pluk: [@x~isin~,]: empty list
+exit 1
+pluk: Dictionary [a] not found (in @x~isin~a); for a list of one value, end it with a comma
+exit 1
+pluk: [@x~isin~:a,b]: ~isin~ takes a dictionary name, not a column or literal (':' or '^')
+exit 1
+pluk: [@x~isin~^a,b]: ~isin~ takes a dictionary name, not a column or literal (':' or '^')
+exit 1
+pluk: [@x~isin~a,b~c]: extra argument [~c] not allowed with ~isin~ (write '/' or '~' in VALUE as %2F or %7E)
+exit 1
+pluk: Dictionary [a,b] not found (in @x~hasval~a,b~c)
+exit 1

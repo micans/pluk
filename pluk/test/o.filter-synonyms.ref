@@ -19,7 +19,7 @@
 bdff670db9a6d24fdc46689cf25154ca  -
 pluk: [a::id^K^~notval~,test]: test: [~notval~] is not supported in test
 exit 1
-pluk: Dictionary [NOPE] not found (in @id~notin~NOPE)
+pluk: Dictionary [NOPE] not found (in @id~notin~NOPE); for a list of one value, end it with a comma
 exit 1
 Operator      Consumed    Produced            Description
 --------------------------------------------------------------------------------

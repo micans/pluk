@@ -1670,9 +1670,10 @@ fn unit_seconds(unit: u8) -> Option<num::Int> {
 }
 
 // A time as seconds: a number directly followed by a unit (3h, 1.5d, -2m, 1e1s), or
-// several such parts from large to small units, each unit at most once (1h30m,
-// -1d2h3m4s: a leading minus holds for all). In several parts the numbers are plain
-// digits, only the last may have a fraction. None if the text is not of that form.
+// several such parts, which are added: units in any order and repeated (1h30m, 1d5s2y3s;
+// -1d2h3m4s: a leading minus holds for all). In several parts the numbers are digits
+// with an optional fraction. None if the text is not of that form. rttu is strict in
+// what it writes; for times without a minus, cat then ttu is ttu then add.
 pub fn time_unit(text: &[u8]) -> Option<Num> {
     let (&unit, number) = text.split_last()?;
     let seconds = unit_seconds(unit)?;
@@ -1696,17 +1697,11 @@ fn time_parts(text: &[u8]) -> Option<Num> {
         None => (1, text),
     };
     let mut total = Num::I(0);
-    let mut previous = num::Int::MAX;
     while !rest.is_empty() {
         let k = rest.iter().position(|c| !c.is_ascii_digit() && *c != b'.')?;
         let seconds = unit_seconds(rest[k])?;
-        let last = k + 1 == rest.len();
-        if k == 0 || seconds >= previous || (!last && rest[..k].contains(&b'.')) {
-            return None;
-        }
         let part = num::mul(num::parse_num(&rest[..k])?, Num::I(sign * seconds));
         total = num::add(total, part);
-        previous = seconds;
         rest = &rest[k + 1..];
     }
     Some(total)
@@ -1989,7 +1984,11 @@ mod tests {
         assert_eq!(time_unit(b"1h30m"), Some(Num::I(5400)));
         assert_eq!(time_unit(b"-1d2h3m4s"), Some(Num::I(-93784)));
         assert_eq!(time_unit(b"1m0.5s"), Some(Num::F(60.5)));
-        for bad in ["30m1h", "1h1h", "1.5h30m", "1h-2m", "--1h2m", "1h30", "h30m", "1h.s", "1d,2h", "1h 30m", "-"] {
+        assert_eq!(time_unit(b"30m1h"), Some(Num::I(5400)));
+        assert_eq!(time_unit(b"1h1h"), Some(Num::I(7200)));
+        assert_eq!(time_unit(b"1.5h30m"), Some(Num::I(7200)));
+        assert_eq!(time_unit(b"1d5s2y3s"), Some(Num::I(86400 + 8 + 2 * 31556952)));
+        for bad in ["1h-2m", "1e1s2m", "1.2.3h1m", "--1h2m", "1h30", "h30m", "1h.s", "1d,2h", "1h 30m", "-"] {
             assert_eq!(time_unit(bad.as_bytes()), None, "{}", bad);
         }
         assert_eq!((time_unit(b"3x"), time_unit(b" 3h"), time_unit(b"h"), time_unit(b"")), (None, None, None, None));

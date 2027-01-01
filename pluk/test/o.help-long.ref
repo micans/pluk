@@ -125,6 +125,7 @@ Filters (given among the columns; VALUE is %-decoded, e.g. %2F for '/'):
   @NAME~REGEX     REGEX matches (anywhere); @NAME/~REGEX does not match. Rust regex syntax, as -/PAT. With :NAME2 the
                   value of column NAME2 is matched as a fixed string, not a regex.
   @NAME~isin~DICT the value is a key of dictionary DICT; ~isnotin~ is not
+  @NAME~isin~V1,V2  the value is one of a list; a comma makes it a list (V1, is a list of one); also ~isnotin~
   @NAME~hasval~DICT~V  the value is a key of DICT with value V; ~hasnotval~ negates. Dictionary defaults play no part.
                   ~notin~ and ~notval~ are synonyms of ~isnotin~ and ~hasnotval~.
   @NAME/ep/VALUE/E  value within E of VALUE (default 0.0001, E >= 0)

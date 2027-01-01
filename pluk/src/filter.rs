@@ -14,7 +14,7 @@
 // Dictionary operators (~isin~ ~hasval~ ...) look up the field in a dictionary.
 
 use std::cmp::Ordering;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use memchr::memmem;
 use regex::bytes::Regex;
@@ -149,6 +149,7 @@ const OPERATORS: [(&[u8], Option<Op>); 30] = [
 pub enum Value {
     Const(Vec<u8>),
     Column(Vec<u8>),
+    List(HashSet<Vec<u8>>),         // ~isin~ and siblings: a,b,c
 }
 
 // A filter as given on the command line, before column names are known.
@@ -268,6 +269,14 @@ pub fn parse_filter(arg: &[u8], headless: bool) -> Result<FilterSpec, String> {
         }
     } else if let Some(literal) = rest.strip_prefix(b"^") {
         Value::Const(pct_decode(literal))
+    } else if matches!(op, Op::IsIn(_)) && rest.contains(&b',') {
+        // A comma makes VALUE a list of values rather than a dictionary name. As in
+        // --cd, empty items are ignored (so a, is a list of one) and %2C is a comma.
+        let items: HashSet<Vec<u8>> = rest.split(|&b| b == b',').filter(|s| !s.is_empty()).map(pct_decode).collect();
+        if items.is_empty() {
+            return Err(format!("[{}]: empty list", shown));
+        }
+        Value::List(items)
     } else {
         Value::Const(pct_decode(rest))
     };
@@ -376,6 +385,7 @@ enum Operand<'d> {
     Regex(Regex),                               // pattern constant
     Column(usize),                              // another column
     Dict(&'d HashMap<Vec<u8>, Vec<u8>>),        // dictionary (~isin~ etc.)
+    List(HashSet<Vec<u8>>),                     // list of values (~isin~a,b)
 }
 
 // The outcome of a test on one column.
@@ -492,6 +502,7 @@ impl Filter<'_> {
             Operand::Regex(re) => Rhs::Regex(re),
             Operand::Column(j) => Rhs::Bytes(row.field(*j)),
             Operand::Dict(d) => Rhs::Dict(d),
+            Operand::List(l) => Rhs::List(l),
         };
         evaluate(self.op, field, rhs, &self.extra, self.band)
     }
@@ -506,6 +517,7 @@ pub enum Rhs<'a> {
     Bytes(&'a [u8]),
     Regex(&'a Regex),
     Dict(&'a HashMap<Vec<u8>, Vec<u8>>),
+    List(&'a HashSet<Vec<u8>>),
 }
 
 // The test of operator op on a value (field) against rhs. extra is the value of
@@ -535,6 +547,7 @@ pub fn evaluate(op: Op, field: &[u8], rhs: Rhs, extra: &[u8], band: Num) -> Outc
         Op::IsIn(negated) => {
             let found = match rhs {
                 Rhs::Dict(d) => d.contains_key(field),
+                Rhs::List(l) => l.contains(field),
                 _ => false,                         // not produced for dictionary operators
             };
             found != negated
@@ -668,9 +681,17 @@ impl<'d> Filters<'d> {
             let operand = match &spec.value {
                 Value::Const(d) if spec.op.is_dict() => match dicts.get(d) {
                     Some(dict) => Operand::Dict(&dict.map),
-                    None => return Err(format!("Dictionary [{}] not found (in {})", String::from_utf8_lossy(d),
-                                               String::from_utf8_lossy(&spec.text))),
+                    None => {
+                        let name = String::from_utf8_lossy(d);
+                        let hint = match spec.op {
+                            Op::IsIn(_) => "; for a list of one value, end it with a comma",
+                            _ => "",
+                        };
+                        return Err(format!("Dictionary [{}] not found (in {}){}", name,
+                                           String::from_utf8_lossy(&spec.text), hint));
+                    }
                 },
+                Value::List(items) => Operand::List(items.clone()),
                 Value::Column(name) => Operand::Column(lookup(name, &format!("Indirection {}", kind))?),
                 Value::Const(c) => {
                     if !c.is_empty() && names.index_of(c).is_some() && spec.const_num.is_none() && !spec.literal {
@@ -858,6 +879,15 @@ mod tests {
     fn parsing_dict() {
         let f = spec("@x~isin~D").unwrap();
         assert_eq!((f.op, f.value, f.extra), (Op::IsIn(false), Value::Const(b"D".to_vec()), None));
+        // A comma makes a list; empty items are ignored, %2C is not a separator.
+        let list = |items: &[&str]| Value::List(items.iter().map(|s| s.as_bytes().to_vec()).collect());
+        assert_eq!(spec("@x~isin~a,b,a").unwrap().value, list(&["a", "b"]));
+        assert_eq!(spec("@x~notin~a,").unwrap().value, list(&["a"]));
+        assert_eq!(spec("@x~isnotin~a%2Cb,%2F").unwrap().value, list(&["a,b", "/"]));
+        assert_eq!(spec("@x~isin~a%2Cb").unwrap().value, Value::Const(b"a,b".to_vec()));
+        for bad in ["@x~isin~,", "@x~isin~:a,b", "@x~isin~^a,b", "@x~isin~a,b~c"] {
+            assert!(spec(bad).is_err(), "{}", bad);
+        }
         let f = spec("@x~hasnotval~D~a%7Eb").unwrap();
         assert_eq!((f.op, f.extra), (Op::HasVal(true), Some(b"a~b".to_vec())));
         assert_eq!(spec("@x~hasval~D~").unwrap().extra, Some(Vec::new()));

@@ -49,7 +49,7 @@ const FILTERS: [(&str, &str, &str, &str); 34] = [
     ("/=", "x y", "x ne y", "String not equal"),
     ("~", "x p", "x =~ p", "Regex p matches x (:NAME: a fixed string)"),
     ("/~", "x p", "x !~ p", "Regex p does not match x"),
-    ("~isin~", "x D", "x in D", "x is a key of dictionary D"),
+    ("~isin~", "x D", "x in D", "x is a key of dictionary D, or in list a,b (test: no list)"),
     ("~isnotin~", "x D", "x not in D", "x is not a key of dictionary D"),
     ("~hasval~", "x D~v", "D{x} eq v", "x is a key of D with value v (not in test)"),
     ("~hasnotval~", "x D~v", "D{x} ne v", "x is not a key of D with value v (not in test)"),

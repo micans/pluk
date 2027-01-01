@@ -319,7 +319,9 @@
    }
 \item{\v{~isin~ ~isnotin~ ~notin~}}
    \car{Filter on dictionary presence/absence. The value in \v{COLUMN} is the key that is searched, \v{VALUE}
-   is the name of a dictionary. The last two (\v{~isnotin~} and \v{~notin~}) are synonyms.}
+   is the name of a dictionary. The last two (\v{~isnotin~} and \v{~notin~}) are synonyms.
+   If \v{VALUE} contains a comma it is a list of values instead, as in \v{@when~isin~summer,winter}.
+   Empty items are ignored, so \v{summer,} is a list of one. Write a comma in an item as \v{%2C}.}
 \item{\v{/all/ /any/ /notall/ /none/}}
    \car{Bit masks: all bits of \v{VALUE} are set in the value of \v{COLUMN}, at least one is set, not all are
    set, none are set. For example, \v{@2/none/4} on SAM input leaves out unmapped reads.
@@ -617,8 +619,8 @@ Hilde   7.9   0  light
 \opnotes{time}{
 \begin{itemize}{{flow}{cascade}}
 \item{\v{ttu}}
-   \car{a number and one of \v{s m h d w y}, or several of these from large to small units, as in
-   \v{1h30m}. A minus in front applies to all of it. A year is 31556952 seconds. Anything else is
+   \car{a number and one of \v{s m h d w y}, or several of these, as in \v{1h30m}. They are added;
+   units can be in any order and repeated, as in \v{1d5s2y3s}. A minus in front applies to all of it. A year is 31556952 seconds. Anything else is
    \v{NA}.}
 \item{\v{rttu}}
    \car{rounds to whole seconds and leaves out parts that are zero: 3600 is \v{1h}, -61 is \v{-1m1s}.
@@ -1180,12 +1182,12 @@ $ pluk -A --assert-failed=fail.txt @assert@olympics/ISINT @assert@olympics/ge/0 
 $ pluk -A @assert@olympics/ISINT @assert@olympics/ge/0 < city.txt
 }
 
-\sec3{*}{ex_di_fail}{Checking a column against a dictionary of allowed choices, output rows failing the requirements}
-\par{This uses a command-line dictionary given the name \v{ALLOW}. The output lists rows for which the \v{when}
-   column has unexpected values.
+\sec3{*}{ex_di_fail}{Checking a column against a list of allowed choices, output rows failing the requirements}
+\par{The output lists rows for which the \v{when} column has unexpected values. A longer list can be
+   kept in a file and read as a dictionary with \v{--kdict-NAME=FILE}, as in the next example.
    }
 \console{
-$ pluk -A --cdict-ALLOW=summer,winter,both,none @when~notin~ALLOW < city.txt
+$ pluk -A @when~notin~summer,winter,both,none < city.txt
 city          cc   population  area  olympics  when    elevation
 Ankh-Morpork  DWD  1.0         130   18        spring  15
 Havnor        ESE  0.15        30    NA        NA      20

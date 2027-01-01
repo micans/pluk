@@ -1,4 +1,4 @@
-pluk: Dictionary [Q] not found (in @fx~isin~Q)
+pluk: Dictionary [Q] not found (in @fx~isin~Q); for a list of one value, end it with a comma
 pluk: [@fx~isin~]: dictionary name missing
 pluk: [@fx~isin~:D]: ~isin~ takes a dictionary name, not a column or literal (':' or '^')
 pluk: [@fx~isin~^D]: ~isin~ takes a dictionary name, not a column or literal (':' or '^')

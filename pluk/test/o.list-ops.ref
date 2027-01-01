@@ -201,7 +201,7 @@ strpair       x y         pair(x,y)           Per position | where x and y are e
 /=            x y         x ne y              String not equal [filter]
 ~             x p         x =~ p              Regex p matches x (:NAME: a fixed string) [filter]
 /~            x p         x !~ p              Regex p does not match x [filter]
-~isin~        x D         x in D              x is a key of dictionary D [filter]
+~isin~        x D         x in D              x is a key of dictionary D, or in list a,b (test: no list) [filter]
 ~isnotin~     x D         x not in D          x is not a key of dictionary D [filter]
 ~hasval~      x D~v       D{x} eq v           x is a key of D with value v (not in test) [filter]
 ~hasnotval~   x D~v       D{x} ne v           x is not a key of D with value v (not in test) [filter]
@@ -256,7 +256,7 @@ Operator      Consumed    Produced            Description
 /=            x y         x ne y              String not equal [filter]
 ~             x p         x =~ p              Regex p matches x (:NAME: a fixed string) [filter]
 /~            x p         x !~ p              Regex p does not match x [filter]
-~isin~        x D         x in D              x is a key of dictionary D [filter]
+~isin~        x D         x in D              x is a key of dictionary D, or in list a,b (test: no list) [filter]
 ~isnotin~     x D         x not in D          x is not a key of dictionary D [filter]
 ~hasval~      x D~v       D{x} eq v           x is a key of D with value v (not in test) [filter]
 ~hasnotval~   x D~v       D{x} ne v           x is not a key of D with value v (not in test) [filter]
@@ -282,7 +282,7 @@ Operator      Consumed    Produced            Description
 qry_seq       -           seq                 Query sequence (SEQ, or filled for SEQ '*'; --sam-seqmiss) [sam]
 /eq/          x y         x == y              Numeric equal [filter]
 ~eq~          x y         x eq y              String equal [filter]
-~isin~        x D         x in D              x is a key of dictionary D [filter]
+~isin~        x D         x in D              x is a key of dictionary D, or in list a,b (test: no list) [filter]
 
 Use -l TERM.. for a category or the operators whose name contains TERM.
 Categories: stack string arithmetic math precision dictionary branch state time bit radix regex sam bio filter

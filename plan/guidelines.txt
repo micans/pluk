@@ -63,6 +63,12 @@
       argument of ~hasval~ must be separated by '~' and cannot contain a further '/' or '~'
       (%2F, %7E); a leading ':' in it is reserved; an unknown dictionary is reported once the
       header has been read (step7.txt item 3).
+    - Lists in ~isin~ ~isnotin~ ~notin~ (not in pick): a comma in VALUE makes it a list of
+      values, @when~notin~summer,winter. Split on commas first, then %-decoded (%2C is a comma
+      in an item); empty items are ignored as in --cd, so 'a,' is a list of one and the empty
+      string cannot be listed; a list without items is an error. A dictionary whose name has
+      a comma (a --td column) is written with %2C. Not for ~hasval~ (a list has no values)
+      nor in test (the comma separates operators).
     - /ep/ /om/ bands: optional, separated by '/', a number with eps >= 0 and k >= 1 (pick: 0
       or empty means the default; k < 1 selects nothing); eps = 0 is exact equality. A
       non-number fails /epx/ and /omx/ too. Integer operands are compared exactly
@@ -140,7 +146,9 @@
       condition gives NA; a fetch of a constant register name that no earlier save stores
       is an error before input is read (pick: an error per row and NA).
     - Time operators: ttu needs exactly a number and a unit (pick also matches the end of
-      a longer value), or several parts from large to small units (1h30m, not in pick),
+      a longer value), or several parts (1h30m, not in pick), in any order, repeated and
+      with fractions (1d5s2y3s: permissive input, strict output by rttu; without minus
+      signs, cat then ttu is ttu then add), a minus only in front and for all parts,
       and gives NA otherwise (pick: 0), a constant that is not a time is an error before
       input is read; rttu writes what ttu reads, 1d2h3m4s, without zero parts and with a
       plain minus (pick: 1d,2h,3m,4s, 1h,0m,0s and minus-1m,1s), so that rttu then ttu

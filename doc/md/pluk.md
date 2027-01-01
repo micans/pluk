@@ -261,6 +261,8 @@ Filters of the form `@COLUMN OP VALUE`
 
   Filter on dictionary presence/absence. The value in `COLUMN` is the key that is searched, `VALUE`
   is the name of a dictionary. The last two (`~isnotin~` and `~notin~`) are synonyms.
+  If `VALUE` contains a comma it is a list of values instead, as in `@when~isin~summer,winter`.
+  Empty items are ignored, so `summer,` is a list of one. Write a comma in an item as `%2C`.
 - `/all/ /any/ /notall/ /none/`
 
   Bit masks: all bits of `VALUE` are set in the value of `COLUMN`, at least one is set, not all are
@@ -613,8 +615,8 @@ that `pload`, `groupi` and `groupno` need.
 
 - `ttu`
 
-  a number and one of `s m h d w y`, or several of these from large to small units, as in
-  `1h30m`. A minus in front applies to all of it. A year is 31556952 seconds. Anything else is
+  a number and one of `s m h d w y`, or several of these, as in `1h30m`. They are added;
+  units can be in any order and repeated, as in `1d5s2y3s`. A minus in front applies to all of it. A year is 31556952 seconds. Anything else is
   `NA`.
 - `rttu`
 
@@ -1091,7 +1093,7 @@ Turin         ITA  0.85        130    1         winter  239
 ### List of examples <a id="example_toc"></a>
 
 [Checking a column for type and value, output rows failing the requirements](#ex_ty_va)<br>
-[Checking a column against a dictionary of allowed choices, output rows failing the requirements](#ex_di_fail)<br>
+[Checking a column against a list of allowed choices, output rows failing the requirements](#ex_di_fail)<br>
 [Selection based on dictionary presence](#ex_di_present)<br>
 [Selection based on dictionary absence](#ex_di_absent)<br>
 [Use dictionary values to add a column](#ex_di_addcol)<br>
@@ -1116,13 +1118,13 @@ Havnor        ESE  0.15        30    NA        NA    20
 Minas Tirith  GND  0.02        1     -1        NA    300
 ```
 
-#### Checking a column against a dictionary of allowed choices, output rows failing the requirements <a id="ex_di_fail"></a>
+#### Checking a column against a list of allowed choices, output rows failing the requirements <a id="ex_di_fail"></a>
 
-This uses a command-line dictionary given the name `ALLOW`. The output lists rows for which the `when`
-column has unexpected values.
+The output lists rows for which the `when` column has unexpected values. A longer list can be
+kept in a file and read as a dictionary with `--kdict-NAME=FILE`, as in the next example.
 
 ```console
-$ pluk -A --cdict-ALLOW=summer,winter,both,none @when~notin~ALLOW < city.txt
+$ pluk -A @when~notin~summer,winter,both,none < city.txt
 city          cc   population  area  olympics  when    elevation
 Ankh-Morpork  DWD  1.0         130   18        spring  15
 Havnor        ESE  0.15        30    NA        NA      20
