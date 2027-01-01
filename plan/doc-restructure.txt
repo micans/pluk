@@ -19,8 +19,9 @@ Decisions
      referenced) became the paragraph of OPTIONS. OPTIONS stays an index: option, one
      line, pointer to the section that explains it.
      Order changed (2027-01-01): SYNTAX DETAILS follows DESCRIPTION; OPERATORS and OPTIONS,
-     for looking things up, come after the explaining sections (COLUMNS to MISCELLANEOUS)
-     and before EXAMPLES.
+     for looking things up, come after the explaining sections (COLUMNS to INPUT AND
+     OUTPUT) and before EXAMPLES. The lines of OPTIONS are kept short: a fact about an
+     option belongs in the section that explains it. MISCELLANEOUS is gone.
   2. pluk-manual.azm is made for its reference tables only (html and roff), which the
      wrappers load ({xrefs}{pluk-manual}) for references to other pages. Nothing of it
      is published. Cross-page HTML links use <man>.html#id (pud::man::href), never the
