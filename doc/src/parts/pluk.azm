@@ -5,6 +5,8 @@
 \: The top-level section ids are those of parts/pluk.azm, which the other parts
 \: reference. Placeholders (SELECT, VALUE, NA, N, ...) are \v{} in running text too.
 
+\: e.g. opnotes#2 uses pluk output, so build this documentation with up-to-date pluk.
+
 \: This document: Rather than illustrate each feature or concept with an example (leading
 \: to a morass of documentation that is difficult to scan), there are two sets
 \: of examples. The first is command lines without output shown, early in DESCRIPTION,
@@ -43,7 +45,7 @@
    constructs formatted output from the rows.
    }
 
-\par{This manual describes all functionality of pluk except BAM/SAM support (\xr{pluk-sam}).
+\par{This manual describes all pluk functionality except BAM/SAM support (\xr{pluk-sam}).
    A few examples in this section illustrate several common and useful pluk applications, followed by systematic documentation.
    See \secref{main-examples} for a larger set of examples, use cases and patterns.
    All examples can be run under \v{doc/data} in the pluk source repository.
@@ -416,7 +418,7 @@
    allow a compute to redefine an existing column: an input column once, a computed one
    any number of times. Earlier computes see the old value, later computes and the output
    the new value. \v{NAME} may be a list, \v{+REGEX} or range: each column is changed.
-\item{\v{__}}
+\item{\v{:__}}
    in \v{COMP}: the compute's own column, the value being replaced.
 \item{\v{-w}}
    remove white space from filters and computes before reading them, so that they can be
@@ -432,7 +434,7 @@
 \par{Computes can be used to rename columns, (optionally) modifying the column at the same time,
    and again optionally retaining both the original column and the modified column.
    The modes for renaming are threefold and can be combined: substring retrieval from the name, addition of a
-   prefix, and addition of a suffix. All of these are available using the syntax described below.
+   prefix, and addition of a suffix. These are available using the syntax described below.
    }
 
 \begin{itemize}{{flow}{cascade}}
@@ -1001,7 +1003,8 @@ U02   02  02-U  Hld
    absolute path is an error); every file gets the
    header, a row rejected by an \v{@} filter still creates its file; a tally goes to stderr.
    Normally \v{NAME} is of a column that is not output, e.g. \v{NAME:=gene^.txt} will demultiplex
-   over the values in the gene column with a \v{.txt} suffix added.
+   over the values in the gene column with a \v{.txt} suffix added. An similar example
+   is shown in \secref{ex_demux}.
    }
 \item{\v{--demux-dir=PATH}}
    \car{make the \v{--demux} files in \v{PATH}, which must exist.}
@@ -1129,7 +1132,9 @@ Turin         ITA  0.85        130    1         winter  239
 
 \par{
    \secref{ex_ty_va}\|
+   \secref{ex_assert_failed}\|
    \secref{ex_di_fail}\|
+   \secref{ex_demux}\|
    \secref{ex_di_present}\|
    \secref{ex_di_absent}\|
    \secref{ex_di_addcol}\|
@@ -1155,6 +1160,24 @@ Havnor        ESE  0.15        30    NA        NA    20
 Minas Tirith  GND  0.02        1     -1        NA    300
 }
 
+\sec3{*}{ex_assert_failed}{Checking a column for type and value using assertions}
+
+\par{
+   Having to negate and OR filters as above is cumbersome. An easier method is
+   to use the assertions directly. Normally a failed assertion leads to end of processing.
+   Use \v{--assert=failed=FILE} to divert all failed rows to file \v{FILE}.
+   }
+\verbatim{
+$ pluk -A --assert-failed=fail.txt @assert@olympics/ISINT @assert@olympics/ge/0 < city.txt
+}
+
+\par{
+   If the data to be processed must be clean and you want to assert this (for example to to halt a pipeline
+   where the processing is just one of multiple steps), the corresponding invocation is:
+   }
+\verbatim{
+$ pluk -A @assert@olympics/ISINT @assert@olympics/ge/0 < city.txt
+}
 
 \sec3{*}{ex_di_fail}{Checking a column against a dictionary of allowed choices, output rows failing the requirements}
 \par{This uses a command-line dictionary given the name \v{ALLOW}. The output lists rows for which the \v{when}
@@ -1166,6 +1189,30 @@ city          cc   population  area  olympics  when    elevation
 Ankh-Morpork  DWD  1.0         130   18        spring  15
 Havnor        ESE  0.15        30    NA        NA      20
 Minas Tirith  GND  0.02        1     -1        NA      300
+}
+
+\sec3{*}{ex_demux}{Demuxing and filtering a table to different files}
+
+\par{
+   This uses the same \v{ALLOW} dictionary presence filter as the preceding example. The table is demultiplexed
+   into one table for each country in the \v{country} column, collating all cities in that country.
+   }
+
+\console{
+$ pluk --demux-dir=cc --demux=dmx --cd-ALLOW=summer,winter,both,none -A dmx:=cc^.txt @when~isin~ALLOW < city.txt
+pluk: --demux: rows written and filtered per file
+File          Written  Filtered
+cc/CAN.txt    1        0
+cc/CHN.txt    1        0
+cc/DWD.txt    0        1
+cc/ESE.txt    0        1
+cc/FRA.txt    3        0
+cc/GBR.txt    1        0
+cc/GND.txt    0        1
+cc/ITA.txt    3        0
+cc/JPN.txt    3        0
+cc/NLD.txt    1        0
+cc/NOR.txt    2        0
 }
 
 \sec3{*}{ex_di_present}{Selection based on dictionary presence}

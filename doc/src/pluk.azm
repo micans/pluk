@@ -22,7 +22,7 @@
    {xrefs}{pluk-manual}
 }
 
-\plukpage{pluk}{filter rows, select and compute table columns by name}
+\plukpage{pluk}{filter rows, select and compute table columns by name from tabular data}
 
 \input{parts/pluk.azm}
 
