@@ -62,6 +62,14 @@
   the unit (alignments, codes, dates). Counting code points would fix accented letters, not
   combining accents or wide characters (display width needs Unicode tables). Add when a
   need appears.
+- catall and joinall with an NA value (2027-01-01): perhaps follow cat. cat joins a computed
+  NA as the text NA (NA and 5 give NA5), as do values left on the stack at the end; catall
+  and joinall give NA. cat stays as it is. For the change: catall is then the same as
+  repeated cat, and in a label such as a-NA-b the NA stays visible where now one NA
+  replaces the whole label. join and fmtall would follow for the same reason; an NA
+  separator or format stays NA. The manual lists the exceptions to 'an NA operand gives NA'
+  (pluk(1), SYNTAX DETAILS, NA): adapt it then, and the comment above the string operators
+  in ops.rs, which does not mention cat.
 - (done in step39: reporting of NA in operands, NUMERIC.design.txt section 5: end-of-run
   counters for input NA/"" entering a filter or a compute (two overall row counters), and
   per-compute/per-filter counts of other non-numeric values; no notes for the first 5 rows)

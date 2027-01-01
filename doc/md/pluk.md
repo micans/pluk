@@ -320,7 +320,28 @@ with `-A`, `-A<N>` and `--after=NAME`.
 A `COMP` starting with a column name can omit the `:` for that name only,
 that is, `mycomp:::foo:bar,add` can be written as `mycomp::foo:bar,add`.
 
-At the end of processing, the result is the concatenation of what is left on the stack.
+For example, `x::bar:tim,add^10,mul` computes ten times the sum of columns `bar` and `tim`.
+On a row where `bar` is 1 and `tim` is 2 the steps are:
+
+| Step | Action | Stack |
+|---|---|---|
+| `bar` | push `bar` | `1` |
+| `:tim` | push `tim` | `1 2` |
+| `,add` | add the two | `3` |
+| `^10` | push 10 | `3 10` |
+| `,mul` | multiply them | `30` |
+
+At the end the result is what is left on the stack; several values are concatenated.
+Compute `y` below uses this to join two columns with a dash, without an operator.
+
+```console
+$ pluk foo bar tim x::bar:tim,add^10,mul y::foo^-:bar < data.txt
+foo  bar  tim  x    y
+a    1    2    30   a-1
+b    4    4    80   b-4
+c    9    6    150  c-9
+d    16   8    240  d-16
+```
 
 Using the name of an existing column for `NAME` is an error, unless option `-i` is given.
 For example, `pluk -i -A bar::__^1000,mul` multiplies column `bar` by 1000 in place.

@@ -406,8 +406,32 @@
    }
 
 \par{
-   At the end of processing, the result is the concatenation of what is left on the stack.
+   For example, \v{x::bar:tim,add^10,mul} computes ten times the sum of columns \v{bar} and \v{tim}.
+   On a row where \v{bar} is 1 and \v{tim} is 2 the steps are:
    }
+
+\begin{table}{{spec}{{l}{l}{l}}}
+\thead{{Step}{Action}{Stack}}
+\trow{ {\v{bar}}   {push \v{bar}}   {\v{1}} }
+\trow{ {\v{:tim}}  {push \v{tim}}   {\v{1 2}} }
+\trow{ {\v{,add}}  {add the two}    {\v{3}} }
+\trow{ {\v{^10}}   {push 10}        {\v{3 10}} }
+\trow{ {\v{,mul}}  {multiply them}  {\v{30}} }
+\end{table}
+
+\par{
+   At the end the result is what is left on the stack; several values are concatenated.
+   Compute \v{y} below uses this to join two columns with a dash, without an operator.
+   }
+
+\console{
+$ pluk foo bar tim x::bar:tim,add^10,mul y::foo^-:bar < data.txt
+foo  bar  tim  x    y
+a    1    2    30   a-1
+b    4    4    80   b-4
+c    9    6    150  c-9
+d    16   8    240  d-16
+}
 
 
 \par{
