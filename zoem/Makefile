@@ -8,6 +8,8 @@
 #                man pages (test/xref); simpledocument (test/simpledoc, HTML only);
 #                the documentation of aephea2/pud2 (mac/doc), with the web index
 #   make webindex  mac/doc/webindex.azm (contrib2/leftcolumn.css) as out/doc/webindex.html
+#   make csstest   test/csstest.azm as out/test/csstest.html: edit test/csstest.css to
+#                try css added to the style of a page
 #   make oldnew  documents of another distribution built with the old macros (pud,
 #                aephea) and the new (pud2, aephea2), out of tree, and compared
 #                (tools/oldnew.sh; docstep2 item 2); e.g.
@@ -25,7 +27,7 @@ export ZOEM
 MACROS   = $(wildcard mac/*/*.zmm) $(wildcard mac/*/*.css)
 STYLE    = mac/aephea2/base.css
 
-.PHONY: smoke xref simpledoc webindex oldnew clean
+.PHONY: smoke xref simpledoc webindex csstest oldnew clean
 
 # A failed zoem run (e.g. a reference to an unknown id) leaves its output file; make
 # must not take that for up to date.
@@ -152,6 +154,16 @@ $(OUT)/test/%.md: test/%.azm $(MACROS) | $(OUT)
 	cd $(OUT)/test && $(RUNZOEM) md $(CURDIR)/$< $(notdir $@)
 
 $(OUT)/test/base.css: $(STYLE) | $(OUT)
+	@mkdir -p $(OUT)/test
+	cp $< $@
+
+# csstest adds test/csstest.css, a file to experiment with, to the style of its page
+# (css_append). zoem reads it from its working directory.
+csstest: $(OUT)/test/csstest.html $(OUT)/test/base.css
+
+$(OUT)/test/csstest.7 $(OUT)/test/csstest.html $(OUT)/test/csstest.md: $(OUT)/test/csstest.css
+
+$(OUT)/test/csstest.css: test/csstest.css | $(OUT)
 	@mkdir -p $(OUT)/test
 	cp $< $@
 

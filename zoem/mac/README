@@ -145,3 +145,5 @@ plan/docstep1-notes.txt):
     instead of a rule (docstep5 item 5e).
   - aephea2/base.zmm, environment spacing: left and right in ch in HTML (were em), so
     that the margins are about as wide as in roff (docstep5 item 5g).
+  - pud2/man.zmm: $css_append is added after a linked stylesheet too ($css_link), not
+    only after the embedded one (docstep5 item 7d).

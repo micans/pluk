@@ -423,7 +423,14 @@ proposed order of work.
       stylesheet; css_link (pud2), a stylesheet of one's own instead; css_file_in and
       css_import (simpledocument). To try out, with known points of attention (from
       reading base.css and man.zmm, not yet tried in a browser):
-      - css_append is ignored, silently, when css_link is set (pud2/man.zmm).
+      - DONE 2027-01-01: css_append works with css_link too, as a <style> after the
+        link; it was ignored. Not a recorded choice: when css_link was made (docstep1
+        item 4) css_append still had the old pud's default, a Garamond font and
+        justified text, which would have spoilt the linked stylesheet; since docstep2
+        item 4 the default is empty.
+      - A page to experiment with: test/csstest.azm with test/csstest.css (make
+        csstest). It sets colours (light and dark), fonts, text width, gap, boxes and
+        headings, and uses @media screen so that print keeps its own colours.
       - A colour variable set in css_append with a plain :root { .. } also replaces the
         dark mode and the print value, since it comes later in the page. A document has
         to set the dark value too, in @media (prefers-color-scheme: dark). Document

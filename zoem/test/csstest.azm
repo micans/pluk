@@ -1,0 +1,84 @@
+\: Test page for changing the style from a document: css_append, here together with
+\: css_link. The css added is test/csstest.css, a plain css file to experiment with;
+\: the page shows it. 'make csstest' rebuilds the page.
+
+\import{pud2/man.zmm}
+
+\begin{pud::man}{
+   {name}{csstest}
+   {html_title}{CSS test}
+   {author}{Stijn van Dongen}
+   {section}{7}
+   {year}{}
+   {month}{}
+   {day}{}
+   {tag}{test}
+   {css_link}{base.css}
+   {css_append}{\finsert{csstest.css}}
+}
+
+\${html}{\"pud::man::maketoc"}
+
+\sec{name}{NAME}
+\NAME{csstest}{a style changed with css_append}
+
+\sec{about}{About this page}
+
+\par{
+   The stylesheet is \v{base.css}, linked. After it come the rules of
+   \v{test/csstest.css}, shown at the end of this page (\secref{css}). To compare with
+   the unchanged style, see \lref{styletest.html}{styletest} and
+   \lref{boxtest.html}{boxtest}.}
+
+\sec{sample}{Text and code}
+
+\par{
+   A paragraph with \v{inline code}, code that stands out, \vb{branch}, \bf{bold} and
+   \it{italic} text, and an external link
+   (\aref{https://www.gnu.org/software/groff/}{groff}). The text runs on for a few
+   lines so that the font, the line length and the line height can be judged: the
+   program keeps the row, writes NA where a value cannot be computed, and counts the
+   reasons.}
+
+\verbatim{
+$ pluk -q a b < file.txt
+read1   3    1   4    1
+}
+
+\sec2{lists}{A list}
+
+\begin{itemize}{{flow}{compact}{textindent}{10}}
+\item{\v{-q}}
+   \car{Quiet: no report of NA reasons on stderr.}
+\item{\v{--after=NAME}}
+   \car{A label wider than the indent, followed by a text that is long enough to wrap
+   onto a second line.}
+\end{itemize}
+
+\sec2{table}{A table}
+
+\begin{table}{{spec}{{l}{lx}{r}}}
+\thead{{Name}{Description}{Count}}
+\trow{{\v{alpha}}{the first}{12}}
+\trow{{\v{beta}}{the second}{3}}
+\end{table}
+
+\sec{boxes}{Boxes}
+
+\begin{box}
+\par{A box without a colour.}
+\end{box}
+
+\begin{box}{{title}{Blue}{colour}{blue}}
+\par{The colour \v{blue} is the variable \v{--box-blue}, which the added css changes.}
+\end{box}
+
+\begin{box}{{title}{Amber}{colour}{amber}}
+\par{The colour \v{amber}, not changed.}
+\end{box}
+
+\sec{css}{The css added}
+
+\verbatim{\finsert{csstest.css}}
+
+\end{pud::man}
