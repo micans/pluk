@@ -273,8 +273,11 @@ proposed order of work.
       .ft B .. .ft R, since \bf would leak with code in the title. An unknown colour
       name is passed on as CSS, so a misspelt one is not reported. Contrast (computed)
       of title, text and links on the fill at least 5.5:1, light and dark. Check: make
-      smoke and pluk's doc check clean. Not used in pluk's text yet. The look: the
-      user, in a browser.
+      smoke and pluk's doc check clean. The look: the user, in a browser.
+      Then (the user): in roff the title is indented with the text, so that the box
+      reads as one block and not as a subsection. Used in pluk(1), FILTERS: two blue
+      boxes, blue being for a rule worth remembering (amber and red free for warnings).
+      A box inside the spacing environment, and the reverse, works in all devices.
    e. {rowsep}{blank} for tables.
       DONE 2027-01-01. Roff: an empty data line between the rows; .sp there works in
       groff but mandoc ignores it. HTML: class rowsep-blank, 1.5em above each row but

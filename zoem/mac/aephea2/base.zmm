@@ -487,7 +487,7 @@
 \:         with values for light and dark), or any CSS colour; empty: neutral.
 \:
 \: html: <div class="box">, its colour in the variable --box, from which base.css
-\: derives fill, border and title. roff: title, then the text indented. Markdown: an
+\: derives fill, border and title. roff: title and text, both indented. Markdown: an
 \: HTML <blockquote> with blank lines around its content, so that this is read as
 \: Markdown; zoem cannot put '> ' before every line of blocks such as lists and code.
 
@@ -505,8 +505,8 @@
       }
       \${roff}{
          \: .ft, not \bf: the title may hold \v, and \fP remembers one font only.
-         \if{\cmp{eq}{\$title}{}}{}{\@{\P.ft B\N}\$title\@{\N.ft R}}
          \@{\N.in +3m\N}
+         \if{\cmp{eq}{\$title}{}}{}{\@{\P.ft B\N}\$title\@{\N.ft R\N}}
       }
       \${md}{
          \@{\P<blockquote>\P}

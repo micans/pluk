@@ -291,12 +291,15 @@ H   1e300                1e10  1e+300
 
 \sec{filters-and-assertions}{FILTERS}
 
-\: candidate_for_box_highlighting: tildes and slashes.
-\par{A filter selects rows by testing a column. Tests on text are written with tildes, tests on numbers
-   with slashes: \v{@foo~eq~done} selects rows where column \v{foo} is the text \v{done}, \v{@foo/gt/10}
-   rows where it is a number greater than 10. The text tests \v{=} (equal) and \v{~} (matches a regular
-   expression) are short; a slash in front negates them, \v{/=} and \v{/~}.
+\par{A filter selects rows by testing a column.}
+
+\begin{box}{{title}{Tildes for text, slashes for numbers}{colour}{blue}}
+\par{\v{@foo~eq~done} selects rows where column \v{foo} is the text \v{done}, \v{@foo/gt/10} rows where
+   it is a number greater than 10. Two text tests are written differently: \v{=} (equal) and \v{~} (matches a
+   regular expression), as in \v{@foo=done} and \v{@foo~^do}. Their negations \v{/=} and \v{/~} start with a slash,
+   but they test text too.
    }
+\end{box}
 
 \par{Filters and assertions come in four flavours. The elements are separated by white space in this
    table for clarity; in use there is none.
@@ -327,7 +330,6 @@ H   1e300                1e10  1e+300
 \item{\v{COLUMN}}
    \car{one column, or several as a list, pattern or range (\secref{selecting-columns}). With several columns the test
    must hold for each of them: \v{@bar:tim/gt/4} selects rows where both are greater than 4.
-\: ^ this sentence: candidate_for_box_highlighting
    }
 \item{\v{VALUE}}
    \car{a constant, or \v{:OTHER} for the value in column \v{OTHER} of the same row, as in \v{@bar/gt/:tim}.
@@ -335,17 +337,17 @@ H   1e300                1e10  1e+300
    A few filters take a second value, and the tests for the type of a value, such as \v{@foo/ISNUM}, take none.}
 \end{itemize}
 
-\: candidate_for_box_highlighting
-\par{A row has to pass all filters, unless one of these options is given. They do not apply to
-   assertions, which are checked before the filters of the same stage.
+\begin{box}{{title}{A row has to pass all filters}{colour}{blue}}
+\par{This changes with the options below. They do not apply to assertions, which are checked before the
+   filters of the same stage.
    }
-
 \begin{itemize}{{flow}{compact}{textindent}{10}}
 \item{\v{-o}}
    \car{a row has to pass only one of the \v{@} filters.}
 \item{\v{-s}}
    \car{a row has to pass only one of the \v{@@} filters.}
 \end{itemize}
+\end{box}
 
 \sec2{filt-list}{All pluk filters}
 

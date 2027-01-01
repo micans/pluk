@@ -374,7 +374,7 @@
 \end{itemize}
 
 \par{
-   The colour exists in \html only. In troff the box is its title and then its text,
+   The colour exists in \html only. In troff the box is its title and its text, both
    indented; in Markdown it is a \v{<blockquote>}. So a warning needs a title that says
    so. For a kind of box that is used often, define a macro:
    }

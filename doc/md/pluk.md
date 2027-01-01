@@ -234,10 +234,18 @@ of new columns.
 
 ## FILTERS <a id="filters-and-assertions"></a>
 
-A filter selects rows by testing a column. Tests on text are written with tildes, tests on numbers
-with slashes: `@foo~eq~done` selects rows where column `foo` is the text `done`, `@foo/gt/10`
-rows where it is a number greater than 10. The text tests `=` (equal) and `~` (matches a regular
-expression) are short; a slash in front negates them, `/=` and `/~`.
+A filter selects rows by testing a column.
+
+<blockquote>
+
+**Tildes for text, slashes for numbers**
+
+`@foo~eq~done` selects rows where column `foo` is the text `done`, `@foo/gt/10` rows where
+it is a number greater than 10. Two text tests are written differently: `=` (equal) and `~` (matches a
+regular expression), as in `@foo=done` and `@foo~^do`. Their negations `/=` and `/~` start with a slash,
+but they test text too.
+
+</blockquote>
 
 Filters and assertions come in four flavours. The elements are separated by white space in this
 table for clarity; in use there is none.
@@ -263,8 +271,12 @@ Everything below is written for `@COLUMN OP VALUE` and holds for all four.
   A leading `^` marks a constant explicitly. `VALUE` is %-decoded after that `:` or `^`.
   A few filters take a second value, and the tests for the type of a value, such as `@foo/ISNUM`, take none.
 
-A row has to pass all filters, unless one of these options is given. They do not apply to
-assertions, which are checked before the filters of the same stage.
+<blockquote>
+
+**A row has to pass all filters**
+
+This changes with the options below. They do not apply to assertions, which are checked before the
+filters of the same stage.
 
 - `-o`
 
@@ -272,6 +284,8 @@ assertions, which are checked before the filters of the same stage.
 - `-s`
 
   a row has to pass only one of the `@@` filters.
+
+</blockquote>
 
 ### All pluk filters <a id="filt-list"></a>
 
