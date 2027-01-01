@@ -1006,7 +1006,7 @@ U02   02  02-U  Hld
    absolute path is an error); every file gets the
    header, a row rejected by an \v{@} filter still creates its file; a tally goes to stderr.
    Normally \v{NAME} is of a column that is not output, e.g. \v{NAME:=gene^.txt} will demultiplex
-   over the values in the gene column with a \v{.txt} suffix added. An similar example
+   over the values in the gene column with a \v{.txt} suffix added. A similar example
    is shown in \secref{ex_demux}.
    }
 \item{\v{--demux-dir=PATH}}
@@ -1168,14 +1168,14 @@ Minas Tirith  GND  0.02        1     -1        NA    300
 \par{
    Having to negate and OR filters as above is cumbersome. An easier method is
    to use the assertions directly. Normally a failed assertion leads to end of processing.
-   Use \v{--assert=failed=FILE} to divert all failed rows to file \v{FILE}.
+   Use \v{--assert-failed=FILE} to divert all failed rows to file \v{FILE}.
    }
 \verbatim{
 $ pluk -A --assert-failed=fail.txt @assert@olympics/ISINT @assert@olympics/ge/0 < city.txt
 }
 
 \par{
-   If the data to be processed must be clean and you want to assert this (for example to to halt a pipeline
+   If the data to be processed must be clean and you want to assert this (for example to halt a pipeline
    where the processing is just one of multiple steps), the corresponding invocation is:
    }
 \verbatim{
@@ -1197,12 +1197,15 @@ Minas Tirith  GND  0.02        1     -1        NA      300
 \sec3{*}{ex_demux}{Demuxing and filtering a table to different files}
 
 \par{
-   This uses the same \v{ALLOW} dictionary presence filter as the preceding example. The table is demultiplexed
-   into one table for each country in the \v{country} column, collating all cities in that country.
+   This keeps the rows with an allowed choice, the opposite of the preceding example, here with the choices in
+   a command-line dictionary given the name \v{ALLOW}. The table is demultiplexed
+   into one table for each country in the \v{cc} column, collating all cities in that country.
+   The tally is written to stderr.
    }
 
 \console{
-$ pluk --demux-dir=cc --demux=dmx --cd-ALLOW=summer,winter,both,none -A dmx:=cc^.txt @when~isin~ALLOW < city.txt
+$ mkdir cc
+$ pluk --demux-dir=cc --demux=dmx --cd-ALLOW=summer,winter,both,none -A dmx:=cc^.txt @when~isin~ALLOW < city.txt 2>&1
 pluk: --demux: rows written and filtered per file
 File          Written  Filtered
 cc/CAN.txt    1        0

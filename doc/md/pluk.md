@@ -2,7 +2,7 @@
 
 ## NAME <a id="pluk-name"></a>
 
-pluk — filter rows, select and compute table columns by name
+pluk — filter rows, select and compute table columns by name from tabular data
 
 ## SYNOPSIS <a id="synopsis"></a>
 
@@ -19,13 +19,14 @@ It processes input line-by-line and uses lazy evaluation where possible and thus
 Using column names or indexes as variables it filters rows and columns, updates and computes new columns or
 constructs formatted output from the rows.
 
-This manual describes all functionality of pluk except BAM/SAM support ([pluk-sam(7)](pluk-sam.md)).
+This manual describes all pluk functionality except BAM/SAM support ([pluk-sam(7)](pluk-sam.md)).
 A few examples in this section illustrate several common and useful pluk applications, followed by systematic documentation.
 See [EXAMPLES](#main-examples) for a larger set of examples, use cases and patterns.
 All examples can be run under `doc/data` in the pluk source repository.
 The full option reference is under [OPTIONS](#options), grouped by functionality.
 The operator reference is under [OPERATORS](#operators), also grouped by functionality. The SAM operator
-reference is in [SAM and bio operator summary](pluk-sam.md#sam-operators) in pluk-sam(7).
+reference is in [SAM and bio operator summary](pluk-sam.md#sam-operators) in pluk-sam(7) and available on the command line with `pluk -l sam`.
+Use `pluk -l` for the full reference and `pluk -v needle` to find operators or sections matching `needle`.
 
 ### A few common use cases <a id="descr-common"></a>
 
@@ -106,10 +107,10 @@ Input is processed as follows:
 - 3. Stream (line by line)
 
   - join annotation onto the input row.
-  - run pre-filters (`@@`) and pre-assertions (`@@assert@`) on input and joined values.
+  - run pre-assertions (`@@assert@`) and pre-filters (`@@`) on input and joined values.
   - run compute expressions (`::` / `:=`) to create or update values.
-  - run post-filters (`@`) and post-assertions (`@assert@`) on all available values (input, joined, computed).
-  - emit output (to stdout or demuxed files) or increment row count.
+  - run post-assertions (`@assert@`) and post-filters (`@`) on all available values (input, joined, computed).
+  - emit output (to stdout or demuxed files).
 
 - 4. Summary
 
@@ -137,6 +138,9 @@ compute), these forms work:
 
 A column name that contains a colon (`:`) or starts with a plus sign (`+`)
 needs to have those characters %-encoded ([SYNTAX DETAILS](#concepts)).
+Specifying multiple columns in a filter multiplexes the filter over all
+columns and requires each to pass. Specifying multiple columns in a compute
+pushes all corresponding row values onto the stack.
 
 Accepted forms with headerless input (`-k`):
 
@@ -186,20 +190,16 @@ of new columns.
 
 ## FILTERS <a id="filters-and-assertions"></a>
 
-Filters and assertions come in four flavours
+Filters and assertions come in four flavours. In the table below white space is used in
+the format column to distinguish the different syntactic elements, but is not present in actual usage;
+a typical example is `@foo/gt/10` (select rows where column `foo` is greater than 10).
 
-- `@COLUMN OP VALUE`
-
-  Applied after computes, failure leads to skip.
-- `@assert@COLUMN OP VALUE`
-
-  Applied after computes, failure leads to halt.
-- `@@assert@COLUMN OP VALUE`
-
-  Applied before computes, failure leads to halt.
-- `@@COLUMN OP VALUE`
-
-  Applied before computes, failure leads to skip.
+| Format | Applied | Failure results in |
+|---|---|---|
+| `@assert@COLUMN OP VALUE` | after computes | halt |
+| `@COLUMN OP VALUE` | after computes | skip |
+| `@@assert@COLUMN OP VALUE` | before computes | halt |
+| `@@COLUMN OP VALUE` | before computes | skip |
 
 ### Overview <a id="filt-overview"></a>
 
@@ -236,7 +236,7 @@ and the `/=` synonym for `~ne~` (*strings not equal*).
 
 ### All pluk filters <a id="filt-list"></a>
 
-Filters of the form `@COLUMN OP VALUE`
+Filters of the form `@COLUMN OP VALUE`. Below are the choices for `OP`.
 
 - `/lt/ /le/ /eq/ /ge/ /gt/ /ne/`
 
@@ -295,6 +295,7 @@ Use `--assert-failed=FILE` to write all rows that fail any assertion to `FILE`.
 The latter option changes pluk's behaviour as it keeps processing when assertions fail.
 It can be used for debugging or a similar purpose.
 Both files have the same columns as the output, and a header line if the output has one.
+See [Checking a column for type and value using assertions](#ex_assert_failed) for an example of `--assert-failed=FILE` usage.
 
 ## COMPUTES <a id="computes"></a>
 
@@ -328,17 +329,22 @@ To compute new columns from many columns at once see [SELECTING AND RENAMING](#r
 - `-i` allow a compute to redefine an existing column: an input column once, a computed one
   any number of times. Earlier computes see the old value, later computes and the output
   the new value. `NAME` may be a list, `+REGEX` or range: each column is changed.
-- `__` in `COMP`: the compute's own column, the value being replaced.
+- `:__` in `COMP`: the compute's own column, the value being replaced.
 - `-w` remove white space from filters and computes before reading them, so that they can be
   spaced out, e.g. `-w 'ratio :: bar : tim , div'` (a space in a value is then `%20`).
 
 ## SELECTING AND RENAMING <a id="rename-select"></a>
 
+Computes can be used to rename columns, (optionally) modifying the column at the same time,
+and again optionally retaining both the original column and the modified column.
+The modes for renaming are threefold and can be combined: substring retrieval from the name, addition of a
+prefix, and addition of a suffix. These are available using the syntax described below.
+
 - `P/SELECT/S::...`
 
-  for each column of `SELECT` (`__`), a new column named `P` + name + `S`; `P` or
-  `S` may be empty. With a `+REGEX` as `SELECT`, capture group 1 replaces the name; in
-  this case both can be empty (`/+REGEX/::...`). Without slashes a capture group does not
+  for each column of `SELECT` (`__`), a new column named `P` + name + `S`; Either
+  the prefix `P` or the suffix `S` may be empty. With a `+REGEX` as `SELECT`, capture group 1 replaces the name; in
+  this case both prefix and suffix can be empty (`/+REGEX/::...`). Without slashes a capture group does not
   change the name.
 - `P//SELECT//S::...`
 
@@ -981,6 +987,9 @@ are compressed.
   write each row to the file named by its value in column `NAME`, a relative path (an
   absolute path is an error); every file gets the
   header, a row rejected by an `@` filter still creates its file; a tally goes to stderr.
+  Normally `NAME` is of a column that is not output, e.g. `NAME:=gene^.txt` will demultiplex
+  over the values in the gene column with a `.txt` suffix added. A similar example
+  is shown in [Demuxing and filtering a table to different files](#ex_demux).
 - `--demux-dir=PATH`
 
   make the `--demux` files in `PATH`, which must exist.
@@ -1093,13 +1102,15 @@ Turin         ITA  0.85        130    1         winter  239
 ### List of examples <a id="example_toc"></a>
 
 [Checking a column for type and value, output rows failing the requirements](#ex_ty_va)<br>
+[Checking a column for type and value using assertions](#ex_assert_failed)<br>
 [Checking a column against a list of allowed choices, output rows failing the requirements](#ex_di_fail)<br>
+[Demuxing and filtering a table to different files](#ex_demux)<br>
 [Selection based on dictionary presence](#ex_di_present)<br>
 [Selection based on dictionary absence](#ex_di_absent)<br>
 [Use dictionary values to add a column](#ex_di_addcol)<br>
 [Use dictionary values to add a column with default specified](#ex_di_addcol_default)<br>
-[Joining tables and renaming columns](#ex_join_rn)<br>
-[Staggered joins onto the input of two additional tables](#ex_join_stagger)
+[Joining tables, renaming columns, computes](#ex_join_rn)<br>
+[Staggered join of two additional tables onto the input](#ex_join_stagger)
 
 #### Checking a column for type and value, output rows failing the requirements <a id="ex_ty_va"></a>
 
@@ -1118,6 +1129,23 @@ Havnor        ESE  0.15        30    NA        NA    20
 Minas Tirith  GND  0.02        1     -1        NA    300
 ```
 
+#### Checking a column for type and value using assertions <a id="ex_assert_failed"></a>
+
+Having to negate and OR filters as above is cumbersome. An easier method is
+to use the assertions directly. Normally a failed assertion leads to end of processing.
+Use `--assert-failed=FILE` to divert all failed rows to file `FILE`.
+
+```
+$ pluk -A --assert-failed=fail.txt @assert@olympics/ISINT @assert@olympics/ge/0 < city.txt
+```
+
+If the data to be processed must be clean and you want to assert this (for example to halt a pipeline
+where the processing is just one of multiple steps), the corresponding invocation is:
+
+```
+$ pluk -A @assert@olympics/ISINT @assert@olympics/ge/0 < city.txt
+```
+
 #### Checking a column against a list of allowed choices, output rows failing the requirements <a id="ex_di_fail"></a>
 
 The output lists rows for which the `when` column has unexpected values. A longer list can be
@@ -1129,6 +1157,31 @@ city          cc   population  area  olympics  when    elevation
 Ankh-Morpork  DWD  1.0         130   18        spring  15
 Havnor        ESE  0.15        30    NA        NA      20
 Minas Tirith  GND  0.02        1     -1        NA      300
+```
+
+#### Demuxing and filtering a table to different files <a id="ex_demux"></a>
+
+This keeps the rows with an allowed choice, the opposite of the preceding example, here with the choices in
+a command-line dictionary given the name `ALLOW`. The table is demultiplexed
+into one table for each country in the `cc` column, collating all cities in that country.
+The tally is written to stderr.
+
+```console
+$ mkdir cc
+$ pluk --demux-dir=cc --demux=dmx --cd-ALLOW=summer,winter,both,none -A dmx:=cc^.txt @when~isin~ALLOW < city.txt 2>&1
+pluk: --demux: rows written and filtered per file
+File          Written  Filtered
+cc/CAN.txt    1        0
+cc/CHN.txt    1        0
+cc/DWD.txt    0        1
+cc/ESE.txt    0        1
+cc/FRA.txt    3        0
+cc/GBR.txt    1        0
+cc/GND.txt    0        1
+cc/ITA.txt    3        0
+cc/JPN.txt    3        0
+cc/NLD.txt    1        0
+cc/NOR.txt    2        0
 ```
 
 #### Selection based on dictionary presence <a id="ex_di_present"></a>
@@ -1205,7 +1258,7 @@ Kyoto         JPN  1.45        828    0         none    ___
 ...
 ```
 
-#### Joining tables and renaming columns <a id="ex_join_rn"></a>
+#### Joining tables, renaming columns, computes <a id="ex_join_rn"></a>
 
 In the example below the joined table from [country.txt](../data/country.txt) shares column names `population` and `area` with
 input [city.txt](../data/city.txt). One remedy is to give all column names from the joining table a suffix, in this case `_co`.
@@ -1273,7 +1326,7 @@ Turin         0.85        58.9           130    301340   33.5
 pluk: 3 rows with input NA in a compute
 ```
 
-#### Staggered joins onto the input of two additional tables <a id="ex_join_stagger"></a>
+#### Staggered join of two additional tables onto the input <a id="ex_join_stagger"></a>
 
 In this example the `country` table needs to have a suffix added to column names where disambiguation
 is needed, as before. `country.txt` is joined on the `cc` column in the input.
