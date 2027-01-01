@@ -416,12 +416,28 @@
    with an entry \v{Top}, a link to the top of the page. The CSS variables
    \v{--toc-width} (default 13rem) and \v{--toc-gap} (2.5rem) set the width of the
    contents and the space between contents and text, for example with
-   \v{css_append} set to \v{:root \{ --toc-gap: 3rem; \}}; where the window
+   \v{css_append} set to \v{:root \\\{ --toc-gap: 3rem; \\\}}; where the window
    has no room for a wider gap it is narrowed. In the same way \v{--text-width}
    (46rem; up to about 51rem) sets the width of the text, \v{--text-font} its font and
    \v{--code-font} that of code. The key \v{tocnum} (default 1)
    shows the section numbers in the contents; set it to 0 when the captions
    carry their numbers already.}
+
+\item{\bf{Changing the style}}
+\car{
+   The key \v{css_append} takes variables of the stylesheet and ordinary CSS rules
+   alike. This sets the width of the text with a variable, and the font of the headings,
+   for which there is none, with a rule:}
+
+\verbatim{\:/
+   {css_append}{
+      :root \\\{ --text-width: 42rem; \\\}
+      h1, h2, h3, h4 \\\{ font-family: Georgia, serif; \\\}
+   }}
+
+\car{
+   The value of the key is zoem text, hence \v{\\\{} and \v{\\\}}. A file with plain CSS
+   is included with \v{\{css_append\}\{\\finsert\{my.css\}\}}.}
 
 \item{\bf{Section levels}}
 \car{

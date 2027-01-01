@@ -30,7 +30,7 @@
    --text-font: Georgia, "Times New Roman", serif;
    --code-font: "Courier New", Courier, monospace;
 }
-h1, h2, h3 { font-family: system-ui, sans-serif; }
+h1, h2, h3, h4 { font-family: system-ui, sans-serif; }
 
 /* 3. The width of the text (base.css: 46rem; up to about 51rem). The
  * contents beside the text follow. */

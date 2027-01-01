@@ -443,14 +443,23 @@ proposed order of work.
       --toc-gap, and since 2027-01-01 --text-width (the contents and leftcolumn.css
       follow it), --text-font and --code-font. Candidates, fixed values in base.css at
       present:
-      - the font of the headings; the size of the text; line height;
+      - the size of the text; line height;
       - the size of code relative to the text (0.875em, and 0.85rem in blocks);
       - the strength of the fill (9%) and the border (45%) of a box;
       - the rounding of corners (4px in-text, 6px blocks);
-      - the rule under section headings; the space above headings.
+      - the space above headings.
       Not possible as a variable: the window width at which the contents move beside the
       text (82rem), as media queries do not read variables.
-      A variable is a promise to keep: few and documented is better than many.
+      A variable is a promise to keep: few and documented is better than many. The test
+      (agreed 2027-01-01): a variable earns its place when
+      - one value is used in several places that must agree (--text-width, colours), or
+      - the rule is hard to write without reading base.css (--code-font; the strength of
+        a box, which needs color-mix(), --box and --bg), or
+      - the value differs by situation (light, dark, print).
+      Otherwise the user writes an ordinary rule in css_append. So no variable for the
+      font of the headings (h1, h2, h3, h4 { font-family: .. }) or for the rule under
+      them (h2 { border-bottom: none; }). The strength of a box passes the test, but
+      waits until boxes have been tried in the zoem and mcl pages.
 
    f. Further off, from zengarden-notes.txt: sections wrapped in <section>, which would
       open up most for stylesheets; a documented list of classes. Wrapping changes the
