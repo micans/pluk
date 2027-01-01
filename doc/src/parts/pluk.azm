@@ -1160,31 +1160,10 @@ H   1e300                1e10  1e+300
 \sec{main-examples}{EXAMPLES}
 
 \par{
-   The examples use \file{city.txt}, \file{country.txt}, \file{capital.txt} and \file{currency.txt}.  \v{city.txt} is a
-   table of cities with traits \v{city}, \v{cc} (country code), \v{population}, \v{area}, \v{olympics} (number of times
-   hosting the Olympics), \v{when} (summer or winter Olympics or both) and \v{elevation}.  Three fictional cities,
-   Ankh-Morpork, Havnor and Minas Tirith have been added. Some columns have missing data or weird data (e.g. \v{-1} in
-   the \v{olympics} column).
-   }
-
-\par{
-   The file \file{capital.txt} is a header-less two-column file of cities that are the capitals of their respective countries.
-   The first column is the name of the city, the second is the residence of the head of government.
-   This file will be used as a dictionary, both when using just the keys and when using keys and values.
-   }
-
-\par{
-   The file \file{country.txt} has columns
-   \v{cc}, \v{country}, \v{capital}, \v{currency}, \v{population} and \v{area}.
-   \v{cc} (country code) will be used to join on \v{city.txt}. The columns \v{population} and \v{area} exist in
-   both \v{city.txt} and \v{country.txt} and will require pluk renaming syntax to distinguish between them.
-   }
-
-\par{
-   The file \file{currency.txt} has columns \v{currency}, \v{name}, \v{symbol}, \v{intro_year}, \v{backing} and
-   \v{gold_oz_rate}.  The column \v{currency} will be used to join on \v{country.txt} and illustrate a staggered join
-   from \v{city.txt} to \v{country.txt} to \v{currency.txt}.
-   The file \v{city.txt} is this:
+   All examples read \file{city.txt}, a table of cities with their country code (\v{cc}), population in millions,
+   area in square kilometres, the number of times they hosted the Olympics, whether these were summer or winter Olympics or
+   both, and elevation in metres. Three fictional cities, Ankh-Morpork, Havnor and Minas Tirith, have been added.
+   Some values are missing or weird, such as \v{-1} in the \v{olympics} column.
    }
 
 \console{
@@ -1213,27 +1192,71 @@ Turin         ITA  0.85        130    1         winter  239
 \sec2{example_toc}{List of examples}
 
 \par{
-   \secref{ex_ty_va}\|
+   Checking data\|
    \secref{ex_assert_failed}\|
-   \secref{ex_di_fail}\|
-   \secref{ex_demux}\|
+   \secref{ex_ty_va}\|
+   \secref{ex_di_fail}
+   }
+
+\par{
+   Dictionaries\|
    \secref{ex_di_present}\|
    \secref{ex_di_absent}\|
    \secref{ex_di_addcol}\|
-   \secref{ex_di_addcol_default}\|
+   \secref{ex_di_addcol_default}
+   }
+
+\par{
+   Joining tables\|
    \secref{ex_join_rn}\|
    \secref{ex_join_stagger}
    }
 
-\sec3{*}{ex_ty_va}{Checking a column for type and value, output rows failing the requirements}
 \par{
-   In this case the requirement is first whether the type of the row value in column \v{olympics} is
-   integer and then whether the value is non-negative.
-   This requirement is implemented by an OR on the negation of the described tests, that is,
-   looking for values that are not integer or a value that is integer but negative.
-   The \v{-o} (for OR) option indicates a single successful test is sufficient.
-   The tests are performed in order and short-circuit, so that non-negativity is checked
-   only on integer values.
+   Splitting a table\|
+   \secref{ex_demux}
+   }
+
+\sec2{ex_group_check}{Checking data}
+
+\sec3{*}{ex_assert_failed}{Check the type and value of a column}
+
+\par{
+   The values in column \v{olympics} should be integers, and not negative. Each requirement is an assertion.
+   By default the first row that fails ends processing, for example to halt a pipeline in which this is one of
+   several steps:
+   }
+\console{
+$ pluk -A @assert@olympics/ISINT @assert@olympics/ge/0 < city.txt
+city          cc   population  area   olympics  when    elevation
+Amsterdam     NLD  0.93        219    1         summer  2
+Ankh-Morpork  DWD  1.0         130    18        spring  15
+Beijing       CHN  21.8        16410  2         both    43
+Chamonix      FRA  0.009       116    1         winter  1035
+pluk: assertion @assert@olympics/ISINT failed: column olympics value [NA] at line 6
+}
+
+\par{
+   Use \v{--assert-failed=FILE} to continue instead, and write all rows that fail to \v{FILE}:
+   }
+\console{
+$ pluk -A --assert-failed=fail.txt @assert@olympics/ISINT @assert@olympics/ge/0 < city.txt
+city          cc   population  area   olympics  when    elevation
+Amsterdam     NLD  0.93        219    1         summer  2
+Ankh-Morpork  DWD  1.0         130    18        spring  15
+...
+pluk: 2 rows failed an assertion (written to fail.txt)
+$ cat fail.txt
+city          cc   population  area  olympics  when  elevation
+Havnor        ESE  0.15        30    NA        NA    20
+Minas Tirith  GND  0.02        1     -1        NA    300
+}
+
+\sec3{*}{ex_ty_va}{List only the rows that fail a check}
+\par{
+   This has the same requirements as the previous example, now with filters, so that the output consists of
+   the rows that fail. The tests are negated, and a row is selected if its value is not an integer or is negative.
+   The \v{-o} (for OR) option indicates that a single successful test is sufficient.
    }
 \console{
 $ pluk -Ao @olympics/NOTINT @olympics/lt/0 < city.txt
@@ -1242,28 +1265,9 @@ Havnor        ESE  0.15        30    NA        NA    20
 Minas Tirith  GND  0.02        1     -1        NA    300
 }
 
-\sec3{*}{ex_assert_failed}{Checking a column for type and value using assertions}
-
-\par{
-   Having to negate and OR filters as above is cumbersome. An easier method is
-   to use the assertions directly. Normally a failed assertion leads to end of processing.
-   Use \v{--assert-failed=FILE} to divert all failed rows to file \v{FILE}.
-   }
-\verbatim{
-$ pluk -A --assert-failed=fail.txt @assert@olympics/ISINT @assert@olympics/ge/0 < city.txt
-}
-
-\par{
-   If the data to be processed must be clean and you want to assert this (for example to halt a pipeline
-   where the processing is just one of multiple steps), the corresponding invocation is:
-   }
-\verbatim{
-$ pluk -A @assert@olympics/ISINT @assert@olympics/ge/0 < city.txt
-}
-
-\sec3{*}{ex_di_fail}{Checking a column against a list of allowed choices, output rows failing the requirements}
-\par{The output lists rows for which the \v{when} column has unexpected values. A longer list can be
-   kept in a file and read as a dictionary with \v{--kdict-NAME=FILE}, as in the next example.
+\sec3{*}{ex_di_fail}{List rows with unexpected values}
+\par{The output lists rows for which the \v{when} column has a value other than the four allowed ones. A longer list can be
+   kept in a file and read as a dictionary with \v{--kdict-NAME=FILE}, as in \secref{ex_di_present}.
    }
 \console{
 $ pluk -A @when~notin~summer,winter,both,none < city.txt
@@ -1273,34 +1277,15 @@ Havnor        ESE  0.15        30    NA        NA      20
 Minas Tirith  GND  0.02        1     -1        NA      300
 }
 
-\sec3{*}{ex_demux}{Demuxing and filtering a table to different files}
+\sec2{ex_group_dict}{Dictionaries}
 
 \par{
-   This keeps the rows with an allowed choice, the opposite of the preceding example, here with the choices in
-   a command-line dictionary given the name \v{ALLOW}. The table is demultiplexed
-   into one table for each country in the \v{cc} column, collating all cities in that country.
-   The tally is written to stderr.
+   The file \file{capital.txt} has two columns and no header line: the name of a city that is the capital of its
+   country, and the residence of the head of government. It is used as a dictionary, first with just the keys and then
+   with keys and values.
    }
 
-\console{
-$ mkdir cc
-$ pluk --demux-dir=cc --demux=dmx --cd-ALLOW=summer,winter,both,none -A dmx:=cc^.txt @when~isin~ALLOW < city.txt 2>&1
-pluk: --demux: rows written and filtered per file
-File          Written  Filtered
-cc/CAN.txt    1        0
-cc/CHN.txt    1        0
-cc/DWD.txt    0        1
-cc/ESE.txt    0        1
-cc/FRA.txt    3        0
-cc/GBR.txt    1        0
-cc/GND.txt    0        1
-cc/ITA.txt    3        0
-cc/JPN.txt    3        0
-cc/NLD.txt    1        0
-cc/NOR.txt    2        0
-}
-
-\sec3{*}{ex_di_present}{Selection based on dictionary presence}
+\sec3{*}{ex_di_present}{Select rows with a value that is in a dictionary}
 \par{This selects from \v{city.txt}
    those cities that are also capitals.
    }
@@ -1314,7 +1299,7 @@ Havnor        ESE  0.15        30     NA        NA      20
 ...
 }
 
-\sec3{*}{ex_di_absent}{Selection based on dictionary absence}
+\sec3{*}{ex_di_absent}{Select rows with a value that is not in a dictionary}
 \par{This selects from \v{city.txt}
    those cities that are not also capitals.
    }
@@ -1333,7 +1318,7 @@ Turin        ITA  0.85        130   1         winter  239
 
 \: -- mapping a column using a key-value dictionary (no default) --
 
-\sec3{*}{ex_di_addcol}{Use dictionary values to add a column}
+\sec3{*}{ex_di_addcol}{Add a column from a dictionary}
 \par{
    The values in \v{capital.txt} are used to populate the new column \v{residence}
    using column \v{city} as keys.
@@ -1355,7 +1340,7 @@ Kyoto         JPN  1.45        828    0         none    Kyoto
 }
 
 
-\sec3{*}{ex_di_addcol_default}{Use dictionary values to add a column with default specified}
+\sec3{*}{ex_di_addcol_default}{Add a column from a dictionary, with a default}
 \par{As above the values in \v{capital.txt} are used to populate the new column \v{residence}.
    }
 
@@ -1381,9 +1366,15 @@ Kyoto         JPN  1.45        828    0         none    ___
 }
 
 
-\sec3{*}{ex_join_rn}{Joining tables, renaming columns, computes}
-\par{In the example below the joined table from \file{country.txt} shares column names \v{population} and \v{area} with 
-   input \file{city.txt}. One remedy is to give all column names from the joining table a suffix, in this case \v{_co}.
+\sec2{ex_group_join}{Joining tables}
+
+\par{
+   The file \file{country.txt} has columns \v{cc}, \v{country}, \v{capital}, \v{currency}, \v{population} and \v{area},
+   with the same units as \v{city.txt}. It is joined on the country code \v{cc}.
+   }
+
+\sec3{*}{ex_join_rn}{Join a table, rename columns and compute}
+\par{Both tables have columns \v{population} and \v{area}. One remedy is to give all column names from the joining table a suffix, in this case \v{_co}.
    }
 
 \console{
@@ -1454,8 +1445,10 @@ pluk: 3 rows with input NA in a compute
 }
 
 
-\sec3{*}{ex_join_stagger}{Staggered join of two additional tables onto the input}
+\sec3{*}{ex_join_stagger}{Join a second table on a column of the first}
 \par{
+   The file \file{currency.txt} has columns \v{currency}, \v{name}, \v{symbol}, \v{intro_year}, \v{backing} and
+   \v{gold_oz_rate}. It is joined on the currency found in \v{country.txt}, a staggered join.
    In this example the \v{country} table needs to have a suffix added to column names where disambiguation
    is needed, as before. \v{country.txt} is joined on the \v{cc} column in the input.
    Its \v{currency} column is now available only as \v{currency_co}, hence the \v{currency.txt}
@@ -1476,6 +1469,36 @@ Havnor        Earthsea        NA                   NA           NA
 Kyoto         Japan           Japanese yen         fiat         589500
 Lillehammer   Norway          Norwegian krone      fiat         36177
 ...
+}
+
+\sec2{ex_group_split}{Splitting a table}
+
+\sec3{*}{ex_demux}{Split a table into one file per country}
+
+\par{
+   Each row is written to a file named after its country code. The name is computed in \v{dmx}, which is not
+   output itself. Only rows with an allowed value in column \v{when} are kept, the opposite of
+   \secref{ex_di_fail}, here with the values in a command-line dictionary named \v{ALLOW}.
+   The tally is written to stderr.
+   }
+
+\console{
+$ mkdir cc
+$ pluk --demux-dir=cc --demux=dmx --cdict-ALLOW=summer,winter,both,none \\
+     -A dmx:=cc^.txt @when~isin~ALLOW < city.txt 2>&1
+pluk: --demux: rows written and filtered per file
+File          Written  Filtered
+cc/CAN.txt    1        0
+cc/CHN.txt    1        0
+cc/DWD.txt    0        1
+cc/ESE.txt    0        1
+cc/FRA.txt    3        0
+cc/GBR.txt    1        0
+cc/GND.txt    0        1
+cc/ITA.txt    3        0
+cc/JPN.txt    3        0
+cc/NLD.txt    1        0
+cc/NOR.txt    2        0
 }
 
 

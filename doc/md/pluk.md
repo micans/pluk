@@ -290,7 +290,7 @@ Use `--assert-failed=FILE` to write all rows that fail any assertion to `FILE`.
 The latter option changes pluk's behaviour as it keeps processing when assertions fail.
 It can be used for debugging or a similar purpose.
 Both files have the same columns as the output, and a header line if the output has one.
-See [Checking a column for type and value using assertions](#ex_assert_failed) for an example of `--assert-failed=FILE` usage.
+See [Check the type and value of a column](#ex_assert_failed) for an example of `--assert-failed=FILE` usage.
 
 ## COMPUTES <a id="computes"></a>
 
@@ -1060,7 +1060,7 @@ are compressed.
   header, a row rejected by an `@` filter still creates its file; a tally goes to stderr.
   Normally `NAME` is of a column that is not output, e.g. `NAME:=gene^.txt` will demultiplex
   over the values in the gene column with a `.txt` suffix added. A similar example
-  is shown in [Demuxing and filtering a table to different files](#ex_demux).
+  is shown in [Split a table into one file per country](#ex_demux).
 - `--demux-dir=PATH`
 
   make the `--demux` files in `PATH`, which must exist.
@@ -1129,25 +1129,10 @@ H   1e300                1e10  1e+300
 
 ## EXAMPLES <a id="main-examples"></a>
 
-The examples use [city.txt](../data/city.txt), [country.txt](../data/country.txt), [capital.txt](../data/capital.txt) and [currency.txt](../data/currency.txt). `city.txt` is a
-table of cities with traits `city`, `cc` (country code), `population`, `area`, `olympics` (number of times
-hosting the Olympics), `when` (summer or winter Olympics or both) and `elevation`. Three fictional cities,
-Ankh-Morpork, Havnor and Minas Tirith have been added. Some columns have missing data or weird data (e.g. `-1` in
-the `olympics` column).
-
-The file [capital.txt](../data/capital.txt) is a header-less two-column file of cities that are the capitals of their respective countries.
-The first column is the name of the city, the second is the residence of the head of government.
-This file will be used as a dictionary, both when using just the keys and when using keys and values.
-
-The file [country.txt](../data/country.txt) has columns
-`cc`, `country`, `capital`, `currency`, `population` and `area`.
-`cc` (country code) will be used to join on `city.txt`. The columns `population` and `area` exist in
-both `city.txt` and `country.txt` and will require pluk renaming syntax to distinguish between them.
-
-The file [currency.txt](../data/currency.txt) has columns `currency`, `name`, `symbol`, `intro_year`, `backing` and
-`gold_oz_rate`. The column `currency` will be used to join on `country.txt` and illustrate a staggered join
-from `city.txt` to `country.txt` to `currency.txt`.
-The file `city.txt` is this:
+All examples read [city.txt](../data/city.txt), a table of cities with their country code (`cc`), population in millions,
+area in square kilometres, the number of times they hosted the Olympics, whether these were summer or winter Olympics or
+both, and elevation in metres. Three fictional cities, Ankh-Morpork, Havnor and Minas Tirith, have been added.
+Some values are missing or weird, such as `-1` in the `olympics` column.
 
 ```console
 $ cat city.txt
@@ -1174,26 +1159,62 @@ Turin         ITA  0.85        130    1         winter  239
 
 ### List of examples <a id="example_toc"></a>
 
-[Checking a column for type and value, output rows failing the requirements](#ex_ty_va)<br>
-[Checking a column for type and value using assertions](#ex_assert_failed)<br>
-[Checking a column against a list of allowed choices, output rows failing the requirements](#ex_di_fail)<br>
-[Demuxing and filtering a table to different files](#ex_demux)<br>
-[Selection based on dictionary presence](#ex_di_present)<br>
-[Selection based on dictionary absence](#ex_di_absent)<br>
-[Use dictionary values to add a column](#ex_di_addcol)<br>
-[Use dictionary values to add a column with default specified](#ex_di_addcol_default)<br>
-[Joining tables, renaming columns, computes](#ex_join_rn)<br>
-[Staggered join of two additional tables onto the input](#ex_join_stagger)
+Checking data<br>
+[Check the type and value of a column](#ex_assert_failed)<br>
+[List only the rows that fail a check](#ex_ty_va)<br>
+[List rows with unexpected values](#ex_di_fail)
 
-#### Checking a column for type and value, output rows failing the requirements <a id="ex_ty_va"></a>
+Dictionaries<br>
+[Select rows with a value that is in a dictionary](#ex_di_present)<br>
+[Select rows with a value that is not in a dictionary](#ex_di_absent)<br>
+[Add a column from a dictionary](#ex_di_addcol)<br>
+[Add a column from a dictionary, with a default](#ex_di_addcol_default)
 
-In this case the requirement is first whether the type of the row value in column `olympics` is
-integer and then whether the value is non-negative.
-This requirement is implemented by an OR on the negation of the described tests, that is,
-looking for values that are not integer or a value that is integer but negative.
-The `-o` (for OR) option indicates a single successful test is sufficient.
-The tests are performed in order and short-circuit, so that non-negativity is checked
-only on integer values.
+Joining tables<br>
+[Join a table, rename columns and compute](#ex_join_rn)<br>
+[Join a second table on a column of the first](#ex_join_stagger)
+
+Splitting a table<br>
+[Split a table into one file per country](#ex_demux)
+
+### Checking data <a id="ex_group_check"></a>
+
+#### Check the type and value of a column <a id="ex_assert_failed"></a>
+
+The values in column `olympics` should be integers, and not negative. Each requirement is an assertion.
+By default the first row that fails ends processing, for example to halt a pipeline in which this is one of
+several steps:
+
+```console
+$ pluk -A @assert@olympics/ISINT @assert@olympics/ge/0 < city.txt
+city          cc   population  area   olympics  when    elevation
+Amsterdam     NLD  0.93        219    1         summer  2
+Ankh-Morpork  DWD  1.0         130    18        spring  15
+Beijing       CHN  21.8        16410  2         both    43
+Chamonix      FRA  0.009       116    1         winter  1035
+pluk: assertion @assert@olympics/ISINT failed: column olympics value [NA] at line 6
+```
+
+Use `--assert-failed=FILE` to continue instead, and write all rows that fail to `FILE`:
+
+```console
+$ pluk -A --assert-failed=fail.txt @assert@olympics/ISINT @assert@olympics/ge/0 < city.txt
+city          cc   population  area   olympics  when    elevation
+Amsterdam     NLD  0.93        219    1         summer  2
+Ankh-Morpork  DWD  1.0         130    18        spring  15
+...
+pluk: 2 rows failed an assertion (written to fail.txt)
+$ cat fail.txt
+city          cc   population  area  olympics  when  elevation
+Havnor        ESE  0.15        30    NA        NA    20
+Minas Tirith  GND  0.02        1     -1        NA    300
+```
+
+#### List only the rows that fail a check <a id="ex_ty_va"></a>
+
+This has the same requirements as the previous example, now with filters, so that the output consists of
+the rows that fail. The tests are negated, and a row is selected if its value is not an integer or is negative.
+The `-o` (for OR) option indicates that a single successful test is sufficient.
 
 ```console
 $ pluk -Ao @olympics/NOTINT @olympics/lt/0 < city.txt
@@ -1202,27 +1223,10 @@ Havnor        ESE  0.15        30    NA        NA    20
 Minas Tirith  GND  0.02        1     -1        NA    300
 ```
 
-#### Checking a column for type and value using assertions <a id="ex_assert_failed"></a>
+#### List rows with unexpected values <a id="ex_di_fail"></a>
 
-Having to negate and OR filters as above is cumbersome. An easier method is
-to use the assertions directly. Normally a failed assertion leads to end of processing.
-Use `--assert-failed=FILE` to divert all failed rows to file `FILE`.
-
-```
-$ pluk -A --assert-failed=fail.txt @assert@olympics/ISINT @assert@olympics/ge/0 < city.txt
-```
-
-If the data to be processed must be clean and you want to assert this (for example to halt a pipeline
-where the processing is just one of multiple steps), the corresponding invocation is:
-
-```
-$ pluk -A @assert@olympics/ISINT @assert@olympics/ge/0 < city.txt
-```
-
-#### Checking a column against a list of allowed choices, output rows failing the requirements <a id="ex_di_fail"></a>
-
-The output lists rows for which the `when` column has unexpected values. A longer list can be
-kept in a file and read as a dictionary with `--kdict-NAME=FILE`, as in the next example.
+The output lists rows for which the `when` column has a value other than the four allowed ones. A longer list can be
+kept in a file and read as a dictionary with `--kdict-NAME=FILE`, as in [Select rows with a value that is in a dictionary](#ex_di_present).
 
 ```console
 $ pluk -A @when~notin~summer,winter,both,none < city.txt
@@ -1232,32 +1236,13 @@ Havnor        ESE  0.15        30    NA        NA      20
 Minas Tirith  GND  0.02        1     -1        NA      300
 ```
 
-#### Demuxing and filtering a table to different files <a id="ex_demux"></a>
+### Dictionaries <a id="ex_group_dict"></a>
 
-This keeps the rows with an allowed choice, the opposite of the preceding example, here with the choices in
-a command-line dictionary given the name `ALLOW`. The table is demultiplexed
-into one table for each country in the `cc` column, collating all cities in that country.
-The tally is written to stderr.
+The file [capital.txt](../data/capital.txt) has two columns and no header line: the name of a city that is the capital of its
+country, and the residence of the head of government. It is used as a dictionary, first with just the keys and then
+with keys and values.
 
-```console
-$ mkdir cc
-$ pluk --demux-dir=cc --demux=dmx --cd-ALLOW=summer,winter,both,none -A dmx:=cc^.txt @when~isin~ALLOW < city.txt 2>&1
-pluk: --demux: rows written and filtered per file
-File          Written  Filtered
-cc/CAN.txt    1        0
-cc/CHN.txt    1        0
-cc/DWD.txt    0        1
-cc/ESE.txt    0        1
-cc/FRA.txt    3        0
-cc/GBR.txt    1        0
-cc/GND.txt    0        1
-cc/ITA.txt    3        0
-cc/JPN.txt    3        0
-cc/NLD.txt    1        0
-cc/NOR.txt    2        0
-```
-
-#### Selection based on dictionary presence <a id="ex_di_present"></a>
+#### Select rows with a value that is in a dictionary <a id="ex_di_present"></a>
 
 This selects from `city.txt`
 those cities that are also capitals.
@@ -1272,7 +1257,7 @@ Havnor        ESE  0.15        30     NA        NA      20
 ...
 ```
 
-#### Selection based on dictionary absence <a id="ex_di_absent"></a>
+#### Select rows with a value that is not in a dictionary <a id="ex_di_absent"></a>
 
 This selects from `city.txt`
 those cities that are not also capitals.
@@ -1290,7 +1275,7 @@ Sapporo      JPN  1.97        1121  1         winter  26
 Turin        ITA  0.85        130   1         winter  239
 ```
 
-#### Use dictionary values to add a column <a id="ex_di_addcol"></a>
+#### Add a column from a dictionary <a id="ex_di_addcol"></a>
 
 The values in `capital.txt` are used to populate the new column `residence`
 using column `city` as keys.
@@ -1310,7 +1295,7 @@ Kyoto         JPN  1.45        828    0         none    Kyoto
 ...
 ```
 
-#### Use dictionary values to add a column with default specified <a id="ex_di_addcol_default"></a>
+#### Add a column from a dictionary, with a default <a id="ex_di_addcol_default"></a>
 
 As above the values in `capital.txt` are used to populate the new column `residence`.
 
@@ -1331,10 +1316,14 @@ Kyoto         JPN  1.45        828    0         none    ___
 ...
 ```
 
-#### Joining tables, renaming columns, computes <a id="ex_join_rn"></a>
+### Joining tables <a id="ex_group_join"></a>
 
-In the example below the joined table from [country.txt](../data/country.txt) shares column names `population` and `area` with
-input [city.txt](../data/city.txt). One remedy is to give all column names from the joining table a suffix, in this case `_co`.
+The file [country.txt](../data/country.txt) has columns `cc`, `country`, `capital`, `currency`, `population` and `area`,
+with the same units as `city.txt`. It is joined on the country code `cc`.
+
+#### Join a table, rename columns and compute <a id="ex_join_rn"></a>
+
+Both tables have columns `population` and `area`. One remedy is to give all column names from the joining table a suffix, in this case `_co`.
 
 ```console
 $ pluk --join^cc'/+.*/'_co=country.txt city area population '+(population|area)_co' < city.txt
@@ -1399,8 +1388,10 @@ Turin         0.85        58.9           130    301340   33.5
 pluk: 3 rows with input NA in a compute
 ```
 
-#### Staggered join of two additional tables onto the input <a id="ex_join_stagger"></a>
+#### Join a second table on a column of the first <a id="ex_join_stagger"></a>
 
+The file [currency.txt](../data/currency.txt) has columns `currency`, `name`, `symbol`, `intro_year`, `backing` and
+`gold_oz_rate`. It is joined on the currency found in `country.txt`, a staggered join.
 In this example the `country` table needs to have a suffix added to column names where disambiguation
 is needed, as before. `country.txt` is joined on the `cc` column in the input.
 Its `currency` column is now available only as `currency_co`, hence the `currency.txt`
@@ -1420,6 +1411,34 @@ Havnor        Earthsea        NA                   NA           NA
 Kyoto         Japan           Japanese yen         fiat         589500
 Lillehammer   Norway          Norwegian krone      fiat         36177
 ...
+```
+
+### Splitting a table <a id="ex_group_split"></a>
+
+#### Split a table into one file per country <a id="ex_demux"></a>
+
+Each row is written to a file named after its country code. The name is computed in `dmx`, which is not
+output itself. Only rows with an allowed value in column `when` are kept, the opposite of
+[List rows with unexpected values](#ex_di_fail), here with the values in a command-line dictionary named `ALLOW`.
+The tally is written to stderr.
+
+```console
+$ mkdir cc
+$ pluk --demux-dir=cc --demux=dmx --cdict-ALLOW=summer,winter,both,none \
+     -A dmx:=cc^.txt @when~isin~ALLOW < city.txt 2>&1
+pluk: --demux: rows written and filtered per file
+File          Written  Filtered
+cc/CAN.txt    1        0
+cc/CHN.txt    1        0
+cc/DWD.txt    0        1
+cc/ESE.txt    0        1
+cc/FRA.txt    3        0
+cc/GBR.txt    1        0
+cc/GND.txt    0        1
+cc/ITA.txt    3        0
+cc/JPN.txt    3        0
+cc/NLD.txt    1        0
+cc/NOR.txt    2        0
 ```
 
 ## EXIT STATUS AND DIAGNOSTICS <a id="messages-and-reports"></a>
