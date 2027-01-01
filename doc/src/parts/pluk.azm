@@ -233,9 +233,15 @@
 
 \sec{filters-and-assertions}{FILTERS}
 
-\par{Filters and assertions come in four flavours. In the table below white space is used in
-   the format column to distinguish the different syntactic elements, but is not present in actual usage;
-   a typical example is \v{@foo/gt/10} (select rows where column \v{foo} is greater than 10).
+\: candidate_for_box_highlighting: tildes and slashes.
+\par{A filter selects rows by testing a column. Tests on text are written with tildes, tests on numbers
+   with slashes: \v{@foo~eq~done} selects rows where column \v{foo} is the text \v{done}, \v{@foo/gt/10}
+   rows where it is a number greater than 10. The text tests \v{=} (equal) and \v{~} (matches a regular
+   expression) are short; a slash in front negates them, \v{/=} and \v{/~}.
+   }
+
+\par{Filters and assertions come in four flavours. The elements are separated by white space in this
+   table for clarity; in use there is none.
    }
 
 \begin{table}{{spec}{{l}{l}{l}}}
@@ -254,48 +260,34 @@
 \: \item{\v{@@COLUMN OP VALUE}}           \car{Applied before computes, failure leads to skip.}
 \: \end{itemize}
 
-\sec2{filt-overview}{Overview}
-
-\par{The description below uses \v{@COLUMN OP VALUE}, without repeating its meaning
-   for the three other variants (assertions and pre-filtering).
-   Filters applied before compute (\v{@@}) have access only to input columns including
-   joined annotation. Filters applied after compute have access to all input columns,
-   joined annotation, and computed values, whether output or not.
+\par{Filters applied before computes (\v{@@}) can use the input columns, joined columns included.
+   Filters applied after computes (\v{@}) can also use the computed values, whether these are output or not.
+   Everything below is written for \v{@COLUMN OP VALUE} and holds for all four.
    }
 
-\par{\v{VALUE} is a constant, or \v{:OTHER} for the value in column \v{OTHER} of the
-   same row; a leading \v{^} marks a constant explicitly. \v{VALUE} is %-decoded after that
-   \v{:} or \v{^}. A \v{COLUMN} that names several columns (list, pattern, range) passes when
-   each passes.
+\begin{itemize}{{flow}{cascade}}
+\item{\v{COLUMN}}
+   \car{one column, or several as a list, pattern or range (\secref{selecting-columns}). With several columns the test
+   must hold for each of them: \v{@bar:tim/gt/4} selects rows where both are greater than 4.
 \: ^ this sentence: candidate_for_box_highlighting
    }
+\item{\v{VALUE}}
+   \car{a constant, or \v{:OTHER} for the value in column \v{OTHER} of the same row, as in \v{@bar/gt/:tim}.
+   A leading \v{^} marks a constant explicitly. \v{VALUE} is %-decoded after that \v{:} or \v{^}.
+   A few filters take a second value, and the tests for the type of a value, such as \v{@foo/ISNUM}, take none.}
+\end{itemize}
 
 \: candidate_for_box_highlighting
-\par{
-   With option \v{-o} only a single
-   successful filter is needed for acceptance for regular (post-) filters, with \v{-s} only a
-   single successful filter is needed for acceptance for pre-filters. These options do not apply
-   to assertions, which are checked before the filters of the same stage.
+\par{A row has to pass all filters, unless one of these options is given. They do not apply to
+   assertions, which are checked before the filters of the same stage.
    }
 
-\sec2{filt-syntax}{Syntax}
-
-\par{
-   The majority of filters are tripartite of the shape \v{@COLUMN OP VALUE} (written without spaces, note
-   that \v{VALUE} may have the form \v{:OTHER} with the value taken from column \v{OTHER}).
-   Three filters and their negations take a fourth \v{VALUE2} element.
-   These are for testing dictionary values and numeric proximity and are described separately.
-   Two filters and their negations are of the shape \v{@COLUMN OP}.
-   These are for testing type membership and are described last.}
-
-\: candidate_for_box_highlighting.
-\par{
-   Filters that perform tests on strings are sign-posted by tildes, e.g. \v{@foo~eq~done}
-   or \v{@bar~isin~MYSET}. Filters that perform tests on numbers are sign-posted by forward slash
-   characters, e.g. \v{@zut/gt/10} or \v{@zut/ISNUM}.
-   The slash character is overloaded to indicate negation in the \v{/~} regex test (\it{does not match})
-   and the \v{/=} synonym for \v{~ne~} (\it{strings not equal}).
-   }
+\begin{itemize}{{flow}{compact}{textindent}{10}}
+\item{\v{-o}}
+   \car{a row has to pass only one of the \v{@} filters.}
+\item{\v{-s}}
+   \car{a row has to pass only one of the \v{@@} filters.}
+\end{itemize}
 
 \sec2{filt-list}{All pluk filters}
 

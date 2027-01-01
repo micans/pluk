@@ -190,9 +190,13 @@ of new columns.
 
 ## FILTERS <a id="filters-and-assertions"></a>
 
-Filters and assertions come in four flavours. In the table below white space is used in
-the format column to distinguish the different syntactic elements, but is not present in actual usage;
-a typical example is `@foo/gt/10` (select rows where column `foo` is greater than 10).
+A filter selects rows by testing a column. Tests on text are written with tildes, tests on numbers
+with slashes: `@foo~eq~done` selects rows where column `foo` is the text `done`, `@foo/gt/10`
+rows where it is a number greater than 10. The text tests `=` (equal) and `~` (matches a regular
+expression) are short; a slash in front negates them, `/=` and `/~`.
+
+Filters and assertions come in four flavours. The elements are separated by white space in this
+table for clarity; in use there is none.
 
 | Format | Applied | Failure results in |
 |---|---|---|
@@ -201,38 +205,29 @@ a typical example is `@foo/gt/10` (select rows where column `foo` is greater tha
 | `@@assert@COLUMN OP VALUE` | before computes | halt |
 | `@@COLUMN OP VALUE` | before computes | skip |
 
-### Overview <a id="filt-overview"></a>
+Filters applied before computes (`@@`) can use the input columns, joined columns included.
+Filters applied after computes (`@`) can also use the computed values, whether these are output or not.
+Everything below is written for `@COLUMN OP VALUE` and holds for all four.
 
-The description below uses `@COLUMN OP VALUE`, without repeating its meaning
-for the three other variants (assertions and pre-filtering).
-Filters applied before compute (`@@`) have access only to input columns including
-joined annotation. Filters applied after compute have access to all input columns,
-joined annotation, and computed values, whether output or not.
+- `COLUMN`
 
-`VALUE` is a constant, or `:OTHER` for the value in column `OTHER` of the
-same row; a leading `^` marks a constant explicitly. `VALUE` is %-decoded after that
-`:` or `^`. A `COLUMN` that names several columns (list, pattern, range) passes when
-each passes.
+  one column, or several as a list, pattern or range ([COLUMNS](#selecting-columns)). With several columns the test
+  must hold for each of them: `@bar:tim/gt/4` selects rows where both are greater than 4.
+- `VALUE`
 
-With option `-o` only a single
-successful filter is needed for acceptance for regular (post-) filters, with `-s` only a
-single successful filter is needed for acceptance for pre-filters. These options do not apply
-to assertions, which are checked before the filters of the same stage.
+  a constant, or `:OTHER` for the value in column `OTHER` of the same row, as in `@bar/gt/:tim`.
+  A leading `^` marks a constant explicitly. `VALUE` is %-decoded after that `:` or `^`.
+  A few filters take a second value, and the tests for the type of a value, such as `@foo/ISNUM`, take none.
 
-### Syntax <a id="filt-syntax"></a>
+A row has to pass all filters, unless one of these options is given. They do not apply to
+assertions, which are checked before the filters of the same stage.
 
-The majority of filters are tripartite of the shape `@COLUMN OP VALUE` (written without spaces, note
-that `VALUE` may have the form `:OTHER` with the value taken from column `OTHER`).
-Three filters and their negations take a fourth `VALUE2` element.
-These are for testing dictionary values and numeric proximity and are described separately.
-Two filters and their negations are of the shape `@COLUMN OP`.
-These are for testing type membership and are described last.
+- `-o`
 
-Filters that perform tests on strings are sign-posted by tildes, e.g. `@foo~eq~done`
-or `@bar~isin~MYSET`. Filters that perform tests on numbers are sign-posted by forward slash
-characters, e.g. `@zut/gt/10` or `@zut/ISNUM`.
-The slash character is overloaded to indicate negation in the `/~` regex test (*does not match*)
-and the `/=` synonym for `~ne~` (*strings not equal*).
+  a row has to pass only one of the `@` filters.
+- `-s`
+
+  a row has to pass only one of the `@@` filters.
 
 ### All pluk filters <a id="filt-list"></a>
 
