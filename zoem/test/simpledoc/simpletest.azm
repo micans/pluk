@@ -47,6 +47,12 @@ a recipe block
 
 \center{Centred text.}
 
+\begin{box}{{title}{A box}{colour}{green}}
+\par{The environment of aephea2/base.zmm.}
+\end{box}
+
+\div{box}{\par{The class alone: a neutral box.}}
+
 \sec1{tables}{A table}
 
 \begin{table}{{spec}{{l}{r}}}

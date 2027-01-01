@@ -337,6 +337,53 @@
    \\set{{dict}{itemize}}{$align}{right}
    \\set{{dict}{itemize}}{$itemcount}{30}}
 
+\sec{box}{THE BOX ENVIRONMENT}
+\par{
+   A box makes a paragraph, or several blocks, stand out from the text around it.
+   }
+
+\verbatim{\:/
+   \\begin{box}{{title}{Added in version 2}{colour}{blue}}
+   \\par{This option did not exist before.}
+   \\end{box}}
+
+\par{This gives:}
+
+\begin{box}{{title}{Added in version 2}{colour}{blue}}
+\par{This option did not exist before.}
+\end{box}
+
+\par{
+   A box can hold paragraphs, lists, verbatim blocks and other boxes, and it can be used
+   in a list item. Both keys are optional.
+   }
+
+\begin{itemize}{{flow}{cascade}{interitem}{1}}
+\item{\v{title}}
+\car{
+   Printed in bold above the text. Without it the box has no title.}
+
+\item{\v{colour}}
+\car{
+   One of \v{blue}, \v{green}, \v{amber}, \v{red} and \v{grey}, or any CSS colour, such
+   as \v{#8a2be2} or \v{teal}. Without it the box is neutral. The fill, the border and the
+   title are derived from this one colour, in light and in dark mode. The five names
+   are the CSS variables \v{--box-blue} and so on, which a stylesheet can change.
+   A word that is not a colour, such as a misspelt name, is not reported; the box then
+   has no fill.}
+\end{itemize}
+
+\par{
+   The colour exists in \html only. In troff the box is its title and then its text,
+   indented; in Markdown it is a \v{<blockquote>}. So a warning needs a title that says
+   so. For a kind of box that is used often, define a macro:
+   }
+
+\verbatim{\:/
+   \\def{warning#1}{
+      \\begin{box}{{title}{Warning}{colour}{red}}\\par{\\1}\\end{box}
+   }}
+
 \sec{spacing}{THE SPACING ENVIRONMENT}
 \par{
    Its syntax is identical to that of the \it{itemize} environment.
@@ -461,13 +508,17 @@
 \items{
    {\defmac{m1}{m#1}}
    {\defmac{vq1}{vq#1}}
+   {\defmac{vb1}{vb#1}}
    {\defmac{em1}{em#1}}
    {\defmac{strong1}{strong#1}}
    {\defmac{sc1}{sc#1}}
 }
 \car{
    \mc{m#1} is code like \mc{v#1}, and so is \mc{vq#1}, which troff puts in
-   single quotes. In Markdown all code macros behave as \mc{v#1}: code that
+   single quotes. \mc{vb#1} is code that stands out: in a box in \html
+   (\v{<code class="boxed">}), bold in troff. Use it where a name is introduced or
+   defined, normally once per entry, and \mc{v#1} elsewhere.
+   In Markdown all code macros behave as \mc{v#1}: code that
    contains a backtick is enclosed in double backticks.
    \mc{em#1} and \mc{strong#1} mark emphasis and strong emphasis (\v{<em>} and
    \v{<strong>} in \html, italic and bold elsewhere). \mc{sc#1} sets small capitals
@@ -529,6 +580,15 @@
    ids. The default stylesheet, \v{aephea2/base.css}, gives a quiet modern look:
    system fonts, a text column of limited width, shaded code blocks, a dark mode
    and a print style.}
+
+\item{\bf{Code that stands out}}
+\car{
+   The macro \mc{vb#1}, for a name where it is introduced (see MACROS).}
+
+\item{\bf{Boxes}}
+\car{
+   The environment \v{box}, a block that stands out, with an optional title and
+   colour (see THE BOX ENVIRONMENT).}
 
 \item{\bf{Lists}}
 \car{
@@ -616,8 +676,10 @@
 
 \item{\bf{Nesting}}
 \car{
-   Do not nest \mc{bf#1}, \mc{it#1}, \mc{tt#1}, or \mc{v#1} macros if troff is
-   among the output devices. It will yield unexpected results.
+   Do not nest \mc{bf#1}, \mc{it#1}, \mc{tt#1}, \mc{v#1}, or \mc{vb#1} macros if
+   troff is among the output devices. It will yield unexpected results: the text
+   that follows can stay in the inner font. The text of a link (\mc{lref#2} and
+   the like) is italic in troff, so this holds for these macros inside a link too.
    }
 
 \intermezzo{The rest of this list pertains to the \it{itemize} environment.}

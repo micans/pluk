@@ -1,0 +1,110 @@
+\: Test page for the box environment (aephea2/base.zmm): each colour of the palette, a
+\: CSS colour, no title, no colour, blocks inside, a box in a list item and a box in a
+\: box, and a document's own macro for one kind of box.
+
+\import{pud2/man.zmm}
+
+\begin{pud::man}{
+   {name}{boxtest}
+   {html_title}{Box test}
+   {author}{Stijn van Dongen}
+   {section}{7}
+   {year}{}
+   {month}{}
+   {day}{}
+   {tag}{test}
+   {css_link}{base.css}
+}
+
+\${html}{\"pud::man::maketoc"}
+
+\sec{name}{NAME}
+\NAME{boxtest}{boxes}
+
+\sec{plain}{Without a colour}
+
+\par{A paragraph before the box.}
+
+\begin{box}
+\par{No title and no colour: a neutral box around a paragraph, long enough to wrap onto
+   a second line so that the indent can be seen.}
+\end{box}
+
+\par{A paragraph between the boxes.}
+
+\begin{box}{{title}{Added in version 26.04}}
+\par{A title, no colour. With \v{code}, \vb{boxed code} and a \lref{tabletest.html}{link}.}
+\end{box}
+
+\sec{palette}{The palette}
+
+\begin{box}{{title}{Blue}{colour}{blue}}
+\par{See \v{branch} and \vb{--sam-seqmiss=skip}, and a \lref{tabletest.html}{link}.}
+\end{box}
+
+\begin{box}{{title}{Green}{colour}{green}}
+\par{See \v{branch} and \vb{--sam-seqmiss=skip}, and a \lref{tabletest.html}{link}.}
+\end{box}
+
+\begin{box}{{title}{Amber}{colour}{amber}}
+\par{See \v{branch} and \vb{--sam-seqmiss=skip}, and a \lref{tabletest.html}{link}.}
+\end{box}
+
+\begin{box}{{title}{Red}{colour}{red}}
+\par{See \v{branch} and \vb{--sam-seqmiss=skip}, and a \lref{tabletest.html}{link}.}
+\end{box}
+
+\begin{box}{{title}{Grey}{colour}{grey}}
+\par{See \v{branch} and \vb{--sam-seqmiss=skip}, and a \lref{tabletest.html}{link}.}
+\end{box}
+
+\sec{css}{A CSS colour}
+
+\begin{box}{{title}{#8a2be2}{colour}{#8a2be2}}
+\par{Any CSS colour.}
+\end{box}
+
+\begin{box}{{colour}{rgb(0, 128, 128)}}
+\par{A colour and no title.}
+\end{box}
+
+\sec{blocks}{Blocks in a box}
+
+\begin{box}{{title}{With \v{code} in the title}{colour}{amber}}
+\par{A first paragraph.}
+\begin{itemize}{{flow}{compact}{textindent}{8}}
+\item{\v{-q}}
+   A labelled item.
+\item{\v{-v}}
+   Another.
+\end{itemize}
+\verbatim{
+$ pluk -q a b < file.txt
+}
+\par{A last paragraph.}
+\end{box}
+
+\par{A box in a list item, and a neutral box in a box:}
+
+\begin{itemize}{{flow}{cascade}{interitem}{1}}
+\item{\v{--first}}
+   \car{An item with a box.}
+\begin{box}{{title}{Note}{colour}{blue}}
+\par{The outer box.}
+\begin{box}
+\par{The inner box, neutral.}
+\end{box}
+\end{box}
+\item{\v{--second}}
+   \car{The next item, at the indent of the first.}
+\end{itemize}
+
+\sec{own}{A macro of the document}
+
+\def{warning#1}{\begin{box}{{title}{Warning}{colour}{red}}\par{\1}\end{box}}
+
+\warning{Written as \v{\\warning\{..\}}.}
+
+\par{A paragraph after the box.}
+
+\end{pud::man}

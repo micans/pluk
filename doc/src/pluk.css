@@ -19,6 +19,11 @@
    --code-border: #d6dce2;
    --rule:        #d6dce2;
    --head-bg:     #f6f8fa;
+   --box-blue:    #1f6fd6;   /* the colours of boxes */
+   --box-green:   #1a7f37;
+   --box-amber:   #a86a00;
+   --box-red:     #cf222e;
+   --box-grey:    #6e7781;
    --toc-width:   13rem;     /* the contents beside the text, and the space between */
    --toc-gap:     2.5rem;
 }
@@ -34,6 +39,11 @@
       --code-border: #343c47;
       --rule:        #343c47;
       --head-bg:     #1a2029;
+      --box-blue:    #58a6ff;
+      --box-green:   #3fb950;
+      --box-amber:   #d29922;
+      --box-red:     #f85149;
+      --box-grey:    #8b949e;
    }
 }
 
@@ -92,6 +102,12 @@ tt, code {
    border-radius: 4px;
 }
 a tt, a code { background: none; padding: 0; }
+/* \vb: code that stands out, a name where it is introduced; also inside a link. */
+code.boxed {
+   padding: 0.1em 0.3em;
+   background: var(--bg);
+   border: 1px solid var(--code-border);
+}
 
 /* Console blocks: shaded, bordered, scrolling sideways rather than wrapping. */
 pre {
@@ -104,6 +120,34 @@ pre {
    background: var(--code-bg);
    border: 1px solid var(--code-border);
    border-radius: 6px;
+}
+
+/* Boxes (base.zmm's box environment; also \div{box}): a block that stands out. --box is
+ * its colour, set per box (key colour) and neutral otherwise; the fill, the border and
+ * the title are mixed from it and the page's own colours, and so follow dark mode. A
+ * browser without color-mix() shows the neutral box of the first rule. */
+div.box {
+   --box: var(--box-grey);
+   margin: 1.2em 0;
+   padding: 0.75em 1em;
+   background: var(--code-bg);
+   border: 1px solid var(--code-border);
+   border-radius: 6px;
+}
+div.box > :first-child { margin-top: 0; }
+div.box > :last-child  { margin-bottom: 0; }
+p.boxtitle { margin: 0 0 0.4em; font-weight: 600; }
+p.boxtitle + p { margin-top: 0; }
+@supports (color: color-mix(in srgb, red 50%, blue)) {
+   div.box {
+      background: color-mix(in srgb, var(--box) 9%, var(--bg));
+      border-color: color-mix(in srgb, var(--box) 45%, var(--bg));
+   }
+   p.boxtitle { color: color-mix(in srgb, var(--box) 75%, var(--fg)); }
+   /* In-text code: a tint that shows on any fill. */
+   div.box :not(a) > code:not(.boxed) {
+      background: color-mix(in srgb, var(--fg) 8%, transparent);
+   }
 }
 
 /* Paragraphs (base.zmm: par, car, cpar, ccar). A carry-on paragraph continues the
@@ -283,6 +327,7 @@ h3.faqsec { text-align: center; }
    }
    body { max-width: none; padding: 0; font-size: 10.5pt; }
    pre { white-space: pre-wrap; overflow: visible; break-inside: avoid; }
+   div.box { break-inside: avoid; }
    nav.toc { position: static; }
    h2, h3 { break-after: avoid; }
    table { display: table; }

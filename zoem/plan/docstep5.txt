@@ -244,13 +244,37 @@ proposed order of work.
       read as quotes to be typed. To document: \vb where a name is introduced or
       defined, normally once per entry, \v elsewhere. A line in a test page; pluk's
       text only after the user has seen it in a browser.
-   d. An environment note in aephea2/base.zmm (so for pud2 and simpledocument): keys
-      $type (info, warning) and $title. HTML: a tinted, bordered div, classes note
-      and note-TYPE, colours as variables (dark mode, print), the icon drawn by CSS
-      and so not copied with the text. Roff: bold title, indented body, no outline
-      (tbl or drawing requests; mandoc). Markdown: a blockquote with a bold title
-      (GitHub's '> [!NOTE]' has fixed titles and shows literally elsewhere). With a
-      test page and documentation.
+      DONE 2027-01-01: the macro in the three devices, code.boxed in base.css and
+      pluk.css, a paragraph in test/styletest.azm, documented in aephea2-base. Not
+      used in pluk's text yet. Check: make smoke and pluk's doc check clean.
+      Found on the way, not changed: in roff \vb or \v inside a link (\lref{..}{\v{..}})
+      gives \fI\f[CR]..\fP\fP, and as \fP remembers one font, the text after the link
+      stays in the inner font (with \v not visible in a terminal, with \vb bold).
+      Documented under Nesting in aephea2-base.
+   d. An environment box in aephea2/base.zmm (so for pud2 and simpledocument), a
+      display box that makes a paragraph (or any blocks: lists, verbatim) stand out,
+      whatever the reason; the block of the Nextflow page ('Added in version 26.04')
+      without its fixed types. Redefined with the user 2027-01-01 (was: note, with
+      types info and warning; these are now uses of box, by a document's own macros).
+      Keys, all optional: $title; $colour, a name of a small palette (blue, green,
+      amber, red, grey: CSS variables with light and dark values) or any CSS colour;
+      empty is neutral. Fill, border and title colour are derived from the one colour
+      with color-mix(), from the page's own colours, so dark mode follows; without
+      color-mix() the box is neutral. No icon for now. Colour is HTML only, so the
+      title must carry the message. Roff: bold title, indented body, no outline (tbl
+      or drawing requests; mandoc). Markdown: a blockquote with a bold title. The
+      class box of simpledocument.css (\div{box}) gets the same look. No colour for
+      \vb; if ever, one CSS variable for the document. With a test page and
+      documentation.
+      DONE 2027-01-01: test/boxtest.azm, a box in test/simpledoc, documented in
+      aephea2-base (THE BOX ENVIRONMENT); css in base.css and pluk.css. Markdown: an
+      HTML <blockquote> with blank lines around Markdown content (CommonMark, GitHub),
+      as zoem cannot put '> ' before every line of lists and code. Roff: the title in
+      .ft B .. .ft R, since \bf would leak with code in the title. An unknown colour
+      name is passed on as CSS, so a misspelt one is not reported. Contrast (computed)
+      of title, text and links on the fill at least 5.5:1, light and dark. Check: make
+      smoke and pluk's doc check clean. Not used in pluk's text yet. The look: the
+      user, in a browser.
    e. {rowsep}{blank} for tables.
    f. pluk: pluk.css back in line with base.css, textindent 14 in
       COLUMNS of doc/src/parts/pluk.azm back to 10.

@@ -100,8 +100,9 @@
    }
 }
 
-\: The inline macros, per device. \wbr{}: a point where a long word (code, a path)
-\: may break, for narrow table columns: roff \: (no hyphen), HTML <wbr>, nothing in
+\: The inline macros, per device. \vb: code that stands out, for a name where it is
+\: introduced: boxed in HTML, bold in roff (with the specials of code).
+\: \wbr{}: a point where a long word (code, a path) may break, for narrow table columns: roff \: (no hyphen), HTML <wbr>, nothing in
 \: Markdown. Written with {} so that the next word can follow it directly (zoem
 \: reads \wbr{} as a call with one argument, hence wbr#1). mandoc does not break
 \: at \:.
@@ -117,6 +118,7 @@
 {it#1}      {\<i>{\1}}
 {v#1}       {\<code>{\1}}      \: <code>, not <tt>: HTML5
 {vq#1}      {\<code>{\1}}
+{vb#1}      {\<code class="boxed">{\1}}
 {m#1}       {\<code>{\1}}
 {tt#1}      {\<code>{\1}}
 
@@ -140,6 +142,7 @@
 {em#1}      {\@{\\fI}\1\@{\\fP}}
 {v#1}       {\@{\\f[CR]\+{3}}\1\@{\+{1}\\fP}}
 {vq#1}      {'\v{\1}'}
+{vb#1}      {\@{\\fB\+{3}}\1\@{\+{1}\\fP}}
 {m#1}       {\@{\\f[CR]\+{3}}\1\@{\+{1}\\fP}}
 {tt#1}      {\@{\\f[CR]\+{3}}\1\@{\+{1}\\fP}}
 
@@ -166,6 +169,7 @@
 {it#1}      {\@{*}\1\@{*}}
 {v#1}       {\if{\cmp{eq}{\tr{{delete}{`}}{\1}}{\1}}{\@{`\+{3}}\1\@{\+{1}`}}{\@{`` \+{3}}\1\@{\+{1} ``}}}
 {vq#1}      {\v{\1}}
+{vb#1}      {\v{\1}}
 {m#1}       {\v{\1}}
 {tt#1}      {\v{\1}}
 
@@ -467,6 +471,62 @@
          {?}
       }
       \get{itemize}{$rp}
+   }
+}
+
+
+\: __o__o__o__O  box
+\:
+\: \begin{box}{{title}{Added in version 2}{colour}{blue}}
+\: \par{..}
+\: \end{box}
+\:
+\: A block that stands out: paragraphs, lists, verbatim. Both keys are optional.
+\: title   inline content, in bold above the text.
+\: colour  html only: blue, green, amber, red or grey (base.css's variables --box-NAME,
+\:         with values for light and dark), or any CSS colour; empty: neutral.
+\:
+\: html: <div class="box">, its colour in the variable --box, from which base.css
+\: derives fill, border and title. roff: title, then the text indented. Markdown: an
+\: HTML <blockquote> with blank lines around its content, so that this is read as
+\: Markdown; zoem cannot put '> ' before every line of blocks such as lists and code.
+
+\formatted{
+
+   \env{box}{
+      {title}{}
+      {colour}{}
+   }{
+      \${html}{
+         \if{\cmp{eq}{\$colour}{}}
+            {\@{\N<div class="box">\N}}
+            {\@{\N<div class="box" style="--box:}\_box_colour{\$colour}\@{">\N}}
+         \if{\cmp{eq}{\$title}{}}{}{\<p class="boxtitle">{\$title}}
+      }
+      \${roff}{
+         \: .ft, not \bf: the title may hold \v, and \fP remembers one font only.
+         \if{\cmp{eq}{\$title}{}}{}{\@{\P.ft B\N}\$title\@{\N.ft R}}
+         \@{\N.in +3m\N}
+      }
+      \${md}{
+         \@{\P<blockquote>\P}
+         \if{\cmp{eq}{\$title}{}}{}{\bf{\$title}\@{\P}}
+      }
+   }{
+      \${html}{\@{\N</div>\N}}
+      \${roff}{\@{\N.in -3m\N}}
+      \${md}{\@{\P</blockquote>\P}}
+   }
+
+   \def{_box_colour#1}{
+      \switch{\1}{
+         {blue}{var(--box-blue)}
+         {green}{var(--box-green)}
+         {amber}{var(--box-amber)}
+         {red}{var(--box-red)}
+         {grey}{var(--box-grey)}
+         {\1}
+      }
    }
 }
 

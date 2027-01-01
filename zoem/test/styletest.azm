@@ -30,6 +30,13 @@
    lines so that the line length and line height can be judged: the program keeps the
    row, writes NA where a value cannot be computed, and counts the reasons.}
 
+\par{
+   Code that stands out (\v{\\vb}), for a name where it is introduced. The \vb{branch}
+   operator sends each row to one of several outputs; the other names in its
+   description, such as \v{branch}, \v{--out=FILE} and \v{NA}, are plain code. An
+   option, \vb{--sam-seqmiss=skip}, and one with special characters,
+   \vb{--sep='.\\t'}. The text after it is in the normal font.}
+
 \sec{block}{A verbatim block}
 
 \verbatim{

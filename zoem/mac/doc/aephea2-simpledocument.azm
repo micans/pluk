@@ -286,9 +286,10 @@
 \end{itemize}
 
 \par{
-   The default stylesheet also knows the classes \v{box} and \v{flushright},
-   for which there are no macros. They can be used with \mc{div#2}, as in
-   \v{\\div\{box\}\{..\}}.}
+   The default stylesheet also knows the class \v{flushright}, for which there is no
+   macro. It can be used with \mc{div#2}, as in \v{\\div\{flushright\}\{..\}}.
+   \v{\\div\{box\}\{..\}} is a neutral box; the environment \v{box} (see
+   \sibref{aephea2-base}) also takes a title and a colour.}
 
 
 \sec{new}{NEW IN AEPHEA2}

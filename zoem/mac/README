@@ -134,3 +134,10 @@ plan/docstep1-notes.txt):
     the gap to the text is 2.5rem (was 0.8rem; 2rem was meant), from 82rem on (was
     78rem); variables --toc-gap and --toc-width; a first entry 'Top' (id pagetop on
     the header line), shown only beside the text.
+  - aephea2/base.zmm, base.css: \vb#1, code that stands out, for a name where it is
+    introduced (docstep5 item 5c): <code class="boxed"> in HTML, bold in roff, as \v
+    in Markdown.
+  - aephea2/base.zmm, base.css: environment box, a block that stands out, with keys
+    title and colour (docstep5 item 5d): a small palette or any CSS colour, the fill,
+    border and title colour derived from it; indented text in roff, <blockquote> in
+    Markdown. The class box moved from simpledocument.css to base.css.

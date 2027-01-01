@@ -34,7 +34,6 @@ nav.asd_toc .toc_lev6 { margin-left: 10em; }
 hr { border: none; border-top: 1px solid var(--rule); margin: 1.5em 0; }
 hr.prule { margin-top: 1em; }
 div.center { text-align: center; }
-div.box { border: 1px solid var(--rule); border-radius: 6px; padding: 1em; }
 div.flushright { text-align: right; }
 
 /* END aephea2/simpledocument.css */
