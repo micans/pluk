@@ -359,6 +359,7 @@
    The latter option changes pluk's behaviour as it keeps processing when assertions fail.
    It can be used for debugging or a similar purpose.
    Both files have the same columns as the output, and a header line if the output has one.
+   See \secref{ex_assert_failed} for an example of \v{--assert-failed=FILE} usage.
    }
 
 
@@ -1296,7 +1297,7 @@ Kyoto         JPN  1.45        828    0         none    ___
 }
 
 
-\sec3{*}{ex_join_rn}{Joining tables and renaming columns}
+\sec3{*}{ex_join_rn}{Joining tables, renaming columns, computes}
 \par{In the example below the joined table from \file{country.txt} shares column names \v{population} and \v{area} with 
    input \file{city.txt}. One remedy is to give all column names from the joining table a suffix, in this case \v{_co}.
    }
@@ -1369,7 +1370,7 @@ pluk: 3 rows with input NA in a compute
 }
 
 
-\sec3{*}{ex_join_stagger}{Staggered joins onto the input of two additional tables}
+\sec3{*}{ex_join_stagger}{Staggered join of two additional tables onto the input}
 \par{
    In this example the \v{country} table needs to have a suffix added to column names where disambiguation
    is needed, as before. \v{country.txt} is joined on the \v{cc} column in the input.
