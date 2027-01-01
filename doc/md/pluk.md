@@ -78,7 +78,7 @@ SAM and BAM support has its own manual page, [pluk-sam(7)](pluk-sam.md).
 
 ### Execution model <a id="descr-model"></a>
 
-Pluk accepts options, then specs (specifications). The three types of spec are:
+pluk accepts options, then specs (specifications). The three types of spec are:
 
 - COLUMN
 
@@ -129,9 +129,13 @@ as are post-compute filters (`@`). Post-compute filters can refer to computes th
   encodes, `pluk -%% ARG` decodes, `pluk -%` lists the codes.
   This holds in options too: a `/` in a name is `%2F`, a `,` or `:` in a
   `--cdict` list is `%2C` or `%3A`, and a `=` in a dictionary default is `%3D`.
+- **White space** Filters and computes are written without white space. With option `-w` it is removed from them before they
+  are read, so that they can be spaced out, e.g. `-w 'ratio :: bar : tim , div' '@ratio /gt/ 1'`. A space in a
+  value is then `%20`.
 - **Quoting** pluk syntax is not interpreted by the shell and does not need quoting. Shell quoting is needed
   for arguments containing any of `* ? [ ] \ ( ) $ | & ; < > !` or white space,
-  and in zsh with `extendedglob` also `^` and `~`.
+  and in zsh with `extendedglob` also `^` and `~`. It is enough to quote the part that needs it, such as the
+  regular expression in `/'+exon_(.*)'/::__`.
 - **Regular expressions** Use rust regular expression syntax, everywhere pluk takes a pattern.
   Rust regex uses a Perl-like regular expression syntax, omitting backtracking-dependent constructs such as
   back-references (`\1`) and arbitrary lookaround (`(?=...)`, `(?!...)`, `(?<=...)`, `(?<!...)`), along with several
@@ -339,7 +343,7 @@ See [Check the type and value of a column](#ex_assert_failed) for an example of 
   for later computes.
 - `::COMP` (computes without a user-specified name) can be used if no headers are needed, e.g. with `-h` (dropping headers),
   or if no headers are available, e.g. with `-k`.
-  Pluk will generate names internally for such columns — `PLUKAAAAA`, `PLUKAAAAB` and so on.
+  pluk will generate names internally for such columns — `PLUKAAAAA`, `PLUKAAAAB` and so on.
 
 A computed column can be used by later computes and by any `@` filter wherever it occurs.
 It is output at its place among the column arguments; see [COLUMNS](#selecting-columns) for its place
@@ -387,8 +391,6 @@ To compute new columns from many columns at once see [COMPUTING AND RENAMING MAN
   the new value. `NAME` may be a list, `+REGEX` or range: each column is changed.
 - `__` as a column name in `COMP`: the compute's own column, the value being replaced. As for any
   column name the `:` before it can be omitted at the start of `COMP`.
-- `-w` remove white space from filters and computes before reading them, so that they can be
-  spaced out, e.g. `-w 'ratio :: bar : tim , div'` (a space in a value is then `%20`).
 
 An intermediate value can be kept in a register, to be used in a later compute of the same row:
 `^k,save` saves the value on top of the stack in register `k` and leaves it on the stack, `^k,fetch`
@@ -426,7 +428,7 @@ The new name can also be a part of the original name, captured by a regular expr
 renames `exon_start` and `exon_end`:
 
 ```console
-$ pluk gene '/+exon_(.*)/::__' < exons.txt
+$ pluk gene /'+exon_(.*)'/::__ < exons.txt
 gene  start  end
 foo   100    180
 foo   260    390
@@ -566,9 +568,9 @@ compute it first and pipe the output into a second pluk. Joins cannot be combine
   `--pstore/k:v,k:v/DEFAULT` sets values for the first row.
 - `--group=COL`
 
-  groups of consecutive rows with equal `COL`; `pload` reads within the group, the
-  first row of each group is not output. `groupi` and `groupno` give position and
-  group.
+  groups of consecutive rows with equal `COL`. `pload` reads the previous row within the group, so
+  that rows can be compared with the one before. The first row of a group has no previous row, and is therefore not
+  output. `groupi` and `groupno` give the position in the group and the number of the group.
 - `--group-first-ref=COL`
 
   as `--group`, `pload` reading the group's first row.
@@ -744,7 +746,7 @@ Hilde   Hi  de  lde  Hil  000
   seeded from the clock; use `--seed=N` for reproducible output.
 - `addall mulall maxall minall meanall hmeanall gmeanall`
 
-  take the whole stack, e.g. `total::+num.*,addall`. One value that is not a number
+  take the whole stack, e.g. `total::'+num.*',addall`. One value that is not a number
   makes the result `NA`. On an empty stack `addall` gives 0, `mulall` 1 and the others `NA`.
 
 ```console
@@ -1021,7 +1023,7 @@ See [INPUT AND OUTPUT](#input-and-output).
 
 - `-q`: quiet; no messages other than errors ([EXIT STATUS AND DIAGNOSTICS](#messages-and-reports)).
 - `-C<N>`: an error unless N rows are output ([INPUT AND OUTPUT](#input-and-output)).
-- `-w`: allow white space in filters and computes ([COMPUTES](#computes)).
+- `-w`: allow white space in filters and computes ([SYNTAX DETAILS](#concepts)).
 
 ### Other output files <a id="opt-other-output-files"></a>
 
@@ -1156,6 +1158,9 @@ Joining tables<br>
 
 Splitting a table<br>
 [Split a table into one file per country](#ex_demux)
+
+Pipelines<br>
+[Sort a table and add a rank](#ex_sort)
 
 ### Checking data <a id="ex_group_check"></a>
 
@@ -1339,7 +1344,7 @@ with the same units as `city.txt`. It is joined on the country code `cc`.
 Both tables have columns `population` and `area`. One remedy is to give all column names from the joining table a suffix, in this case `_co`.
 
 ```console
-$ pluk --join^cc'/+.*/'_co=country.txt city area population '+(population|area)_co' < city.txt
+$ pluk --join^cc/'+.*'/_co=country.txt city area population '+(population|area)_co' < city.txt
 city          area     population     population_co  area_co
 Amsterdam     219      0.93           17.9           41850
 Ankh-Morpork  130      1.0            NA             NA
@@ -1355,7 +1360,7 @@ a compute that applies to multiple columns, and simply links the new column to t
 value using the lambda-like placeholder `__`.
 
 ```console
-$ pluk --join^cc/+.*/_co=country.txt city /area:population/_ci::__ '+(population|area)_co' < city.txt
+$ pluk --join^cc/'+.*'/_co=country.txt city /area:population/_ci::__ '+(population|area)_co' < city.txt
 city          area_ci  population_ci  population_co  area_co
 Amsterdam     219      0.93           17.9           41850
 Ankh-Morpork  130      1.0            NA             NA
@@ -1374,7 +1379,7 @@ Two helper values, `dens_ci` and `dens_co` are computed but not output to make t
 line more legible.
 
 ```console
-$ pluk --join^cc/+.*/_co=country.txt city '+pop.*:+area.*' \
+$ pluk --join^cc/'+.*'/_co=country.txt city '+pop.*:+area.*' \
       dens_ci:=population^1e6,mul:area,div                 \
       dens_co:=population_co^1e6,mul:area_co,div           \
       reldens::dens_ci:dens_co^1,frac                      \
@@ -1454,12 +1459,31 @@ cc/NLD.txt    1        0
 cc/NOR.txt    2        0
 ```
 
+### Pipelines <a id="ex_group_pipe"></a>
+
+#### Sort a table and add a rank <a id="ex_sort"></a>
+
+pluk does not sort, as it handles one row at a time; `sort` does. The first pluk puts the column to sort on
+first and leaves out the header line (`-h`), which would otherwise be sorted along with the rows.
+The second pluk reads input without a header line, in which columns are numbered. With `-K` it writes a new header
+line; `city::2` gives column 2 the name `city`. The row number is the rank.
+
+```console
+$ pluk -h elevation city < city.txt | sort -nr | pluk -K rank::,rowno city::2 elevation::1
+rank  city          elevation
+1     Chamonix      1035
+2     Minas Tirith  300
+3     Turin         239
+4     Lillehammer   180
+...
+```
+
 ## EXIT STATUS AND DIAGNOSTICS <a id="messages-and-reports"></a>
 
 Exit status is 0, or 1 on an error. Errors are found before reading input (options,
 arguments, constant operands, dictionary files), or while reading: a failed assertion, a
 key not found with `__EXIT__`, `--sam-seqmiss=exit`, and `-C<N>` at the end. Rows before
-the error have been written. Pluk without arguments prints a usage note and exits 1.
+the error have been written. pluk without arguments prints a usage note and exits 1.
 
 Messages start with `pluk:`. Warnings flag what is allowed but probably not meant
 (`@fruit=tree` where `tree` is a column). At the end pluk reports counts that need

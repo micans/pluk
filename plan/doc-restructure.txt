@@ -171,6 +171,12 @@ Line width (2027-01-01)
   longer ones are broken with a backslash. 80 is not a target. Output is left as it is.
   Count characters, not bytes (table rules and curly quotes are three bytes each).
 
+Quoting in examples (2027-01-01)
+  In P/SELECT/S forms, lists and options quote the regular expression with its '+' and
+  nothing else: --join^cc/'+.*'/_co=country.txt, /'+exon_(.*)'/::__. Unquoted it fails in
+  zsh, and in bash with failglob. A compute with a pattern as operand is quoted whole:
+  'n::tree^\d+,get'.
+
 Open
   - The old guide parts/pluk.azm: material for pluk(1) and a possible pluk-intro(7).
   - Reference-only all-in-one versus merged per-page tables (pud2, docstep material).

@@ -103,7 +103,7 @@
 
 \sec2{descr-model}{Execution model}
 
-\par{Pluk accepts options, then specs (specifications). The three types of spec are:}
+\par{pluk accepts options, then specs (specifications). The three types of spec are:}
 \begin{itemize}{
    {margintop}{0}
    {flow}{compact}
@@ -167,10 +167,15 @@
    encodes, \v{pluk -%% ARG} decodes, \v{pluk -%} lists the codes.
    This holds in options too: a \v{/} in a name is \v{%2F}, a \v{,} or \v{:} in a
    \v{--cdict} list is \v{%2C} or \v{%3A}, and a \v{=} in a dictionary default is \v{%3D}.
+\item{\bf{White space}}
+   Filters and computes are written without white space. With option \v{-w} it is removed from them before they
+   are read, so that they can be spaced out, e.g. \v{-w 'ratio :: bar : tim , div' '@ratio /gt/ 1'}. A space in a
+   value is then \v{%20}.
 \item{\bf{Quoting}}
    pluk syntax is not interpreted by the shell and does not need quoting. Shell quoting is needed
    for arguments containing any of \v{* ? [ ] \\ ( ) $ | & ; < > !} or white space,
-   and in zsh with \v{extendedglob} also \v{^} and \v{~}.
+   and in zsh with \v{extendedglob} also \v{^} and \v{~}. It is enough to quote the part that needs it, such as the
+   regular expression in \v{/'+exon_(.*)'/::__}.
 \item{\bf{Regular expressions}}
    Use rust regular expression syntax, everywhere pluk takes a pattern.
    Rust regex uses a Perl-like regular expression syntax, omitting backtracking-dependent constructs such as
@@ -424,7 +429,7 @@ H   1e300                1e10  1e+300
    }
 \item\car{\v{::COMP} (computes without a user-specified name) can be used if no headers are needed, e.g. with \v{-h} (dropping headers),
    or if no headers are available, e.g. with \v{-k}.
-   Pluk will generate names internally for such columns \- \v{PLUKAAAAA}, \v{PLUKAAAAB} and so on.
+   pluk will generate names internally for such columns \- \v{PLUKAAAAA}, \v{PLUKAAAAB} and so on.
    }
 \end{itemize}
 
@@ -494,9 +499,6 @@ d    16   8    240  d-16
 \item{\v{__}}
    as a column name in \v{COMP}: the compute's own column, the value being replaced. As for any
    column name the \v{:} before it can be omitted at the start of \v{COMP}.
-\item{\v{-w}}
-   remove white space from filters and computes before reading them, so that they can be
-   spaced out, e.g. \v{-w 'ratio :: bar : tim , div'} (a space in a value is then \v{%20}).
 \end{itemize}
 
 \par{
@@ -544,7 +546,7 @@ d    16   160      8    80
    }
 
 \console{
-$ pluk gene '/+exon_(.*)/::__' < exons.txt
+$ pluk gene /'+exon_(.*)'/::__ < exons.txt
 gene  start  end
 foo   100    180
 foo   260    390
@@ -691,9 +693,9 @@ Dora    plum   purple
    \v{--pstore//0 total::^total,pload:kg,add}.
    \v{--pstore/k:v,k:v/DEFAULT} sets values for the first row.}
 \item{\v{--group=COL}}
-   \car{groups of consecutive rows with equal \v{COL}; \v{pload} reads within the group, the
-   first row of each group is not output. \v{groupi} and \v{groupno} give position and
-   group.}
+   \car{groups of consecutive rows with equal \v{COL}. \v{pload} reads the previous row within the group, so
+   that rows can be compared with the one before. The first row of a group has no previous row, and is therefore not
+   output. \v{groupi} and \v{groupno} give the position in the group and the number of the group.}
 \item{\v{--group-first-ref=COL}}
    \car{as \v{--group}, \v{pload} reading the group's first row.}
 \end{itemize}
@@ -808,7 +810,7 @@ Hilde   Hi  de  lde  Hil  000
 \item{\v{rand}}
    \car{seeded from the clock; use \v{--seed=N} for reproducible output.}
 \item{\v{addall mulall maxall minall meanall hmeanall gmeanall}}
-   \car{take the whole stack, e.g. \v{total::+num.*,addall}. One value that is not a number
+   \car{take the whole stack, e.g. \v{total::'+num.*',addall}. One value that is not a number
    makes the result \v{NA}. On an empty stack \v{addall} gives 0, \v{mulall} 1 and the others \v{NA}.}
 \end{itemize}
 
@@ -1041,7 +1043,7 @@ U02   02  02-U  Hld
 \begin{itemize}{{flow}{compact}}
 \item \car{\v{-q}: quiet; no messages other than errors (\secref{messages-and-reports}).}
 \item \car{\v{-C<N>}: an error unless N rows are output (\secref{input-and-output}).}
-\item \car{\v{-w}: allow white space in filters and computes (\secref{computes}).}
+\item \car{\v{-w}: allow white space in filters and computes (\secref{concepts}).}
 \end{itemize}
 
 \sec2{opt-other-output-files}{Other output files}
@@ -1210,6 +1212,11 @@ Turin         ITA  0.85        130    1         winter  239
 \par{
    Splitting a table\|
    \secref{ex_demux}
+   }
+
+\par{
+   Pipelines\|
+   \secref{ex_sort}
    }
 
 \sec2{ex_group_check}{Checking data}
@@ -1405,7 +1412,7 @@ Kyoto         JPN  1.45        828    0         none    ___
    }
 
 \console{
-$ pluk --join^cc'/+.*/'_co=country.txt city area population '+(population|area)_co' < city.txt
+$ pluk --join^cc/'+.*'/_co=country.txt city area population '+(population|area)_co' < city.txt
 city          area     population     population_co  area_co
 Amsterdam     219      0.93           17.9           41850
 Ankh-Morpork  130      1.0            NA             NA
@@ -1424,7 +1431,7 @@ Kyoto         828      1.45           124.5          377975
    }
 
 \console{
-$ pluk --join^cc/+.*/_co=country.txt city /area:population/_ci::__ '+(population|area)_co' < city.txt
+$ pluk --join^cc/'+.*'/_co=country.txt city /area:population/_ci::__ '+(population|area)_co' < city.txt
 city          area_ci  population_ci  population_co  area_co
 Amsterdam     219      0.93           17.9           41850
 Ankh-Morpork  130      1.0            NA             NA
@@ -1444,7 +1451,7 @@ Kyoto         828      1.45           124.5          377975
    }
 
 \console{
-$ pluk --join^cc/+.*/_co=country.txt city '+pop.*:+area.*' \\
+$ pluk --join^cc/'+.*'/_co=country.txt city '+pop.*:+area.*' \\
       dens_ci:=population^1e6,mul:area,div                 \\
       dens_co:=population_co^1e6,mul:area_co,div           \\
       reldens::dens_ci:dens_co^1,frac                      \\
@@ -1528,6 +1535,27 @@ cc/NLD.txt    1        0
 cc/NOR.txt    2        0
 }
 
+\sec2{ex_group_pipe}{Pipelines}
+
+\sec3{*}{ex_sort}{Sort a table and add a rank}
+
+\par{
+   pluk does not sort, as it handles one row at a time; \v{sort} does. The first pluk puts the column to sort on
+   first and leaves out the header line (\v{-h}), which would otherwise be sorted along with the rows.
+   The second pluk reads input without a header line, in which columns are numbered. With \v{-K} it writes a new header
+   line; \v{city::2} gives column 2 the name \v{city}. The row number is the rank.
+   }
+
+\console{
+$ pluk -h elevation city < city.txt | sort -nr | pluk -K rank::,rowno city::2 elevation::1
+rank  city          elevation
+1     Chamonix      1035
+2     Minas Tirith  300
+3     Turin         239
+4     Lillehammer   180
+...
+}
+
 
 \sec{messages-and-reports}{EXIT STATUS AND DIAGNOSTICS}
 
@@ -1536,7 +1564,7 @@ cc/NOR.txt    2        0
    Exit status is 0, or 1 on an error. Errors are found before reading input (options,
    arguments, constant operands, dictionary files), or while reading: a failed assertion, a
    key not found with \v{__EXIT__}, \v{--sam-seqmiss=exit}, and \v{-C<N>} at the end. Rows before
-   the error have been written. Pluk without arguments prints a usage note and exits 1.}
+   the error have been written. pluk without arguments prints a usage note and exits 1.}
 
 \par{
    Messages start with \v{pluk:}. Warnings flag what is allowed but probably not meant
