@@ -428,11 +428,14 @@ proposed order of work.
         mcxrand.
       - Lines of code too wide for the column (they scroll): one or two in clminfo,
         clmprotocols, clmprotocols2 and mcxload.
-      Candidates for a box: mcl.azm line 291 (weights are similarities, undirected
-      graphs) and 1376 (lattices), mcxio.azm line 599 (log transformations, long).
-      Still to do: a look in the browser.
+      Two boxes were tried in a copy of mcl.azm (line 291, weights are similarities and
+      graphs undirected; line 1376, lattices): they work very well (the user).
+      DECIDED (the user, 2027-01-01): the mcl pages are not updated now. Their
+      documentation as a whole needs thought first: programs to retire or demote, pages
+      that are unwieldy. Perhaps later; this was a test of aephea2, and it passed.
 
-   c. Boxes in these pages. Where do they help (a warning, a rule, 'since version')? How
+   c. Boxes. Tried in pluk(1), in mcl (b) and inside the spacing environment: good.
+      Open, for the zoem pages: where do they help (a warning, a rule, 'since version')? How
       many on a page? Is blue for a rule worth remembering, as in pluk(1), a good habit
       for all? Is a macro such as \warning wanted in aephea2 itself? Likewise \vb.
 
