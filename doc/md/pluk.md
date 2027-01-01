@@ -357,10 +357,43 @@ To compute new columns from many columns at once see [SELECTING AND RENAMING](#r
 
 ## SELECTING AND RENAMING <a id="rename-select"></a>
 
-Computes can be used to rename columns, (optionally) modifying the column at the same time,
-and again optionally retaining both the original column and the modified column.
-The modes for renaming are threefold and can be combined: substring retrieval from the name, addition of a
-prefix, and addition of a suffix. These are available using the syntax described below.
+A single compute can be applied to several columns. Each gives a new column, named after
+the original with a prefix, a suffix or both added. Below, the suffix is `_x10`, and `__` stands
+for each of the columns `bar` and `tim` in turn:
+
+```console
+$ pluk foo /bar:tim/_x10::__^10,mul < data.txt
+foo  bar_x10  tim_x10
+a    10       20
+b    40       40
+c    90       60
+d    160      80
+```
+
+With double slashes the original columns are output as well:
+
+```console
+$ pluk foo //bar:tim//_x10::__^10,mul < data.txt
+foo  bar  bar_x10  tim  tim_x10
+a    1    10       2    20
+b    4    40       4    40
+c    9    90       6    60
+d    16   160      8    80
+```
+
+The compute `__` by itself leaves the values as they are, so that columns are only renamed.
+The new name can also be a part of the original name, captured by a regular expression. This
+renames `exon_start` and `exon_end`:
+
+```console
+$ pluk gene '/+exon_(.*)/::__' < exons.txt
+gene  start  end
+foo   100    180
+foo   260    390
+...
+```
+
+In general:
 
 - `P/SELECT/S::...`
 
@@ -370,8 +403,7 @@ prefix, and addition of a suffix. These are available using the syntax described
   change the name.
 - `P//SELECT//S::...`
 
-  As above, but the double-slash form also outputs the input column (with unchanged values)
-  before the new column, with values in the new columns produced by the compute form.
+  as above, and each original column is output unchanged before its new column.
 
 ## OPERATORS <a id="operators"></a>
 
