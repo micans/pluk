@@ -296,10 +296,13 @@ H   1e300                1e10  1e+300
 
 \par{A filter selects rows by testing a column.}
 
-\highlight{Tildes for text, slashes for numbers}{\par{\v{@foo~eq~done} selects rows where column \v{foo} is the text \v{done}, \v{@foo/gt/10} rows where
-   it is a number greater than 10. Two text tests are written differently: \v{=} (equal) and \v{~} (matches a
-   regular expression), as in \v{@foo=done} and \v{@foo~^do}. Their negations \v{/=} and \v{/~} start with a slash,
-   but they test text too.}}
+\highlight{Tildes for text, slashes for numbers}{
+   \par{\v{@foo~eq~done} selects rows where column \v{foo} is the text \v{done}, \v{@foo/gt/10} selects rows where
+   \v{foo} is a number greater than 10. Ten such filters exist split into two groups, with a tilde and a slash version
+   for each of \v{lt le eq ge gt}. The \v{~} filter denotes a regular expression teest, as in \v{@foo~^do}.
+   The \v{=} filter is a convenience shorthand for \v{~eq~}, as in \v{@foo=done}.
+   The slash character is overloaded to indicate their negations \v{/=} (a synonym for \v{~ne~}) and \v{/~},
+   a pattern that should not match.}}
 
 \par{Filters and assertions come in four flavours. The elements are separated by white space in this
    table for clarity; in use there is none.
