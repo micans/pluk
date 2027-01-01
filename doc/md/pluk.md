@@ -1129,7 +1129,7 @@ H   1e300                1e10  1e+300
 
 ## EXAMPLES <a id="main-examples"></a>
 
-All examples read [city.txt](../data/city.txt), a table of cities with their country code (`cc`), population in millions,
+Nearly all examples read [city.txt](../data/city.txt), a table of cities with their country code (`cc`), population in millions,
 area in square kilometres, the number of times they hosted the Olympics, whether these were summer or winter Olympics or
 both, and elevation in metres. Three fictional cities, Ankh-Morpork, Havnor and Minas Tirith, have been added.
 Some values are missing or weird, such as `-1` in the `olympics` column.
@@ -1164,9 +1164,12 @@ Checking data<br>
 [List only the rows that fail a check](#ex_ty_va)<br>
 [List rows with unexpected values](#ex_di_fail)
 
+Computing<br>
+[Change a column in place](#ex_inplace)<br>
+[Compute a running total](#ex_running_total)
+
 Dictionaries<br>
-[Select rows with a value that is in a dictionary](#ex_di_present)<br>
-[Select rows with a value that is not in a dictionary](#ex_di_absent)<br>
+[Select rows by presence in a dictionary](#ex_di_present)<br>
 [Add a column from a dictionary](#ex_di_addcol)<br>
 [Add a column from a dictionary, with a default](#ex_di_addcol_default)
 
@@ -1226,7 +1229,7 @@ Minas Tirith  GND  0.02        1     -1        NA    300
 #### List rows with unexpected values <a id="ex_di_fail"></a>
 
 The output lists rows for which the `when` column has a value other than the four allowed ones. A longer list can be
-kept in a file and read as a dictionary with `--kdict-NAME=FILE`, as in [Select rows with a value that is in a dictionary](#ex_di_present).
+kept in a file and read as a dictionary with `--kdict-NAME=FILE`, as in [Select rows by presence in a dictionary](#ex_di_present).
 
 ```console
 $ pluk -A @when~notin~summer,winter,both,none < city.txt
@@ -1236,13 +1239,53 @@ Havnor        ESE  0.15        30    NA        NA      20
 Minas Tirith  GND  0.02        1     -1        NA      300
 ```
 
+### Computing <a id="ex_group_compute"></a>
+
+#### Change a column in place <a id="ex_inplace"></a>
+
+This changes the population from millions to a plain number. Option `-i` allows a compute to have the name
+of an existing column, and `__` is the value being replaced.
+
+```console
+$ pluk -i city cc population::__^1e6,mul < city.txt
+city          cc   population
+Amsterdam     NLD  930000
+Ankh-Morpork  DWD  1000000
+Beijing       CHN  21800000
+Chamonix      FRA  9000
+...
+```
+
+#### Compute a running total <a id="ex_running_total"></a>
+
+The file [harvest.txt](../data/harvest.txt) has a row for each fruit picker, with the number of bruised fruits in column `bruised`.
+Option `--pstore` keeps the columns of each row for the next row, where `pload` reads them. Here
+`^total,pload` is the total of the previous row, to which the value of this row is added. The
+`0` in `--pstore//0` is used for the first row, which has no previous row.
+
+```console
+$ pluk --pstore//0 picker bruised total::bruised^total,pload,add < harvest.txt
+picker  bruised  total
+Annie   2        2
+Bert    0        2
+Chen    5        7
+Dora    11       18
+Eamon   0        18
+Fenna   1        19
+Gus     3        22
+Hilde   0        22
+```
+
+To leave rows out of the total select with `@@` filters, which are applied before the compute. With an `@` filter
+a row is not output, but it is counted in the total.
+
 ### Dictionaries <a id="ex_group_dict"></a>
 
 The file [capital.txt](../data/capital.txt) has two columns and no header line: the name of a city that is the capital of its
 country, and the residence of the head of government. It is used as a dictionary, first with just the keys and then
 with keys and values.
 
-#### Select rows with a value that is in a dictionary <a id="ex_di_present"></a>
+#### Select rows by presence in a dictionary <a id="ex_di_present"></a>
 
 This selects from `city.txt`
 those cities that are also capitals.
@@ -1257,10 +1300,7 @@ Havnor        ESE  0.15        30     NA        NA      20
 ...
 ```
 
-#### Select rows with a value that is not in a dictionary <a id="ex_di_absent"></a>
-
-This selects from `city.txt`
-those cities that are not also capitals.
+With `~notin~` it selects the cities that are not capitals.
 
 ```console
 $ pluk  -A --kdict-CAP=capital.txt @city~notin~CAP < city.txt
@@ -1268,11 +1308,7 @@ city         cc   population  area  olympics  when    elevation
 Chamonix     FRA  0.009       116   1         winter  1035
 Kyoto        JPN  1.45        828   0         none    50
 Lillehammer  NOR  0.029       478   1         winter  180
-Lyon         FRA  0.52        48    0         none    173
-Milan        ITA  1.37        182   1         winter  122
-Montreal     CAN  1.76        431   1         summer  36
-Sapporo      JPN  1.97        1121  1         winter  26
-Turin        ITA  0.85        130   1         winter  239
+...
 ```
 
 #### Add a column from a dictionary <a id="ex_di_addcol"></a>
