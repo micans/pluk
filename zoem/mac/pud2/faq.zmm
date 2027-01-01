@@ -102,8 +102,8 @@
                {align}{left}
                {interitem}{0}
                {margintop}{0}
-               {w1}{2}
-               {w2}{1}
+               {textindent}{5}
+               {itemmargin}{4}
             }\`{n}
             \!!item{
                \_anch{toc-\_curfaqref}{}
@@ -121,7 +121,8 @@
                \"faq::cap"
          \@{\J\N</h3>\P}
          \: --------- this starts a list of faqs ---------- :/
-         \'begin{itemize}{{flow}{compact}{interitem}{1}{w1}{2}{w2}{1}}
+         \: textindent: room for a number such as 3.10 (characters).
+         \'begin{itemize}{{flow}{compact}{interitem}{1}{textindent}{5}}
       }
       \'${roff}{
          \'write{\__fnbase__.fqf-\__device__}{copy}{

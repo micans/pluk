@@ -407,13 +407,30 @@ proposed order of work.
         fits, or can go.
 
    b. The mcl pages (mcl/mcl-22-282/doc, 35 pages and index.in.azm), all through
-      mcx.zmm, the one place that loads pud. Trial 2027-01-01 of mcl, mcxio, mclfaq and
-      clmprotocols: no messages from zoem, groff or tidy; the words of the man pages are
-      the same (the lines differ: section names in quotes, options not broken at a
-      hyphen). Still to do: all pages again, index.in.azm, and a look in the browser at
-      the long option lists, whose indents are now in ch.
-      Known mistakes in the sources (docstep2-notes.txt): a duplicate anchor in mcxquery,
-      a dead link in mcl.azm.
+      mcx.zmm, the one place that loads pud. All built 2027-01-01 (make oldnew):
+      - No messages from zoem or groff (old macros: up to 75 groff warnings a page). Tidy
+        clean but for mcxquery and mcxrand, both from the sources.
+      - The words of the man pages are the same on 34 pages (lines differ: section names
+        in quotes, options not broken at a hyphen). On mclfamily a * shows that used to
+        be overwritten (item 5a).
+      - index.in.azm builds without messages; its html is written by hand and has no
+        doctype, so it does not get the new look.
+      - Found and fixed in pud2/faq.zmm: the numbers of a faq (3.10) were wider than the
+        indent in HTML since item 5a (ch), as the lists set keys that no longer exist
+        (w1, w2) and had the default indent, 2. Now textindent 5, itemmargin 4.
+      - Found and fixed in tools/runzoem.sh: it did not watch the faq's auxiliary file,
+        so that the contents of a faq could be one run behind.
+      - Mistakes in the mcl sources: 73 links to options without an entry to link to
+        (-h, --version and --apropos on 17 pages; the rest mostly in mcxrand, whose
+        \nodefopt entries have no anchor; -tf, -ixm);
+        links to pages that are not there (mcxassemble, mcxdeblast, mclblastline,
+        mcxcollect); -values-hist defined twice in mcxquery; a block inside \par in
+        mcxrand.
+      - Lines of code too wide for the column (they scroll): one or two in clminfo,
+        clmprotocols, clmprotocols2 and mcxload.
+      Candidates for a box: mcl.azm line 291 (weights are similarities, undirected
+      graphs) and 1376 (lattices), mcxio.azm line 599 (log transformations, long).
+      Still to do: a look in the browser.
 
    c. Boxes in these pages. Where do they help (a warning, a rule, 'since version')? How
       many on a page? Is blue for a rule worth remembering, as in pluk(1), a good habit

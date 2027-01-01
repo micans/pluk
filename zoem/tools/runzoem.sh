@@ -26,6 +26,12 @@ base=$(basename "$in" .azm)
 aux="$base.$dev"
 touch "$aux.zmt" "$aux.zmr"
 
+# The checksum of the auxiliary files; <base>.fqf-<device> is that of pud2/faq.zmm (the
+# contents of a faq), there only for a faq.
+auxsum() {
+  cat "$aux.zmt" "$aux.zmr" "$base.fqf-$dev" 2>/dev/null | cksum
+}
+
 # zoem's messages are shown for the last run only: an earlier run reports the
 # references that the .zmr does not hold yet (item 9). A reference still missing in
 # the last run is an error (decision 5): zoem's ref.zmm reports it as '[REF] ...'.
@@ -34,17 +40,17 @@ trap 'rm -f "$msgs"' EXIT
 
 i=0
 while :; do
-  before=$(cat "$aux.zmt" "$aux.zmr" | cksum)
+  before=$(auxsum)
   if ! "$zoem" $flags -tl "$tl" -d "$dev" -i "$in" -o "$out" 2> "$msgs"; then
     cat "$msgs" >&2
     exit 1
   fi
-  after=$(cat "$aux.zmt" "$aux.zmr" | cksum)
+  after=$(auxsum)
   [ "$before" = "$after" ] && break
   i=$((i + 1))
   if [ $i -ge 3 ]; then
     cat "$msgs" >&2
-    echo "runzoem.sh: $aux.zmt/.zmr still changing after 3 runs" >&2
+    echo "runzoem.sh: the auxiliary files of $aux still changing after 3 runs" >&2
     exit 1
   fi
 done

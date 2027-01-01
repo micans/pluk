@@ -149,3 +149,5 @@ plan/docstep1-notes.txt):
     only after the embedded one (docstep5 item 7d).
   - aephea2/base.css: variables --text-width, --text-font and --code-font; the contents
     beside the text follow the width (docstep5 item 7e).
+  - pud2/faq.zmm, HTML: the lists of a faq set textindent and itemmargin, with room for
+    a number such as 3.10 (docstep5 item 7b).
