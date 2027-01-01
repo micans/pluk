@@ -152,6 +152,55 @@
   as are post-compute filters (\v{@}). Post-compute filters can refer to computes that have not yet been specified.
   }
 
+\sec{concepts}{SYNTAX DETAILS}
+
+\begin{itemize}{{flow}{cascade}}
+\item{\bf{Fields}}
+   Fields are bytes: no character encoding is assumed, lengths count bytes, comparisons compare bytes.
+\item{\bf{Special characters}}
+   \v{: ^ , / ~ = @ + %} and white space are pluk syntax. In a name or value write them
+   %-encoded: \v{%3A} for \v{:}, \v{%2C} for \v{,}, \v{%20} for a space. \v{pluk -% ARG}
+   encodes, \v{pluk -%% ARG} decodes, \v{pluk -%} lists the codes.
+   This holds in options too: a \v{/} in a name is \v{%2F}, a \v{,} or \v{:} in a
+   \v{--cdict} list is \v{%2C} or \v{%3A}, and a \v{=} in a dictionary default is \v{%3D}.
+\item{\bf{Quoting}}
+   pluk syntax is not interpreted by the shell and does not need quoting. Shell quoting is needed
+   for arguments containing any of \v{* ? [ ] \\ ( ) $ | & ; < > !} or white space,
+   and in zsh with \v{extendedglob} also \v{^} and \v{~}.
+\item{\bf{Regular expressions}}
+   Use rust regular expression syntax, everywhere pluk takes a pattern.
+   Rust regex uses a Perl-like regular expression syntax, omitting backtracking-dependent constructs such as
+   back-references (\v{\\1}) and arbitrary lookaround (\v{(?=...)}, \v{(?!...)}, \v{(?<=...)}, \v{(?<!...)}), along with several
+   Perl/PCRE-specific escapes, assertions, and group extensions, while adding character-class
+   set operations (\v{&&}, \v{--}, \v{~~}, e.g. \v{[a-z--[aeiou]]}).
+   Use \v{\\Q...\\E} to create a literal pattern that neutralises any characters meaningful in regular expression syntax.
+\item{\bf{Numbers}}
+   A field is a number if it reads as one: \v{7}, \v{-3}, \v{0.1}, \v{1e300}, \v{nan},
+   \v{inf}. Integers are exact (64-bit; 128-bit in the int128 build) and become floating
+   point when a result does not fit. Floats are written so that they read back unchanged;
+   \v{--num-perl} writes 15 significant digits, as Perl does.
+\item{\bf{NA}}
+   The value of a compute that cannot be computed: for example an arithmetic operand that is not a
+   number or a SAM value of an unmapped read. An operator with an \v{NA} operand gives \v{NA},
+   with three exceptions: \v{uie} replaces an \v{NA} x by y, \v{ifelse} disregards an \v{NA} in the value it
+   does not choose, and \v{cat} joins it as the text \v{NA}. A
+   numeric filter fails on \v{NA}. A later compute, or a later run, reads it as the text \v{NA}.
+\end{itemize}
+
+\console{
+$ pluk id x y sum::x:y,add < numbers.txt
+id  x                    y     sum
+A   7                    2     9
+B   -3                   4     1
+C   9223372036854775807  1     9.223372036854776e+18
+D   0.1                  0.2   0.30000000000000004
+E   nan                  1     nan
+F                        3     NA
+G   fox                  5     NA
+H   1e300                1e10  1e+300
+}
+
+
 \sec{selecting-columns}{COLUMNS}
 
 \par{
@@ -500,6 +549,198 @@ foo   260    390
    change the name.}
 \item{\v{P//SELECT//S::...}}
    \car{as above, and each original column is output unchanged before its new column.}
+\end{itemize}
+
+
+\sec{dictionaries}{USING DICTIONARIES}
+
+\par{
+   A dictionary maps keys to values. It has a name, and is loaded before the input is read.
+   Below, \v{prices.txt} is loaded as the dictionary \v{PRICE}, with fruits as keys and prices as values.
+   The operator \v{map} looks up the value in column \v{fruit}. There is no price for plums, and the
+   default given after the slash is used:
+   }
+
+\console{
+$ pluk --fdict-PRICE/unknown=prices.txt picker fruit price::fruit^PRICE,map < harvest.txt
+picker  fruit   price
+Annie   apple   2.10
+Bert    pear    2.50
+Chen    apple   2.10
+Dora    plum    unknown
+...
+}
+
+\par{
+   A dictionary can be loaded in these ways:
+   }
+
+\begin{itemize}{{flow}{cascade}}
+\item{\v{--kdict-NAME=FILE}}
+   \car{keys: the first column of \v{FILE}. All values are 1. Use this to test whether a value is in a set.}
+\item{\v{--fdict-NAME=FILE}}
+   \car{keys and values: the first two columns of \v{FILE}. A line with a single column has value 1.}
+\item{\v{--cdict-NAME=k1:v1,k2:v2}}
+   \car{keys and values on the command line. A key without \v{:v} has value 1.}
+\item{\v{--tdict=FILE}}
+   \car{a table with a header line. The first column has the keys; every other column becomes a dictionary
+   with the name of that column. Use \v{--tdict^KEY=FILE} to take the keys from column \v{KEY}. A repeated
+   key is an error.}
+\item{\v{--fasta-dict-NAME=FILE}}
+   \car{sequences from a FASTA file, with their identifiers as keys; the key \v{*} has the empty sequence
+   as value.}
+\end{itemize}
+
+\par{
+   \v{FILE} may be gzip-compressed, or the output of a command with the process substitution of bash,
+   \v{<(command)}. \v{NAME} consists of letters, digits and underscores.
+   Options that give the same \v{NAME} add to one dictionary; for a repeated key the later value
+   replaces the earlier one.
+   The short forms of these options are \v{--kd-}, \v{--fd-}, \v{--cd-} and \v{--td}.
+   }
+
+\par{
+   Dictionaries are used in computes and filters. In a compute the name is a constant, \v{^NAME}.
+   }
+
+\begin{itemize}{{flow}{cascade}}
+\item{\v{map}}
+   \car{\v{:foo^NAME,map} gives the value for the key in column \v{foo}. For a key that is not in the dictionary it gives
+   the default, set with \v{/DEFAULT} after the name (\v{--tdict/DEFAULT=FILE} and \v{--tdict^KEY/DEFAULT=FILE} for a table).
+   Without a default it gives the key itself. The default \v{__EXIT__} makes a missing key an error that stops
+   pluk; \v{--fasta-dict-NAME} has this unless another default is given.}
+\item{\v{dord}}
+   \car{\v{:foo^NAME,dord} gives the position, from 1, at which the key first appeared in the dictionary,
+   and \v{NA} if it is absent.}
+\item{\v{~isin~ ~hasval~}}
+   \car{these filters and their negations test whether a key is present, and whether it has a given value
+   (\secref{filters-and-assertions}). They do not use the default. A small set needs no dictionary:
+   \v{@fruit~isin~apple,pear}.}
+\end{itemize}
+
+\par{
+   With \v{--tdict} the dictionary names come from the table. The file \v{fruits.txt} has columns \v{fruit},
+   \v{colour}, \v{season} and \v{stone}; its column \v{colour} is used here as a dictionary:
+   }
+
+\console{
+$ pluk --tdict=fruits.txt picker fruit c::fruit^colour,map < harvest.txt
+picker  fruit  c
+Annie   apple  red
+Bert    pear   green
+Chen    apple  red
+Dora    plum   purple
+...
+}
+
+\par{
+   To add columns of a table as they are, a join is simpler (\secref{joins}).
+   }
+
+
+\sec{joins}{JOINING TABLES}
+
+\begin{itemize}{{flow}{cascade}}
+\item{\v{--join^KEY=FILE}}
+   \car{append the columns of table \v{FILE}, looking up the row value of pluk input column \v{KEY} in the first
+   column of \v{FILE}. The new columns are input columns from then on. A key not found gives \v{NA}.
+   Joins run first, in command-line order; \v{KEY} may be a column of an earlier join.}
+\item{\v{--join-inner^KEY=FILE}}
+   \car{as \v{--join}, rejecting rows whose key is not found (as an \v{@@} filter would).}
+\item{\v{--join^KEY/SELECT=FILE}}
+   \car{append only the columns of \v{SELECT}; \v{P/SELECT/S} adds prefix \v{P} and suffix \v{S} to the
+   selected names, as for computes (\secref{rename-select}). A joined name that exists already is an error.}
+\item{\v{--join-missing=VALUE}}
+   \car{\v{VALUE} instead of \v{NA} for keys not found; \v{__EXIT__} makes them an error.}
+\end{itemize}
+
+\par{
+   The table is read whole; a repeated key or a ragged line is an error. Keys compare as
+   text (\v{01} is not \v{1}). \v{KEY} cannot be a computed column; to join on a computed value,
+   compute it first and pipe the output into a second pluk. Joins cannot be combined with
+   \v{--sam}.}
+
+
+\sec{state-across-rows}{STATE ACROSS ROWS}
+
+\begin{itemize}{{flow}{cascade}}
+\item{\v{save fetch}}
+   \car{registers: a value saved in one compute, fetched in a later one of the same row.
+   \v{save} leaves the value on the stack. Every row starts with empty registers. Fetching
+   a register that no earlier compute saves is an error; if the register name comes from a column
+   it gives \v{NA}.}
+\item{\v{rowno r0wno lineno}}
+   \car{row number from 1, from 0; input line number, header included. Rejected rows count.}
+\item{\v{occno}}
+   \car{occurrence of a value so far: 1 for the first, 2 for the next... Counts the rows that
+   are computed, so \v{@@} filters exclude rows from the count and \v{@} filters do not.
+   Values compare as text and each \v{occno} has its own count. A value that cannot be computed
+   gives \v{NA} and is not counted.}
+\item{\v{--pstore}}
+   \car{keep each row (computed columns too) for the next: \v{^c,pload} reads column \v{c} of the
+   previous row that passed the \v{@@} filters, as it was after the computes; \v{NA} for the first
+   row. A column can thus build on its own previous value, as the running total
+   \v{--pstore//0 total::^total,pload:kg,add}.
+   \v{--pstore/k:v,k:v/DEFAULT} sets values for the first row.}
+\item{\v{--group=COL}}
+   \car{groups of consecutive rows with equal \v{COL}; \v{pload} reads within the group, the
+   first row of each group is not output. \v{groupi} and \v{groupno} give position and
+   group.}
+\item{\v{--group-first-ref=COL}}
+   \car{as \v{--group}, \v{pload} reading the group's first row.}
+\end{itemize}
+
+
+\sec{input-and-output}{INPUT AND OUTPUT}
+
+\par{
+   Input is standard input, plain or gzip-compressed (recognised by content). Output is
+   standard output; messages go to standard error. Output files ending in \v{.gz} or \v{.gzip}
+   are compressed.}
+
+\begin{itemize}{{flow}{compact}{textindent}{10}}
+\item{\v{-/PAT}}
+   \car{skip lines matching \v{PAT}, the header line included.}
+\item{\v{-//PAT}}
+   \car{pass lines matching \v{PAT} through unchanged.}
+\item{\v{-c}}
+   \car{write only the number of rows that pass.}
+\item{\v{-C<N>}}
+   \car{exit 1 at the end unless exactly \v{N} rows were output.}
+\item{\v{-l [TERM]}}
+   \car{list operators (\v{--list-ops-tsv} for scripts).}
+\end{itemize}
+
+\begin{itemize}{{flow}{cascade}}
+\item{\v{--demux=NAME}}
+   \car{write each row to the file named by its value in column \v{NAME}, a relative path (an
+   absolute path is an error); every file gets the
+   header, a row rejected by an \v{@} filter still creates its file; a tally goes to stderr.
+   Normally \v{NAME} is of a column that is not output, e.g. \v{NAME:=gene^.txt} will demultiplex
+   over the values in the gene column with a \v{.txt} suffix added. A similar example
+   is shown in \secref{ex_demux}.
+   }
+\item{\v{--demux-dir=PATH}}
+   \car{make the \v{--demux} files in \v{PATH}, which must exist.}
+\item{\v{--idx-list}}
+   \car{write the input indexes of the output columns and stop; \v{--name-list} the names,
+   \v{--idx-map} both.}
+\item{\v{--progress[=K/N]}}
+   \car{a dot on stderr per 1,000,000 rows, or per \v{K} rows with a count every \v{N} dots.}
+\item{\v{--threads=N}}
+   \car{threads for BAM decompression.}
+\item{\v{--help}}
+   \car{a summary of the options.}
+\item{\v{--version}}
+   \car{version information.}
+\end{itemize}
+
+
+\sec{misc}{MISCELLANEOUS}
+
+\begin{itemize}{{flow}{cascade}}
+\item{\v{--quant-NAME=FILE}}
+    \car{quantile steps for \v{qnl} and \v{qnu}, one number per line, non-decreasing.}
 \end{itemize}
 
 
@@ -917,245 +1158,6 @@ U02   02  02-U  Hld
 \item \car{\v{--version}: print the version.}
 \end{itemize}
 
-
-\sec{dictionaries}{USING DICTIONARIES}
-
-\par{
-   A dictionary maps keys to values. It has a name, and is loaded before the input is read.
-   Below, \v{prices.txt} is loaded as the dictionary \v{PRICE}, with fruits as keys and prices as values.
-   The operator \v{map} looks up the value in column \v{fruit}. There is no price for plums, and the
-   default given after the slash is used:
-   }
-
-\console{
-$ pluk --fdict-PRICE/unknown=prices.txt picker fruit price::fruit^PRICE,map < harvest.txt
-picker  fruit   price
-Annie   apple   2.10
-Bert    pear    2.50
-Chen    apple   2.10
-Dora    plum    unknown
-...
-}
-
-\par{
-   A dictionary can be loaded in these ways:
-   }
-
-\begin{itemize}{{flow}{cascade}}
-\item{\v{--kdict-NAME=FILE}}
-   \car{keys: the first column of \v{FILE}. All values are 1. Use this to test whether a value is in a set.}
-\item{\v{--fdict-NAME=FILE}}
-   \car{keys and values: the first two columns of \v{FILE}. A line with a single column has value 1.}
-\item{\v{--cdict-NAME=k1:v1,k2:v2}}
-   \car{keys and values on the command line. A key without \v{:v} has value 1.}
-\item{\v{--tdict=FILE}}
-   \car{a table with a header line. The first column has the keys; every other column becomes a dictionary
-   with the name of that column. Use \v{--tdict^KEY=FILE} to take the keys from column \v{KEY}. A repeated
-   key is an error.}
-\item{\v{--fasta-dict-NAME=FILE}}
-   \car{sequences from a FASTA file, with their identifiers as keys; the key \v{*} has the empty sequence
-   as value.}
-\end{itemize}
-
-\par{
-   \v{FILE} may be gzip-compressed, or the output of a command with the process substitution of bash,
-   \v{<(command)}. \v{NAME} consists of letters, digits and underscores.
-   Options that give the same \v{NAME} add to one dictionary; for a repeated key the later value
-   replaces the earlier one.
-   The short forms of these options are \v{--kd-}, \v{--fd-}, \v{--cd-} and \v{--td}.
-   }
-
-\par{
-   Dictionaries are used in computes and filters. In a compute the name is a constant, \v{^NAME}.
-   }
-
-\begin{itemize}{{flow}{cascade}}
-\item{\v{map}}
-   \car{\v{:foo^NAME,map} gives the value for the key in column \v{foo}. For a key that is not in the dictionary it gives
-   the default, set with \v{/DEFAULT} after the name (\v{--tdict/DEFAULT=FILE} and \v{--tdict^KEY/DEFAULT=FILE} for a table).
-   Without a default it gives the key itself. The default \v{__EXIT__} makes a missing key an error that stops
-   pluk; \v{--fasta-dict-NAME} has this unless another default is given.}
-\item{\v{dord}}
-   \car{\v{:foo^NAME,dord} gives the position, from 1, at which the key first appeared in the dictionary,
-   and \v{NA} if it is absent.}
-\item{\v{~isin~ ~hasval~}}
-   \car{these filters and their negations test whether a key is present, and whether it has a given value
-   (\secref{filters-and-assertions}). They do not use the default. A small set needs no dictionary:
-   \v{@fruit~isin~apple,pear}.}
-\end{itemize}
-
-\par{
-   With \v{--tdict} the dictionary names come from the table. The file \v{fruits.txt} has columns \v{fruit},
-   \v{colour}, \v{season} and \v{stone}; its column \v{colour} is used here as a dictionary:
-   }
-
-\console{
-$ pluk --tdict=fruits.txt picker fruit c::fruit^colour,map < harvest.txt
-picker  fruit  c
-Annie   apple  red
-Bert    pear   green
-Chen    apple  red
-Dora    plum   purple
-...
-}
-
-\par{
-   To add columns of a table as they are, a join is simpler (\secref{joins}).
-   }
-
-
-\sec{joins}{JOINING TABLES}
-
-\begin{itemize}{{flow}{cascade}}
-\item{\v{--join^KEY=FILE}}
-   \car{append the columns of table \v{FILE}, looking up the row value of pluk input column \v{KEY} in the first
-   column of \v{FILE}. The new columns are input columns from then on. A key not found gives \v{NA}.
-   Joins run first, in command-line order; \v{KEY} may be a column of an earlier join.}
-\item{\v{--join-inner^KEY=FILE}}
-   \car{as \v{--join}, rejecting rows whose key is not found (as an \v{@@} filter would).}
-\item{\v{--join^KEY/SELECT=FILE}}
-   \car{append only the columns of \v{SELECT}; \v{P/SELECT/S} adds prefix \v{P} and suffix \v{S} to the
-   selected names, as for computes (\secref{rename-select}). A joined name that exists already is an error.}
-\item{\v{--join-missing=VALUE}}
-   \car{\v{VALUE} instead of \v{NA} for keys not found; \v{__EXIT__} makes them an error.}
-\end{itemize}
-
-\par{
-   The table is read whole; a repeated key or a ragged line is an error. Keys compare as
-   text (\v{01} is not \v{1}). \v{KEY} cannot be a computed column; to join on a computed value,
-   compute it first and pipe the output into a second pluk. Joins cannot be combined with
-   \v{--sam}.}
-
-
-\sec{state-across-rows}{STATE ACROSS ROWS}
-
-\begin{itemize}{{flow}{cascade}}
-\item{\v{save fetch}}
-   \car{registers: a value saved in one compute, fetched in a later one of the same row.
-   \v{save} leaves the value on the stack. Every row starts with empty registers. Fetching
-   a register that no earlier compute saves is an error; if the register name comes from a column
-   it gives \v{NA}.}
-\item{\v{rowno r0wno lineno}}
-   \car{row number from 1, from 0; input line number, header included. Rejected rows count.}
-\item{\v{occno}}
-   \car{occurrence of a value so far: 1 for the first, 2 for the next... Counts the rows that
-   are computed, so \v{@@} filters exclude rows from the count and \v{@} filters do not.
-   Values compare as text and each \v{occno} has its own count. A value that cannot be computed
-   gives \v{NA} and is not counted.}
-\item{\v{--pstore}}
-   \car{keep each row (computed columns too) for the next: \v{^c,pload} reads column \v{c} of the
-   previous row that passed the \v{@@} filters, as it was after the computes; \v{NA} for the first
-   row. A column can thus build on its own previous value, as the running total
-   \v{--pstore//0 total::^total,pload:kg,add}.
-   \v{--pstore/k:v,k:v/DEFAULT} sets values for the first row.}
-\item{\v{--group=COL}}
-   \car{groups of consecutive rows with equal \v{COL}; \v{pload} reads within the group, the
-   first row of each group is not output. \v{groupi} and \v{groupno} give position and
-   group.}
-\item{\v{--group-first-ref=COL}}
-   \car{as \v{--group}, \v{pload} reading the group's first row.}
-\end{itemize}
-
-
-\sec{input-and-output}{INPUT AND OUTPUT}
-
-\par{
-   Input is standard input, plain or gzip-compressed (recognised by content). Output is
-   standard output; messages go to standard error. Output files ending in \v{.gz} or \v{.gzip}
-   are compressed.}
-
-\begin{itemize}{{flow}{compact}{textindent}{10}}
-\item{\v{-/PAT}}
-   \car{skip lines matching \v{PAT}, the header line included.}
-\item{\v{-//PAT}}
-   \car{pass lines matching \v{PAT} through unchanged.}
-\item{\v{-c}}
-   \car{write only the number of rows that pass.}
-\item{\v{-C<N>}}
-   \car{exit 1 at the end unless exactly \v{N} rows were output.}
-\item{\v{-l [TERM]}}
-   \car{list operators (\v{--list-ops-tsv} for scripts).}
-\end{itemize}
-
-\begin{itemize}{{flow}{cascade}}
-\item{\v{--demux=NAME}}
-   \car{write each row to the file named by its value in column \v{NAME}, a relative path (an
-   absolute path is an error); every file gets the
-   header, a row rejected by an \v{@} filter still creates its file; a tally goes to stderr.
-   Normally \v{NAME} is of a column that is not output, e.g. \v{NAME:=gene^.txt} will demultiplex
-   over the values in the gene column with a \v{.txt} suffix added. A similar example
-   is shown in \secref{ex_demux}.
-   }
-\item{\v{--demux-dir=PATH}}
-   \car{make the \v{--demux} files in \v{PATH}, which must exist.}
-\item{\v{--idx-list}}
-   \car{write the input indexes of the output columns and stop; \v{--name-list} the names,
-   \v{--idx-map} both.}
-\item{\v{--progress[=K/N]}}
-   \car{a dot on stderr per 1,000,000 rows, or per \v{K} rows with a count every \v{N} dots.}
-\item{\v{--threads=N}}
-   \car{threads for BAM decompression.}
-\item{\v{--help}}
-   \car{a summary of the options.}
-\item{\v{--version}}
-   \car{version information.}
-\end{itemize}
-
-
-\sec{misc}{MISCELLANEOUS}
-
-\begin{itemize}{{flow}{cascade}}
-\item{\v{--quant-NAME=FILE}}
-    \car{quantile steps for \v{qnl} and \v{qnu}, one number per line, non-decreasing.}
-\end{itemize}
-
-\sec{concepts}{SYNTAX DETAILS}
-
-\begin{itemize}{{flow}{cascade}}
-\item{\bf{Fields}}
-   Fields are bytes: no character encoding is assumed, lengths count bytes, comparisons compare bytes.
-\item{\bf{Special characters}}
-   \v{: ^ , / ~ = @ + %} and white space are pluk syntax. In a name or value write them
-   %-encoded: \v{%3A} for \v{:}, \v{%2C} for \v{,}, \v{%20} for a space. \v{pluk -% ARG}
-   encodes, \v{pluk -%% ARG} decodes, \v{pluk -%} lists the codes.
-   This holds in options too: a \v{/} in a name is \v{%2F}, a \v{,} or \v{:} in a
-   \v{--cdict} list is \v{%2C} or \v{%3A}, and a \v{=} in a dictionary default is \v{%3D}.
-\item{\bf{Quoting}}
-   pluk syntax is not interpreted by the shell and does not need quoting. Shell quoting is needed
-   for arguments containing any of \v{* ? [ ] \\ ( ) $ | & ; < > !} or white space,
-   and in zsh with \v{extendedglob} also \v{^} and \v{~}.
-\item{\bf{Regular expressions}}
-   Use rust regular expression syntax, everywhere pluk takes a pattern.
-   Rust regex uses a Perl-like regular expression syntax, omitting backtracking-dependent constructs such as
-   back-references (\v{\\1}) and arbitrary lookaround (\v{(?=...)}, \v{(?!...)}, \v{(?<=...)}, \v{(?<!...)}), along with several
-   Perl/PCRE-specific escapes, assertions, and group extensions, while adding character-class
-   set operations (\v{&&}, \v{--}, \v{~~}, e.g. \v{[a-z--[aeiou]]}).
-   Use \v{\\Q...\\E} to create a literal pattern that neutralises any characters meaningful in regular expression syntax.
-\item{\bf{Numbers}}
-   A field is a number if it reads as one: \v{7}, \v{-3}, \v{0.1}, \v{1e300}, \v{nan},
-   \v{inf}. Integers are exact (64-bit; 128-bit in the int128 build) and become floating
-   point when a result does not fit. Floats are written so that they read back unchanged;
-   \v{--num-perl} writes 15 significant digits, as Perl does.
-\item{\bf{NA}}
-   The value of a compute that cannot be computed: for example an arithmetic operand that is not a
-   number or a SAM value of an unmapped read. An operator with an \v{NA} operand gives \v{NA},
-   with three exceptions: \v{uie} replaces an \v{NA} x by y, \v{ifelse} disregards an \v{NA} in the value it
-   does not choose, and \v{cat} joins it as the text \v{NA}. A
-   numeric filter fails on \v{NA}. A later compute, or a later run, reads it as the text \v{NA}.
-\end{itemize}
-
-\console{
-$ pluk id x y sum::x:y,add < numbers.txt
-id  x                    y     sum
-A   7                    2     9
-B   -3                   4     1
-C   9223372036854775807  1     9.223372036854776e+18
-D   0.1                  0.2   0.30000000000000004
-E   nan                  1     nan
-F                        3     NA
-G   fox                  5     NA
-H   1e300                1e10  1e+300
-}
 
 \sec{main-examples}{EXAMPLES}
 

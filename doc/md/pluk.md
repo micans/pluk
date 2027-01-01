@@ -121,6 +121,46 @@ Computes are executed in the order that they are specified. Later computes can r
 and all earlier computed values. Pre-compute filters (`@@`) are evaluated in the order that they are specified,
 as are post-compute filters (`@`). Post-compute filters can refer to computes that have not yet been specified.
 
+## SYNTAX DETAILS <a id="concepts"></a>
+
+- **Fields** Fields are bytes: no character encoding is assumed, lengths count bytes, comparisons compare bytes.
+- **Special characters** `: ^ , / ~ = @ + %` and white space are pluk syntax. In a name or value write them
+  %-encoded: `%3A` for `:`, `%2C` for `,`, `%20` for a space. `pluk -% ARG`
+  encodes, `pluk -%% ARG` decodes, `pluk -%` lists the codes.
+  This holds in options too: a `/` in a name is `%2F`, a `,` or `:` in a
+  `--cdict` list is `%2C` or `%3A`, and a `=` in a dictionary default is `%3D`.
+- **Quoting** pluk syntax is not interpreted by the shell and does not need quoting. Shell quoting is needed
+  for arguments containing any of `* ? [ ] \ ( ) $ | & ; < > !` or white space,
+  and in zsh with `extendedglob` also `^` and `~`.
+- **Regular expressions** Use rust regular expression syntax, everywhere pluk takes a pattern.
+  Rust regex uses a Perl-like regular expression syntax, omitting backtracking-dependent constructs such as
+  back-references (`\1`) and arbitrary lookaround (`(?=...)`, `(?!...)`, `(?<=...)`, `(?<!...)`), along with several
+  Perl/PCRE-specific escapes, assertions, and group extensions, while adding character-class
+  set operations (`&&`, `--`, `~~`, e.g. `[a-z--[aeiou]]`).
+  Use `\Q...\E` to create a literal pattern that neutralises any characters meaningful in regular expression syntax.
+- **Numbers** A field is a number if it reads as one: `7`, `-3`, `0.1`, `1e300`, `nan`,
+  `inf`. Integers are exact (64-bit; 128-bit in the int128 build) and become floating
+  point when a result does not fit. Floats are written so that they read back unchanged;
+  `--num-perl` writes 15 significant digits, as Perl does.
+- **NA** The value of a compute that cannot be computed: for example an arithmetic operand that is not a
+  number or a SAM value of an unmapped read. An operator with an `NA` operand gives `NA`,
+  with three exceptions: `uie` replaces an `NA` x by y, `ifelse` disregards an `NA` in the value it
+  does not choose, and `cat` joins it as the text `NA`. A
+  numeric filter fails on `NA`. A later compute, or a later run, reads it as the text `NA`.
+
+```console
+$ pluk id x y sum::x:y,add < numbers.txt
+id  x                    y     sum
+A   7                    2     9
+B   -3                   4     1
+C   9223372036854775807  1     9.223372036854776e+18
+D   0.1                  0.2   0.30000000000000004
+E   nan                  1     nan
+F                        3     NA
+G   fox                  5     NA
+H   1e300                1e10  1e+300
+```
+
 ## COLUMNS <a id="selecting-columns"></a>
 
 Columns are output in the order given. Wherever a column is named (output, filter,
@@ -399,6 +439,195 @@ In general:
 - `P//SELECT//S::...`
 
   as above, and each original column is output unchanged before its new column.
+
+## USING DICTIONARIES <a id="dictionaries"></a>
+
+A dictionary maps keys to values. It has a name, and is loaded before the input is read.
+Below, `prices.txt` is loaded as the dictionary `PRICE`, with fruits as keys and prices as values.
+The operator `map` looks up the value in column `fruit`. There is no price for plums, and the
+default given after the slash is used:
+
+```console
+$ pluk --fdict-PRICE/unknown=prices.txt picker fruit price::fruit^PRICE,map < harvest.txt
+picker  fruit   price
+Annie   apple   2.10
+Bert    pear    2.50
+Chen    apple   2.10
+Dora    plum    unknown
+...
+```
+
+A dictionary can be loaded in these ways:
+
+- `--kdict-NAME=FILE`
+
+  keys: the first column of `FILE`. All values are 1. Use this to test whether a value is in a set.
+- `--fdict-NAME=FILE`
+
+  keys and values: the first two columns of `FILE`. A line with a single column has value 1.
+- `--cdict-NAME=k1:v1,k2:v2`
+
+  keys and values on the command line. A key without `:v` has value 1.
+- `--tdict=FILE`
+
+  a table with a header line. The first column has the keys; every other column becomes a dictionary
+  with the name of that column. Use `--tdict^KEY=FILE` to take the keys from column `KEY`. A repeated
+  key is an error.
+- `--fasta-dict-NAME=FILE`
+
+  sequences from a FASTA file, with their identifiers as keys; the key `*` has the empty sequence
+  as value.
+
+`FILE` may be gzip-compressed, or the output of a command with the process substitution of bash,
+`<(command)`. `NAME` consists of letters, digits and underscores.
+Options that give the same `NAME` add to one dictionary; for a repeated key the later value
+replaces the earlier one.
+The short forms of these options are `--kd-`, `--fd-`, `--cd-` and `--td`.
+
+Dictionaries are used in computes and filters. In a compute the name is a constant, `^NAME`.
+
+- `map`
+
+  `:foo^NAME,map` gives the value for the key in column `foo`. For a key that is not in the dictionary it gives
+  the default, set with `/DEFAULT` after the name (`--tdict/DEFAULT=FILE` and `--tdict^KEY/DEFAULT=FILE` for a table).
+  Without a default it gives the key itself. The default `__EXIT__` makes a missing key an error that stops
+  pluk; `--fasta-dict-NAME` has this unless another default is given.
+- `dord`
+
+  `:foo^NAME,dord` gives the position, from 1, at which the key first appeared in the dictionary,
+  and `NA` if it is absent.
+- `~isin~ ~hasval~`
+
+  these filters and their negations test whether a key is present, and whether it has a given value
+  ([FILTERS](#filters-and-assertions)). They do not use the default. A small set needs no dictionary:
+  `@fruit~isin~apple,pear`.
+
+With `--tdict` the dictionary names come from the table. The file `fruits.txt` has columns `fruit`,
+`colour`, `season` and `stone`; its column `colour` is used here as a dictionary:
+
+```console
+$ pluk --tdict=fruits.txt picker fruit c::fruit^colour,map < harvest.txt
+picker  fruit  c
+Annie   apple  red
+Bert    pear   green
+Chen    apple  red
+Dora    plum   purple
+...
+```
+
+To add columns of a table as they are, a join is simpler ([JOINING TABLES](#joins)).
+
+## JOINING TABLES <a id="joins"></a>
+
+- `--join^KEY=FILE`
+
+  append the columns of table `FILE`, looking up the row value of pluk input column `KEY` in the first
+  column of `FILE`. The new columns are input columns from then on. A key not found gives `NA`.
+  Joins run first, in command-line order; `KEY` may be a column of an earlier join.
+- `--join-inner^KEY=FILE`
+
+  as `--join`, rejecting rows whose key is not found (as an `@@` filter would).
+- `--join^KEY/SELECT=FILE`
+
+  append only the columns of `SELECT`; `P/SELECT/S` adds prefix `P` and suffix `S` to the
+  selected names, as for computes ([COMPUTING AND RENAMING MANY COLUMNS](#rename-select)). A joined name that exists already is an error.
+- `--join-missing=VALUE`
+
+  `VALUE` instead of `NA` for keys not found; `__EXIT__` makes them an error.
+
+The table is read whole; a repeated key or a ragged line is an error. Keys compare as
+text (`01` is not `1`). `KEY` cannot be a computed column; to join on a computed value,
+compute it first and pipe the output into a second pluk. Joins cannot be combined with
+`--sam`.
+
+## STATE ACROSS ROWS <a id="state-across-rows"></a>
+
+- `save fetch`
+
+  registers: a value saved in one compute, fetched in a later one of the same row.
+  `save` leaves the value on the stack. Every row starts with empty registers. Fetching
+  a register that no earlier compute saves is an error; if the register name comes from a column
+  it gives `NA`.
+- `rowno r0wno lineno`
+
+  row number from 1, from 0; input line number, header included. Rejected rows count.
+- `occno`
+
+  occurrence of a value so far: 1 for the first, 2 for the next... Counts the rows that
+  are computed, so `@@` filters exclude rows from the count and `@` filters do not.
+  Values compare as text and each `occno` has its own count. A value that cannot be computed
+  gives `NA` and is not counted.
+- `--pstore`
+
+  keep each row (computed columns too) for the next: `^c,pload` reads column `c` of the
+  previous row that passed the `@@` filters, as it was after the computes; `NA` for the first
+  row. A column can thus build on its own previous value, as the running total
+  `--pstore//0 total::^total,pload:kg,add`.
+  `--pstore/k:v,k:v/DEFAULT` sets values for the first row.
+- `--group=COL`
+
+  groups of consecutive rows with equal `COL`; `pload` reads within the group, the
+  first row of each group is not output. `groupi` and `groupno` give position and
+  group.
+- `--group-first-ref=COL`
+
+  as `--group`, `pload` reading the group's first row.
+
+## INPUT AND OUTPUT <a id="input-and-output"></a>
+
+Input is standard input, plain or gzip-compressed (recognised by content). Output is
+standard output; messages go to standard error. Output files ending in `.gz` or `.gzip`
+are compressed.
+
+- `-/PAT`
+
+  skip lines matching `PAT`, the header line included.
+- `-//PAT`
+
+  pass lines matching `PAT` through unchanged.
+- `-c`
+
+  write only the number of rows that pass.
+- `-C<N>`
+
+  exit 1 at the end unless exactly `N` rows were output.
+- `-l [TERM]`
+
+  list operators (`--list-ops-tsv` for scripts).
+
+- `--demux=NAME`
+
+  write each row to the file named by its value in column `NAME`, a relative path (an
+  absolute path is an error); every file gets the
+  header, a row rejected by an `@` filter still creates its file; a tally goes to stderr.
+  Normally `NAME` is of a column that is not output, e.g. `NAME:=gene^.txt` will demultiplex
+  over the values in the gene column with a `.txt` suffix added. A similar example
+  is shown in [Split a table into one file per country](#ex_demux).
+- `--demux-dir=PATH`
+
+  make the `--demux` files in `PATH`, which must exist.
+- `--idx-list`
+
+  write the input indexes of the output columns and stop; `--name-list` the names,
+  `--idx-map` both.
+- `--progress[=K/N]`
+
+  a dot on stderr per 1,000,000 rows, or per `K` rows with a count every `N` dots.
+- `--threads=N`
+
+  threads for BAM decompression.
+- `--help`
+
+  a summary of the options.
+- `--version`
+
+  version information.
+
+## MISCELLANEOUS <a id="misc"></a>
+
+- `--quant-NAME=FILE`
+
+  quantile steps for `qnl` and `qnu`, one number per line, non-decreasing.
 
 ## OPERATORS <a id="operators"></a>
 
@@ -897,235 +1126,6 @@ Reference sections describing functionality related to these options are
 - `--help`: print the help.
 - `--list-ops-tsv`: all operators, tab-separated, for scripts.
 - `--version`: print the version.
-
-## USING DICTIONARIES <a id="dictionaries"></a>
-
-A dictionary maps keys to values. It has a name, and is loaded before the input is read.
-Below, `prices.txt` is loaded as the dictionary `PRICE`, with fruits as keys and prices as values.
-The operator `map` looks up the value in column `fruit`. There is no price for plums, and the
-default given after the slash is used:
-
-```console
-$ pluk --fdict-PRICE/unknown=prices.txt picker fruit price::fruit^PRICE,map < harvest.txt
-picker  fruit   price
-Annie   apple   2.10
-Bert    pear    2.50
-Chen    apple   2.10
-Dora    plum    unknown
-...
-```
-
-A dictionary can be loaded in these ways:
-
-- `--kdict-NAME=FILE`
-
-  keys: the first column of `FILE`. All values are 1. Use this to test whether a value is in a set.
-- `--fdict-NAME=FILE`
-
-  keys and values: the first two columns of `FILE`. A line with a single column has value 1.
-- `--cdict-NAME=k1:v1,k2:v2`
-
-  keys and values on the command line. A key without `:v` has value 1.
-- `--tdict=FILE`
-
-  a table with a header line. The first column has the keys; every other column becomes a dictionary
-  with the name of that column. Use `--tdict^KEY=FILE` to take the keys from column `KEY`. A repeated
-  key is an error.
-- `--fasta-dict-NAME=FILE`
-
-  sequences from a FASTA file, with their identifiers as keys; the key `*` has the empty sequence
-  as value.
-
-`FILE` may be gzip-compressed, or the output of a command with the process substitution of bash,
-`<(command)`. `NAME` consists of letters, digits and underscores.
-Options that give the same `NAME` add to one dictionary; for a repeated key the later value
-replaces the earlier one.
-The short forms of these options are `--kd-`, `--fd-`, `--cd-` and `--td`.
-
-Dictionaries are used in computes and filters. In a compute the name is a constant, `^NAME`.
-
-- `map`
-
-  `:foo^NAME,map` gives the value for the key in column `foo`. For a key that is not in the dictionary it gives
-  the default, set with `/DEFAULT` after the name (`--tdict/DEFAULT=FILE` and `--tdict^KEY/DEFAULT=FILE` for a table).
-  Without a default it gives the key itself. The default `__EXIT__` makes a missing key an error that stops
-  pluk; `--fasta-dict-NAME` has this unless another default is given.
-- `dord`
-
-  `:foo^NAME,dord` gives the position, from 1, at which the key first appeared in the dictionary,
-  and `NA` if it is absent.
-- `~isin~ ~hasval~`
-
-  these filters and their negations test whether a key is present, and whether it has a given value
-  ([FILTERS](#filters-and-assertions)). They do not use the default. A small set needs no dictionary:
-  `@fruit~isin~apple,pear`.
-
-With `--tdict` the dictionary names come from the table. The file `fruits.txt` has columns `fruit`,
-`colour`, `season` and `stone`; its column `colour` is used here as a dictionary:
-
-```console
-$ pluk --tdict=fruits.txt picker fruit c::fruit^colour,map < harvest.txt
-picker  fruit  c
-Annie   apple  red
-Bert    pear   green
-Chen    apple  red
-Dora    plum   purple
-...
-```
-
-To add columns of a table as they are, a join is simpler ([JOINING TABLES](#joins)).
-
-## JOINING TABLES <a id="joins"></a>
-
-- `--join^KEY=FILE`
-
-  append the columns of table `FILE`, looking up the row value of pluk input column `KEY` in the first
-  column of `FILE`. The new columns are input columns from then on. A key not found gives `NA`.
-  Joins run first, in command-line order; `KEY` may be a column of an earlier join.
-- `--join-inner^KEY=FILE`
-
-  as `--join`, rejecting rows whose key is not found (as an `@@` filter would).
-- `--join^KEY/SELECT=FILE`
-
-  append only the columns of `SELECT`; `P/SELECT/S` adds prefix `P` and suffix `S` to the
-  selected names, as for computes ([COMPUTING AND RENAMING MANY COLUMNS](#rename-select)). A joined name that exists already is an error.
-- `--join-missing=VALUE`
-
-  `VALUE` instead of `NA` for keys not found; `__EXIT__` makes them an error.
-
-The table is read whole; a repeated key or a ragged line is an error. Keys compare as
-text (`01` is not `1`). `KEY` cannot be a computed column; to join on a computed value,
-compute it first and pipe the output into a second pluk. Joins cannot be combined with
-`--sam`.
-
-## STATE ACROSS ROWS <a id="state-across-rows"></a>
-
-- `save fetch`
-
-  registers: a value saved in one compute, fetched in a later one of the same row.
-  `save` leaves the value on the stack. Every row starts with empty registers. Fetching
-  a register that no earlier compute saves is an error; if the register name comes from a column
-  it gives `NA`.
-- `rowno r0wno lineno`
-
-  row number from 1, from 0; input line number, header included. Rejected rows count.
-- `occno`
-
-  occurrence of a value so far: 1 for the first, 2 for the next... Counts the rows that
-  are computed, so `@@` filters exclude rows from the count and `@` filters do not.
-  Values compare as text and each `occno` has its own count. A value that cannot be computed
-  gives `NA` and is not counted.
-- `--pstore`
-
-  keep each row (computed columns too) for the next: `^c,pload` reads column `c` of the
-  previous row that passed the `@@` filters, as it was after the computes; `NA` for the first
-  row. A column can thus build on its own previous value, as the running total
-  `--pstore//0 total::^total,pload:kg,add`.
-  `--pstore/k:v,k:v/DEFAULT` sets values for the first row.
-- `--group=COL`
-
-  groups of consecutive rows with equal `COL`; `pload` reads within the group, the
-  first row of each group is not output. `groupi` and `groupno` give position and
-  group.
-- `--group-first-ref=COL`
-
-  as `--group`, `pload` reading the group's first row.
-
-## INPUT AND OUTPUT <a id="input-and-output"></a>
-
-Input is standard input, plain or gzip-compressed (recognised by content). Output is
-standard output; messages go to standard error. Output files ending in `.gz` or `.gzip`
-are compressed.
-
-- `-/PAT`
-
-  skip lines matching `PAT`, the header line included.
-- `-//PAT`
-
-  pass lines matching `PAT` through unchanged.
-- `-c`
-
-  write only the number of rows that pass.
-- `-C<N>`
-
-  exit 1 at the end unless exactly `N` rows were output.
-- `-l [TERM]`
-
-  list operators (`--list-ops-tsv` for scripts).
-
-- `--demux=NAME`
-
-  write each row to the file named by its value in column `NAME`, a relative path (an
-  absolute path is an error); every file gets the
-  header, a row rejected by an `@` filter still creates its file; a tally goes to stderr.
-  Normally `NAME` is of a column that is not output, e.g. `NAME:=gene^.txt` will demultiplex
-  over the values in the gene column with a `.txt` suffix added. A similar example
-  is shown in [Split a table into one file per country](#ex_demux).
-- `--demux-dir=PATH`
-
-  make the `--demux` files in `PATH`, which must exist.
-- `--idx-list`
-
-  write the input indexes of the output columns and stop; `--name-list` the names,
-  `--idx-map` both.
-- `--progress[=K/N]`
-
-  a dot on stderr per 1,000,000 rows, or per `K` rows with a count every `N` dots.
-- `--threads=N`
-
-  threads for BAM decompression.
-- `--help`
-
-  a summary of the options.
-- `--version`
-
-  version information.
-
-## MISCELLANEOUS <a id="misc"></a>
-
-- `--quant-NAME=FILE`
-
-  quantile steps for `qnl` and `qnu`, one number per line, non-decreasing.
-
-## SYNTAX DETAILS <a id="concepts"></a>
-
-- **Fields** Fields are bytes: no character encoding is assumed, lengths count bytes, comparisons compare bytes.
-- **Special characters** `: ^ , / ~ = @ + %` and white space are pluk syntax. In a name or value write them
-  %-encoded: `%3A` for `:`, `%2C` for `,`, `%20` for a space. `pluk -% ARG`
-  encodes, `pluk -%% ARG` decodes, `pluk -%` lists the codes.
-  This holds in options too: a `/` in a name is `%2F`, a `,` or `:` in a
-  `--cdict` list is `%2C` or `%3A`, and a `=` in a dictionary default is `%3D`.
-- **Quoting** pluk syntax is not interpreted by the shell and does not need quoting. Shell quoting is needed
-  for arguments containing any of `* ? [ ] \ ( ) $ | & ; < > !` or white space,
-  and in zsh with `extendedglob` also `^` and `~`.
-- **Regular expressions** Use rust regular expression syntax, everywhere pluk takes a pattern.
-  Rust regex uses a Perl-like regular expression syntax, omitting backtracking-dependent constructs such as
-  back-references (`\1`) and arbitrary lookaround (`(?=...)`, `(?!...)`, `(?<=...)`, `(?<!...)`), along with several
-  Perl/PCRE-specific escapes, assertions, and group extensions, while adding character-class
-  set operations (`&&`, `--`, `~~`, e.g. `[a-z--[aeiou]]`).
-  Use `\Q...\E` to create a literal pattern that neutralises any characters meaningful in regular expression syntax.
-- **Numbers** A field is a number if it reads as one: `7`, `-3`, `0.1`, `1e300`, `nan`,
-  `inf`. Integers are exact (64-bit; 128-bit in the int128 build) and become floating
-  point when a result does not fit. Floats are written so that they read back unchanged;
-  `--num-perl` writes 15 significant digits, as Perl does.
-- **NA** The value of a compute that cannot be computed: for example an arithmetic operand that is not a
-  number or a SAM value of an unmapped read. An operator with an `NA` operand gives `NA`,
-  with three exceptions: `uie` replaces an `NA` x by y, `ifelse` disregards an `NA` in the value it
-  does not choose, and `cat` joins it as the text `NA`. A
-  numeric filter fails on `NA`. A later compute, or a later run, reads it as the text `NA`.
-
-```console
-$ pluk id x y sum::x:y,add < numbers.txt
-id  x                    y     sum
-A   7                    2     9
-B   -3                   4     1
-C   9223372036854775807  1     9.223372036854776e+18
-D   0.1                  0.2   0.30000000000000004
-E   nan                  1     nan
-F                        3     NA
-G   fox                  5     NA
-H   1e300                1e10  1e+300
-```
 
 ## EXAMPLES <a id="main-examples"></a>
 
