@@ -405,12 +405,17 @@
 
 \item{\bf{The table of contents}}
 \car{
-   In a window at least 78rem wide (about 1250 pixels at the default font size)
+   In a window at least 82rem wide (about 1310 pixels at the default font size)
    the table of contents is fixed beside the text, to the left of the column, and
    stays in view while scrolling; in a narrower window it is at the top, under
    the title. The threshold is measured in rem, so browser zoom and a larger
-   default font size raise it: at 125% zoom the window must be about 1560 pixels
-   wide. In print the contents are in the flow. The key \v{tocnum} (default 1)
+   default font size raise it: at 125% zoom the window must be about 1640 pixels
+   wide. In print the contents are in the flow. Beside the text the contents start
+   with an entry \v{Top}, a link to the top of the page. The CSS variables
+   \v{--toc-width} (default 13rem) and \v{--toc-gap} (2.5rem) set the width of the
+   contents and the space between contents and text, for example with
+   \v{css_append} set to \v{:root \{ --toc-gap: 3rem; \}}; where the window
+   has no room for a wider gap it is narrowed. The key \v{tocnum} (default 1)
    shows the section numbers in the contents; set it to 0 when the captions
    carry their numbers already.}
 

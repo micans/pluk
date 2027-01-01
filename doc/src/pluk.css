@@ -19,6 +19,8 @@
    --code-border: #d6dce2;
    --rule:        #d6dce2;
    --head-bg:     #f6f8fa;
+   --toc-width:   13rem;     /* the contents beside the text, and the space between */
+   --toc-gap:     2.5rem;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -162,8 +164,12 @@ ul.itemize > li.labelled.flow-cascade.align-right > .itemlabel {
 li.intermezzo    { margin-left: -1.5em; }
 
 /* Header line and table of contents. On narrow screens the contents follow the
- * title; from 78rem on they sit fixed to the left of the text column (column
- * 46rem centred, a gap of 2rem, the contents 13rem: 50% - 23rem - 2rem - 13rem). */
+ * title; from 82rem on they sit fixed to the left of the text column: half the
+ * column (23rem), the gap --toc-gap, the contents --toc-width and their padding and
+ * border (1rem + 3px) left of the centre; 39.7rem with the default values, so that
+ * 82rem leaves a little over 1rem at the window's edge. A wider --toc-gap or
+ * --toc-width needs a wider window; max() keeps the contents inside the window,
+ * narrowing the gap. The entry 'Top' (li.toctop) shows only beside the text. */
 .docheader p { margin: 0; }
 nav.toc {
    margin: 0 0 1.5rem;
@@ -176,6 +182,7 @@ nav.toc ul      { list-style: none; margin: 0; padding: 0; }
 nav.toc li      { margin: 0.3em 0; }
 nav.toc a:link, nav.toc a:visited { color: var(--fg); }
 nav.toc a:hover { color: var(--link); }
+nav.toc li.toctop { display: none; }
 /* The sections of the current page (a document split into pages, item 9). */
 nav.toc li.here { border-left: 2px solid var(--link); margin-left: calc(-1rem - 3px);
                   padding-left: calc(1rem + 1px); }
@@ -198,16 +205,17 @@ nav.toc li.here li.here { border-left: none; margin-left: 0; padding-left: 0; }
    text-transform: uppercase;
    color: var(--muted);
 }
-@media (min-width: 78rem) {
+@media screen and (min-width: 82rem) {
    nav.toc {
       position: fixed;
       top: 5rem;
-      left: calc(50% - 38rem);
-      width: 13rem;
+      left: max(1rem, calc(50% - 23rem - var(--toc-gap) - var(--toc-width) - 1rem - 3px));
+      width: var(--toc-width);
       max-height: calc(100vh - 7rem);
       overflow-y: auto;
       margin: 0;
    }
+   nav.toc li.toctop { display: list-item; }
 }
 
 /* Tables: header row, rules between rows, scrolling when wider than the column. */

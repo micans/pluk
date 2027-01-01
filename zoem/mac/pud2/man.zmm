@@ -264,7 +264,7 @@
    \@{\N<body>\N}
 
    \: header and main.
-   \<header class="docheader">{\<p>{
+   \<header class="docheader" id="pagetop">{\<p>{
       \_pud_man_date\~\~\~
       \bf{\get{pud::man}{$name}}  \: no link to a .ps file: none is made
       \get{pud::man}{$tag}
@@ -534,7 +534,9 @@
                \'formatted{
 
 \: html: <nav class="toc"> with a plain list of links. The section number is shown
-\: unless $tocnum is 0 (for captions that carry their own number).
+\: unless $tocnum is 0 (for captions that carry their own number). The first entry,
+\: 'Top', leads to the top of the current page (the id pagetop, on the header line);
+\: base.css shows it only when the contents are beside the text.
 
 \: The entries nest by level: in html a <ul> inside the <li>
 \: of the parent entry, in roff an itemize inside the parent's item, wider for the
@@ -547,6 +549,7 @@
    \'set{_pud_man_toc_c}{0}
    \'${html}{
       \@{\N<nav class="toc">\N<p class="toctitle">Contents</p>\N<ul>}
+      \@{\N<li class="toctop here"><a class="intern" href="#pagetop">Top</a></li>}
    }
    \'${roff}{
       \@{\N}\'begin{itemize}{{$flow}{compact}{$interitem}{0}{textindent}{4}{itemmargin}{3}{align}{right}}

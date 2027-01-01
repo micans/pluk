@@ -228,6 +228,12 @@ proposed order of work.
       --toc-width, no pud::man keys: it is look, HTML only, and a stylesheet can
       set them embedded or linked. The 82rem stays a number (media queries do not
       read variables). Also the 'Top' entry.
+      DONE 2027-01-01, in base.css and pluk.css. If the window has no room for a wider
+      --toc-gap the gap narrows (max() in left), so the contents stay in view. 'Top'
+      is li.toctop, linking to the id pagetop on the header line (an id, not a bare
+      #top, for the link check); hidden when the contents are in the flow, just under
+      the title. leftcolumn.css (webindex) keeps its own 2rem. Documented in pud2-man.
+      Check: make smoke and pluk's doc check clean. The look: the user, in a browser.
    c. A new macro \vb#1 (verbatim, boxed) for in-text code that stands out, as
       'branch' in https://docs.seqera.io/nextflow/reference/operator (there every
       <code> has a 1px grey border, white background, rounded corners). HTML: <code

@@ -130,3 +130,7 @@ plan/docstep1-notes.txt):
     $textindent or wider pushes the first line of the text along (.ZI), as in HTML;
     its text was printed over the label. In HTML $textindent and $itemmargin are in
     ch (were em), so a list is about as wide as in roff.
+  - aephea2/base.css, pud2/man.zmm, the contents beside the text (docstep5 item 5b):
+    the gap to the text is 2.5rem (was 0.8rem; 2rem was meant), from 82rem on (was
+    78rem); variables --toc-gap and --toc-width; a first entry 'Top' (id pagetop on
+    the header line), shown only beside the text.
