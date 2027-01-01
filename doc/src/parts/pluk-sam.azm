@@ -364,10 +364,12 @@ CCAGCTTAACGGTACAATGAGCTAGTTTCTAAGGTT---TGCAATTCG---
    much was cut off.}
 
 \console{
-$ pluk -q --sam/transgene.fa --sam-rbt-region=25,35 1 q::,rbt_qry m::,rbt_nmatch e::,rbt_nedit a::,rbt_alnaln @2/none/260 < align.sam
+$ pluk -q --sam/transgene.fa --sam-rbt-region=25,35 \\
+     1 q::,rbt_qry m::,rbt_nmatch e::,rbt_nedit a::,rbt_alnaln @2/none/260 < align.sam
 read1  AGCTAGTTTCTAAG  11  3  ||||||~~~|||||
 read2  GCTAAA          6   1  |||||x
-$ pluk -q --sam/transgene.fa 1 z:=^40^45,sam_rbt x::,rbt_refx y::,rbt_refy dx::,rbt_dx dy::,rbt_dy @2/none/260 < align.sam
+$ pluk -q --sam/transgene.fa 1 z:=^40^45,sam_rbt \\
+     x::,rbt_refx y::,rbt_refy dx::,rbt_dx dy::,rbt_dy @2/none/260 < align.sam
 read1  40  45  0  0
 read2  40  41  0  4
 }
@@ -437,7 +439,8 @@ ACGTTGCAAGGT
    Secondary and supplementary records (FLAG 0x100 and 0x800, together 2304) are left out:}
 
 \console{
-$ pluk --sam fq::1,isforward,qry_seq,forward,isforward,qry_qual,qry_qual,rev,ifelse,fastQ @2/none/2304 < align.sam
+$ pluk --sam fq::1,isforward,qry_seq,forward,isforward,qry_qual,qry_qual,rev,ifelse,fastQ \\
+     @2/none/2304 < align.sam
 @read1
 CCAGCTTAACGGTACAATGAGCTAGTTTCTAAGGTTTGCAATTCG
 +
@@ -459,7 +462,8 @@ ZZZZZZZZZZZZ
    alignment without indels, it shows the mismatches against the reference:}
 
 \console{
-$ pluk -q --sam/transgene.fa 1 ref::,ref_matched read::,qry_matched cmp::,ref_matched,qry_matched,strpair @1=read2 < align.sam
+$ pluk -q --sam/transgene.fa 1 ref::,ref_matched read::,qry_matched \\
+     cmp::,ref_matched,qry_matched,strpair @1=read2 < align.sam
 read2  GCTAAGGTTCCA  GCTAAAGTTCCA  |||||x||||||
 }
 

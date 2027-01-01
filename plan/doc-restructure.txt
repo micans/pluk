@@ -166,6 +166,11 @@ Phase 3: reinstate (with the example work)
   5. Remove pluk-manual.md; remove data files nothing uses any more.
   6. Update README.md, CLAUDE.md, pluk/test/README.txt, pluk/test/Makefile comments.
 
+Line width (2027-01-01)
+  Example commands fit in 120 characters as shown in the man page, its indent included;
+  longer ones are broken with a backslash. 80 is not a target. Output is left as it is.
+  Count characters, not bytes (table rules and curly quotes are three bytes each).
+
 Open
   - The old guide parts/pluk.azm: material for pluk(1) and a possible pluk-intro(7).
   - Reference-only all-in-one versus merged per-page tables (pud2, docstep material).

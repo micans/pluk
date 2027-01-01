@@ -251,7 +251,8 @@ H   1e300                1e10  1e+300
    of new columns.
    }
 
-\begin{itemize}{{flow}{compact}{textindent}{10}}
+\: textindent 14: --after=NAME is wider than 10 (roff; zoem/plan/docstep5.txt item 5).
+\begin{itemize}{{flow}{compact}{textindent}{14}}
 \item{\v{-A}}
    all input columns; computed columns follow.
 \item{\v{-A<N>}}
