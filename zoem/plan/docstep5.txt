@@ -276,6 +276,10 @@ proposed order of work.
       smoke and pluk's doc check clean. Not used in pluk's text yet. The look: the
       user, in a browser.
    e. {rowsep}{blank} for tables.
+      DONE 2027-01-01. Roff: an empty data line between the rows; .sp there works in
+      groff but mandoc ignores it. HTML: class rowsep-blank, 1.5em above each row but
+      the first. Markdown: no effect. A table in test/tabletest.azm; documented in
+      aephea2-base. Check: make smoke and pluk's doc check clean.
    f. pluk: pluk.css back in line with base.css, textindent 14 in
       COLUMNS of doc/src/parts/pluk.azm back to 10.
    Not done: tables as lists on narrow screens (tables scroll sideways).

@@ -285,8 +285,9 @@ th {
 .right  { text-align: right; }
 .center { text-align: center; }
 /* Tables (base.zmm's table environment): rowsep none, no rules between the body
- * rows. */
-table.rowsep-none td { border-bottom: none; }
+ * rows; rowsep blank, about a blank line between them instead. */
+table.rowsep-none td, table.rowsep-blank td { border-bottom: none; }
+table.rowsep-blank tr + tr td { padding-top: 1.5em; }
 .left   { text-align: left; }
 .nowrap { white-space: nowrap; }
 .smallcaps { font-size: smaller; text-transform: uppercase; }

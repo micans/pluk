@@ -286,8 +286,10 @@ th {
 
 .right  { text-align: right; }
 .center { text-align: center; }
-/* Tables (base.zmm, item 10): rowsep none, no rules between the body rows. */
-table.rowsep-none td { border-bottom: none; }
+/* Tables (base.zmm's table environment): rowsep none, no rules between the body
+ * rows; rowsep blank, about a blank line between them instead. */
+table.rowsep-none td, table.rowsep-blank td { border-bottom: none; }
+table.rowsep-blank tr + tr td { padding-top: 1.5em; }
 /* Operator summaries (pluk.zmm's \opsummary): four columns, no header, no rules, no
  * shading; the first three (name, operands, result) code, not wrapped, with the same
  * widths in all tables of a page (--w1..--w3, set on the table), the description

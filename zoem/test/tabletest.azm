@@ -1,5 +1,5 @@
-\: Test page for tables (aephea2's table environment): alignment, rowsep none, the
-\: roff list form, | in a cell, cells wrapped in the source, \wbr in a narrow column.
+\: Test page for tables (aephea2's table environment): alignment, rowsep none and
+\: blank, the roff list form, | in a cell, cells wrapped in the source, \wbr in a narrow column.
 
 \import{pud2/man.zmm}
 
@@ -31,6 +31,18 @@
 \trow{{\v{len}}{1}{7}}
 \trow{{a | b}{1}{12}}
 \end{table}
+
+\sec{blank}{Blank lines between the rows}
+
+\begin{table}{{spec}{{l}{lx}}{rowsep}{blank}}
+\thead{{Reason}{Typical cause}}
+\trow{{unmapped}{unmapped reads in aligner output, described at some length so that
+   the text of this cell wraps onto a second line}}
+\trow{{CIGAR not valid}{a damaged or hand-edited record}}
+\trow{{length not known}{SAM without header}}
+\end{table}
+
+\par{After the table.}
 
 \sec{list}{The roff list form}
 

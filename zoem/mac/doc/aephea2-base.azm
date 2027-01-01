@@ -645,7 +645,8 @@
 \car{
    \v{spec} has one entry per column: its alignment (\v{l}, \v{c} or \v{r}),
    with \v{x} for a troff column that takes the room left over. \v{rowsep} is
-   \v{rule} or \v{none}. The header row is required. A row with another number of
+   what separates the rows: \v{rule} (the default), \v{blank} (a blank line, useful when
+   cells run over several lines) or \v{none}; Markdown ignores it. The header row is required. A row with another number of
    cells than \v{spec} has columns is an error. Cells hold text, code and links.
    \v{\\wbr\{\}} marks a point where a long word may break in a narrow column:
    \v{\\:} in troff, \v{<wbr>} in \html, nothing in Markdown.}

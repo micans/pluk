@@ -542,7 +542,8 @@
 \: spec    one entry per column: l, c or r (alignment), optionally followed by x
 \:         (roff: this column takes the room left over); it gives the number of
 \:         columns. Required.
-\: rowsep  between body rows: rule (default) or none; blank is planned.
+\: rowsep  between body rows: rule (default), blank (a blank line) or none. Markdown
+\:         has no such choice.
 \: roff    table (default; tbl) or list: each row a labelled item, the first cell
 \:         the label, each further cell a line prefixed with its column header.
 \:
@@ -564,7 +565,7 @@
       \apply{_tbl_spec#1}{\$spec}
       \if{\_tbl_n}{}{\_tbl_error{\_tbl_msg_spec}}
       \switch{\$rowsep}{
-         {rule}{}{none}{}
+         {rule}{}{blank}{}{none}{}
          {\_tbl_error{\_tbl_msg_rowsep}}
       }
       \switch{\$roff}{
@@ -683,7 +684,12 @@
             \@{\N.in\s-2m\P}
          }{
             \if{\let{\_tbl_rows > 1}}{
-               \if{\cmp{eq}{\get{table}{$rowsep}}{rule}}{\@{\N_}}{}
+               \: blank: an empty data line; mandoc ignores .sp in a table.
+               \switch{\get{table}{$rowsep}}{
+                  {rule}{\@{\N_}}
+                  {blank}{\@{\P}}
+                  {}
+               }
             }{}
             \setx{_tbl_i}{0}
             \apply{_tbl_roffcell#1}{\1}
@@ -747,7 +753,7 @@
 \: their spaces.
 
 \def{_tbl_msg_spec}{a table needs {spec}, one entry per column}
-\def{_tbl_msg_rowsep}{rowsep '\get{table}{$rowsep}' not supported (rule or none)}
+\def{_tbl_msg_rowsep}{rowsep '\get{table}{$rowsep}' not supported (rule, blank or none)}
 \def{_tbl_msg_roff}{roff '\get{table}{$roff}' not supported (table or list)}
 \def{_tbl_msg_nohead}{a table needs \\thead}
 \def{_tbl_msg_cells}{a row has \_tbl_cells cells, spec has \_tbl_n columns}
