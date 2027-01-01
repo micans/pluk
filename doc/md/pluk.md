@@ -10,8 +10,8 @@ pluk — filter rows, select and compute table columns by name from tabular data
 
 A *spec* is the name of a column to output, a compute (it contains `::` or `:=`) or a filter (it
 starts with `@`). All options come before the first spec.
-Pluk reads from STDIN and writes to STDOUT, accepts gzip-compressed input and supports BAM/SAM processing.
-It processes input line-by-line and uses lazy evaluation where possible and thus is fast and low-memory.
+**pluk** reads from standard input and writes to standard output. Input can be gzip-compressed; SAM and BAM
+are supported.
 
 ## DESCRIPTION <a id="description"></a>
 
@@ -19,14 +19,10 @@ It processes input line-by-line and uses lazy evaluation where possible and thus
 Using column names or indexes as variables it filters rows and columns, updates and computes new columns or
 constructs formatted output from the rows.
 
-This manual describes all pluk functionality except BAM/SAM support ([pluk-sam(7)](pluk-sam.md)).
-A few examples in this section illustrate several common and useful pluk applications, followed by systematic documentation.
-See [EXAMPLES](#main-examples) for a larger set of examples, use cases and patterns.
-All examples can be run under `doc/data` in the pluk source repository.
-The full option reference is under [OPTIONS](#options), grouped by functionality.
-The operator reference is under [OPERATORS](#operators), also grouped by functionality. The SAM operator
-reference is in [SAM and bio operator summary](pluk-sam.md#sam-operators) in pluk-sam(7) and available on the command line with `pluk -l sam`.
-Use `pluk -l` for the full reference and `pluk -l needle` to find operators or categories matching `needle`.
+**pluk** is made for large files. It handles one row at a time and keeps only dictionaries, joined tables and
+similar lookup data in memory. It is lazy: a value is read as a number only when a filter or compute
+needs it, and columns that are not used are left as they are. Filtering on two columns in a table of 100,000
+rows and 90 columns takes 0.03 seconds and 5 MB of memory.
 
 ### A few common use cases <a id="descr-common"></a>
 
@@ -75,6 +71,10 @@ Use `pluk -l` for the full reference and `pluk -l needle` to find operators or c
      pluk -l add                  # operators with add in their name
      pluk -l                      # all operators
   ```
+
+More examples, with their output, are in [EXAMPLES](#main-examples). All examples can be run in the directory
+`doc/data` of the pluk source repository. To look something up, see [OPTIONS](#options) and [OPERATORS](#operators).
+SAM and BAM support has its own manual page, [pluk-sam(7)](pluk-sam.md).
 
 ### Execution model <a id="descr-model"></a>
 
