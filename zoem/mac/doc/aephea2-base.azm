@@ -388,8 +388,8 @@
 \par{
    Its syntax is identical to that of the \it{itemize} environment.
    It accepts tags \it{left}, \it{right}, \it{top}, and \it{bottom}.
-   These should receive numeric values. The associated
-   unit is \it{em}.
+   These should receive numeric values. The unit of \it{left} and \it{right} is a
+   character (\v{ch} in \html), that of \it{top} and \it{bottom} is \it{em}.
    }
 
 \par{
@@ -589,6 +589,11 @@
 \car{
    The environment \v{box}, a block that stands out, with an optional title and
    colour (see THE BOX ENVIRONMENT).}
+
+\item{\bf{Spacing}}
+\car{
+   In \html the unit of \v{left} and \v{right} in the spacing environment is a
+   character, as in troff. It was em, which made the margins about twice as wide.}
 
 \item{\bf{Lists}}
 \car{

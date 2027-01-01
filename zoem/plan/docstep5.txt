@@ -290,6 +290,9 @@ proposed order of work.
       to html/, so that a style change is made once. Check: the same set of 75 CSS
       rules as before; pluk.1 differs in COLUMNS only; pluk-sam.7 and doc/md unchanged;
       pluk's doc check clean.
+   g. The spacing environment: left and right in ch in HTML (were em, about twice as
+      wide as in roff, the fault of item a); top and bottom stay in em.
+      DONE 2027-01-01, documented in aephea2-base. Check: make smoke clean.
    Not done: tables as lists on narrow screens (tables scroll sideways).
    $textindent per list exists already (--indent, per item).
    The user looks at b, c and d in a browser.

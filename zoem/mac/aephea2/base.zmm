@@ -72,17 +72,18 @@
 
 \formatted{
    \env{spacing}{
-      {top}{0}         \: not yet functional.
-      {bottom}{0}      \: not yet functional.
-      {left}{0}        \: only for indent.
-      {right}{0}       \: only for shrinking.
+      {top}{0}         \: ems; html only.
+      {bottom}{0}      \: ems; html only.
+      {left}{0}        \: characters, only for indent.
+      {right}{0}       \: characters, only for shrinking.
    }{
+      \: left and right in ch, as roff's m is one character cell (see itemize).
       \${html}{
          \<div style="
             \if{\$top}{margin-top:\$top\,em;}{}
             \if{\$bottom}{margin-bottom:\$bottom\,em;}{}
-            \if{\$left}{margin-left:\$left\,em;}{}
-            \if{\$right}{margin-right:\$right\,em;}{}
+            \if{\$left}{margin-left:\$left\,ch;}{}
+            \if{\$right}{margin-right:\$right\,ch;}{}
          ">
       }
       \: the values in plain scope, not \&{\$left}: device scope is evaluated when
