@@ -345,7 +345,7 @@ d    16   8    240  d-16
 
 Using the name of an existing column for `NAME` is an error, unless option `-i` is given.
 For example, `pluk -i -A bar::__^1000,mul` multiplies column `bar` by 1000 in place.
-To compute new columns from many columns at once see [SELECTING AND RENAMING](#rename-select).
+To compute new columns from many columns at once see [COMPUTING AND RENAMING MANY COLUMNS](#rename-select).
 
 - `-i` allow a compute to redefine an existing column: an input column once, a computed one
   any number of times. Earlier computes see the old value, later computes and the output
@@ -355,7 +355,7 @@ To compute new columns from many columns at once see [SELECTING AND RENAMING](#r
 - `-w` remove white space from filters and computes before reading them, so that they can be
   spaced out, e.g. `-w 'ratio :: bar : tim , div'` (a space in a value is then `%20`).
 
-## SELECTING AND RENAMING <a id="rename-select"></a>
+## COMPUTING AND RENAMING MANY COLUMNS <a id="rename-select"></a>
 
 A single compute can be applied to several columns. Each gives a new column, named after
 the original with a prefix, a suffix or both added. Below, the suffix is `_x10`, and `__` stands
@@ -905,58 +905,80 @@ Reference sections describing functionality related to these options are
 
 ## USING DICTIONARIES <a id="dictionaries"></a>
 
-A dictionary maps keys to values. It is loaded before the input and used by `map`,
-`dord` and the dictionary filters. When using a dictionary its **source** must be specified.
-For most loading options this is a file. With bash process substitution syntax this extends to the output of a process.
-Additionally a dictionary is always given a **name** which is the handle used later to map values.
-Finally a **default** value is optional. If specified, a failed map lookup will use the default value.
-If not specified, a failed map lookup will leave the key itself in place. The default value `__EXIT__`
-is special. If used, a failed lookup will cause `pluk` to stop with an error.
-The two basic forms used to specify a dictionary are:
+A dictionary maps keys to values. It has a name, and is loaded before the input is read.
+Below, `prices.txt` is loaded as the dictionary `PRICE`, with fruits as keys and prices as values.
+The operator `map` looks up the value in column `fruit`. There is no price for plums, and the
+default given after the slash is used:
 
-`--fd-NAME=FILE`<br>
-`--fd-NAME/default=FILE`
+```console
+$ pluk --fdict-PRICE/unknown=prices.txt picker fruit price::fruit^PRICE,map < harvest.txt
+picker  fruit   price
+Annie   apple   2.10
+Bert    pear    2.50
+Chen    apple   2.10
+Dora    plum    unknown
+...
+```
 
-With this a value is mapped for example with `:foo^NAME,map`.
-The characters in `NAME` must all be from the set of letters, digits and `_` (underscore).
-`NAME` must be a constant. The operator `dord` (`:foo^NAME,dord`) gives the position, from 1,
-at which a key first appeared in the dictionary, and `NA` if it is absent.
-`FILE` may be gzip-compressed.
-Options that give the same `NAME` add to one dictionary; for a repeated key the later value
-replaces the earlier one.
-There are several ways to load a dictionary, listed below. All forms `--**-NAME` accept
-the `--**-NAME/default` variant.
+A dictionary can be loaded in these ways:
 
-- `--kd-NAME=FILE`
+- `--kdict-NAME=FILE`
 
-  keys from column 1, value 1.
-- `--fd-NAME=FILE`
+  keys: the first column of `FILE`. All values are 1. Use this to test whether a value is in a set.
+- `--fdict-NAME=FILE`
 
-  keys and values from columns 1 and 2.
-- `--cd-NAME=k:v,k:v`
+  keys and values: the first two columns of `FILE`. A line with a single column has value 1.
+- `--cdict-NAME=k1:v1,k2:v2`
 
-  from the command line; a key without `:v` has value 1.
+  keys and values on the command line. A key without `:v` has value 1.
+- `--tdict=FILE`
+
+  a table with a header line. The first column has the keys; every other column becomes a dictionary
+  with the name of that column. Use `--tdict^KEY=FILE` to take the keys from column `KEY`. A repeated
+  key is an error.
 - `--fasta-dict-NAME=FILE`
 
-  sequences by identifier; `*` maps to the empty sequence.
-- `--td=FILE`
+  sequences from a FASTA file, with their identifiers as keys; the key `*` has the empty sequence
+  as value.
 
-  a table with header: each column but the key column (the first) is a dictionary of that name. `--td^KEY=FILE` takes column `KEY` as the key column. A repeated key is an error.
+`FILE` may be gzip-compressed, or the output of a command with the process substitution of bash,
+`<(command)`. `NAME` consists of letters, digits and underscores.
+Options that give the same `NAME` add to one dictionary; for a repeated key the later value
+replaces the earlier one.
+The short forms of these options are `--kd-`, `--fd-`, `--cd-` and `--td`.
 
-The option with prefix `--fd` ('file dictionary') is used for files with at least two columns.
-The first two columns are used as key and value.
-The option with prefix `--kd` (mnemonic 'key dictionary') only reads the first column and sets the value to `1`.
-It is intended to test set membership.
-The option with prefix `--cd` (mnemonic 'constant' or 'command-line' dictionary) specifies all keys and values on
-the command line itself.
-Long form synonyms exist for all the short forms: `--kdict-`, `--fdict-`, `--cdict-`, `--tdict`, `--table-dict`.
+Dictionaries are used in computes and filters. In a compute the name is a constant, `^NAME`.
 
-The option with prefix `--td` (mnemonic 'table' dictionary) loads a table. The key is
-the first column, unless the form `--td^key` is used in which case it is the column named `key`.
-All non-key columns specify the values for a dictionary for which the name is the column header.
+- `map`
 
-The form `--fasta-dict-NAME` uses identifiers and sequences as key and value. A failed lookup
-is by default set to `__EXIT__` but can be overridden using the `/default` syntax.
+  `:foo^NAME,map` gives the value for the key in column `foo`. For a key that is not in the dictionary it gives
+  the default, set with `/DEFAULT` after the name (`--tdict/DEFAULT=FILE` and `--tdict^KEY/DEFAULT=FILE` for a table).
+  Without a default it gives the key itself. The default `__EXIT__` makes a missing key an error that stops
+  pluk; `--fasta-dict-NAME` has this unless another default is given.
+- `dord`
+
+  `:foo^NAME,dord` gives the position, from 1, at which the key first appeared in the dictionary,
+  and `NA` if it is absent.
+- `~isin~ ~hasval~`
+
+  these filters and their negations test whether a key is present, and whether it has a given value
+  ([FILTERS](#filters-and-assertions)). They do not use the default. A small set needs no dictionary:
+  `@fruit~isin~apple,pear`.
+
+With `--tdict` the dictionary names come from the table. The file `fruits.txt` has columns `fruit`,
+`colour`, `season` and `stone`; its column `colour` is used here as a dictionary:
+
+```console
+$ pluk --tdict=fruits.txt picker fruit c::fruit^colour,map < harvest.txt
+picker  fruit  c
+Annie   apple  red
+Bert    pear   green
+Chen    apple  red
+Dora    plum   purple
+...
+```
+
+To add columns of a table as they are, a join is simpler ([JOINING TABLES](#joins)).
 
 ## JOINING TABLES <a id="joins"></a>
 
@@ -971,7 +993,7 @@ is by default set to `__EXIT__` but can be overridden using the `/default` synta
 - `--join^KEY/SELECT=FILE`
 
   append only the columns of `SELECT`; `P/SELECT/S` adds prefix `P` and suffix `S` to the
-  selected names, as for computes ([SELECTING AND RENAMING](#rename-select)). A joined name that exists already is an error.
+  selected names, as for computes ([COMPUTING AND RENAMING MANY COLUMNS](#rename-select)). A joined name that exists already is an error.
 - `--join-missing=VALUE`
 
   `VALUE` instead of `NA` for keys not found; `__EXIT__` makes them an error.
