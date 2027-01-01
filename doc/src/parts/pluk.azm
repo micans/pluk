@@ -25,6 +25,11 @@
 \:    also in-text operator styling.
 
 
+\def{highlight#2}{
+   \begin{box}{{title}{\1}{colour}{blue}}\par{\2}\end{box}
+}
+
+
 \sec{synopsis}{SYNOPSIS}
 
 \par{
@@ -46,12 +51,10 @@
    }
 
 \: The measurement: README.md, 'Speed and memory'.
-\par{
-   \bf{pluk} is made for large files. It handles one row at a time and keeps only dictionaries, joined tables and
+\highlight{\bf{pluk is made for large files}}{\par{It handles one row at a time and keeps only dictionaries, joined tables and
    similar lookup data in memory. It is lazy: a value is read as a number only when a filter or compute
    needs it, and columns that are not used are left as they are. Filtering on two columns in a table of 100,000
-   rows and 90 columns takes 0.03 seconds and 5 MB of memory.
-   }
+   rows and 90 columns takes 0.03 seconds and 5 MB of memory.}}
 
 \sec2{descr-common}{A few common use cases}
 
@@ -293,13 +296,10 @@ H   1e300                1e10  1e+300
 
 \par{A filter selects rows by testing a column.}
 
-\begin{box}{{title}{Tildes for text, slashes for numbers}{colour}{blue}}
-\par{\v{@foo~eq~done} selects rows where column \v{foo} is the text \v{done}, \v{@foo/gt/10} rows where
+\highlight{Tildes for text, slashes for numbers}{\par{\v{@foo~eq~done} selects rows where column \v{foo} is the text \v{done}, \v{@foo/gt/10} rows where
    it is a number greater than 10. Two text tests are written differently: \v{=} (equal) and \v{~} (matches a
    regular expression), as in \v{@foo=done} and \v{@foo~^do}. Their negations \v{/=} and \v{/~} start with a slash,
-   but they test text too.
-   }
-\end{box}
+   but they test text too.}}
 
 \par{Filters and assertions come in four flavours. The elements are separated by white space in this
    table for clarity; in use there is none.
@@ -337,17 +337,16 @@ H   1e300                1e10  1e+300
    A few filters take a second value, and the tests for the type of a value, such as \v{@foo/ISNUM}, take none.}
 \end{itemize}
 
-\begin{box}{{title}{A row has to pass all filters}{colour}{blue}}
-\par{This changes with the options below. They do not apply to assertions, which are checked before the
-   filters of the same stage.
-   }
+\highlight{A row has to pass all filters}{\par{This changes with the options below.
+   They do not apply to assertions, which are checked before the filters of the same stage.}
+
 \begin{itemize}{{flow}{compact}{textindent}{10}}
 \item{\v{-o}}
    \car{a row has to pass only one of the \v{@} filters.}
 \item{\v{-s}}
    \car{a row has to pass only one of the \v{@@} filters.}
 \end{itemize}
-\end{box}
+}
 
 \sec2{filt-list}{All pluk filters}
 
