@@ -284,10 +284,10 @@
    {Set to compact or cascade}
 
    {textindent}
-   {Width of text indent in ems.}
+   {Width of text indent in characters.}
 
    {itemmargin}
-   {Width of item margin in ems (for right-aligned items).}
+   {Width of item margin in characters (for right-aligned items).}
 
    {mark}
    {E.g. \v{\\*{itembullet}} (if type=mark), affects \mc{item}.}
@@ -534,10 +534,12 @@
 \car{
    The itemize environment writes real lists, \v{<ul>} and \v{<li>}, in \html. An
    item with a label is laid out as before: its text is a block indented by
-   \v{textindent} ems, and the label is in the margin on the first line
+   \v{textindent} characters (\v{ch} in the stylesheet; ems before, which made
+   lists about twice as wide as in troff), and the label is in the margin on the first line
    (\v{\{flow\}\{compact\}}, aligned by \v{align}) or on a line of its own above
    the text (\v{\{flow\}\{cascade\}}). A compact label wider than the margin
-   pushes the first line of the text along instead of overlapping it. A list may
+   pushes the first line of the text along instead of overlapping it, in troff
+   as well. A list may
    change \v{align} between its items.}
 
 \item{\bf{Verbatim}}

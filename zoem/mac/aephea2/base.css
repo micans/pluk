@@ -108,9 +108,9 @@ p.car, p.ccar { margin-top: 0; margin-bottom: 0; }
 
 /* Lists: ul.itemize; items <li> with classes flow-compact or flow-cascade and
  * align-left or align-right, and the variables --indent (itemize's textindent)
- * and --itemmargin (itemmargin), in em; all per item, since a list may change them
- * between its items. Bullet items: an ordinary list, with a
- * little space below each. An item with a label (class labelled, the label in
+ * and --itemmargin (itemmargin), in ch, the width of a digit, as roff counts them in
+ * character cells; all per item, since a list may change them between its items.
+ * Bullet items: an ordinary list, with a little space below each. An item with a label (class labelled, the label in
  * span.itemlabel) is laid out as aephea always did: its text a block indented by
  * --indent, the label in the margin on the first line (flow compact) or on a line
  * of its own above the text (flow cascade); the space between such items is
@@ -122,7 +122,7 @@ li::marker       { color: var(--muted); }
 li.labelled, li.intermezzo { list-style: none; }
 li.labelled {
    position: relative;
-   margin-left: calc(var(--indent, 2em) - 1.5em);
+   margin-left: calc(var(--indent, 2ch) - 1.5em);
 }
 .itemlabel       { white-space: nowrap; }
 /* Child selectors (>), not descendant ones: a list nested in an item of another
@@ -137,17 +137,17 @@ li.labelled {
 ul.itemize > li.labelled.flow-compact { clear: left; }
 ul.itemize > li.labelled.flow-compact.align-left > .itemlabel {
    float: left;
-   margin-left: calc(-1 * var(--indent, 2em));
-   min-width: calc(var(--indent, 2em) - 0.3em);
+   margin-left: calc(-1 * var(--indent, 2ch));
+   min-width: calc(var(--indent, 2ch) - 0.3em);
    padding-right: 0.3em;
 }
 ul.itemize > li.labelled.flow-compact.align-right > .itemlabel {
    position: absolute;
-   right: calc(100% + var(--indent, 2em) - var(--itemmargin, 1em));
+   right: calc(100% + var(--indent, 2ch) - var(--itemmargin, 1ch));
 }
 ul.itemize > li.labelled.flow-cascade > .itemlabel {
    display: block;
-   margin-left: calc(-1 * var(--indent, 2em));
+   margin-left: calc(-1 * var(--indent, 2ch));
 }
 /* Cascade, right-aligned: the label on its own line ends at --itemmargin from the
  * list's edge, as in troff (.ZJ) and the old HTML; flex-end alignment lets a wider
@@ -155,7 +155,7 @@ ul.itemize > li.labelled.flow-cascade > .itemlabel {
 ul.itemize > li.labelled.flow-cascade.align-right > .itemlabel {
    display: flex;
    justify-content: flex-end;
-   width: var(--itemmargin, 1em);
+   width: var(--itemmargin, 1ch);
 }
 li.intermezzo    { margin-left: -1.5em; }
 

@@ -110,9 +110,9 @@ p.car, p.ccar { margin-top: 0; margin-bottom: 0; }
 
 /* Lists: ul.itemize; items <li> with classes flow-compact or flow-cascade and
  * align-left or align-right, and the variables --indent (itemize's textindent)
- * and --itemmargin (itemmargin), in em; all per item, since a list may change them
- * between its items (docstep2 item 4b). Bullet items: an ordinary list, with a
- * little space below each. An item with a label (class labelled, the label in
+ * and --itemmargin (itemmargin), in ch, the width of a digit, as roff counts them in
+ * character cells; all per item, since a list may change them between its items.
+ * Bullet items: an ordinary list, with a little space below each. An item with a label (class labelled, the label in
  * span.itemlabel) is laid out as aephea always did: its text a block indented by
  * --indent, the label in the margin on the first line (flow compact) or on a line
  * of its own above the text (flow cascade); the space between such items is
@@ -122,22 +122,14 @@ ul.itemize       { margin: 0; padding-left: 1.5em; }
 ul.itemize > li:not(.labelled) { margin-bottom: 0.35em; }
 li::marker       { color: var(--muted); }
 li.labelled, li.intermezzo { list-style: none; }
-/* pluk (plan/doc-restructure.txt; not in aephea2's base.css): textindent is in
- * character cells in roff (.ZI Nm; nroff's m is one cell) but came to HTML as N em,
- * about two characters of the body font, so HTML lists were twice as wide as the
- * man page. --ti, the indent of labelled items, is --indent scaled to about one
- * code character (0.875em monospace) per unit; the rules below use it. A fix in
- * aephea2 itself (textindent in ch, or a unitless --indent) would change every
- * aephea2 document; for later. */
 li.labelled {
-   --ti: calc(var(--indent, 2em) * 0.55);
    position: relative;
-   margin-left: calc(var(--ti) - 1.5em);
+   margin-left: calc(var(--indent, 2ch) - 1.5em);
 }
 .itemlabel       { white-space: nowrap; }
 /* Child selectors (>), not descendant ones: a list nested in an item of another
  * list must not get the outer list's rules (a compact list inside a cascade item
- * got both and its labels moved out of the text; docstep2 item 4b).
+ * would get both, and its labels would move out of the text).
  * Compact, left-aligned: the label floats in the margin, starting at the list's
  * edge, with at least the margin's width (less a gap); a label that fits leaves the
  * text where it is, a wider one pushes the first line of the text along, the
@@ -147,17 +139,17 @@ li.labelled {
 ul.itemize > li.labelled.flow-compact { clear: left; }
 ul.itemize > li.labelled.flow-compact.align-left > .itemlabel {
    float: left;
-   margin-left: calc(-1 * var(--ti));
-   min-width: calc(var(--ti) - 0.3em);
+   margin-left: calc(-1 * var(--indent, 2ch));
+   min-width: calc(var(--indent, 2ch) - 0.3em);
    padding-right: 0.3em;
 }
 ul.itemize > li.labelled.flow-compact.align-right > .itemlabel {
    position: absolute;
-   right: calc(100% + var(--ti) - var(--itemmargin, 1em) * 0.55);
+   right: calc(100% + var(--indent, 2ch) - var(--itemmargin, 1ch));
 }
 ul.itemize > li.labelled.flow-cascade > .itemlabel {
    display: block;
-   margin-left: calc(-1 * var(--ti));
+   margin-left: calc(-1 * var(--indent, 2ch));
 }
 /* Cascade, right-aligned: the label on its own line ends at --itemmargin from the
  * list's edge, as in troff (.ZJ) and the old HTML; flex-end alignment lets a wider
@@ -165,7 +157,7 @@ ul.itemize > li.labelled.flow-cascade > .itemlabel {
 ul.itemize > li.labelled.flow-cascade.align-right > .itemlabel {
    display: flex;
    justify-content: flex-end;
-   width: calc(var(--itemmargin, 1em) * 0.55);
+   width: var(--itemmargin, 1ch);
 }
 li.intermezzo    { margin-left: -1.5em; }
 

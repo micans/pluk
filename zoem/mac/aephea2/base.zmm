@@ -292,10 +292,10 @@
       \: a label (\item{label}, \items, or a $type other than mark) has class
       \: 'labelled' and its label in <span class="itemlabel">, placed by the CSS
       \: as the old layout did: the text a block indented by
-      \: $textindent ems, the label on the first line in the margin ($flow
+      \: $textindent characters, the label on the first line in the margin ($flow
       \: compact) or on a line of its own ($flow cascade). In the margin a
       \: left-aligned label starts at the list's edge (one too wide pushes the
-      \: first line of the text along), a right-aligned one ends at $itemmargin ems
+      \: first line of the text along), a right-aligned one ends at $itemmargin characters
       \: from that edge and may stick out to the left, as in troff. All of these
       \: are read per item (_itemopen), since a list may change them between its
       \: items (aephea-base's demonstration list does). $margintop is the space
@@ -322,13 +322,14 @@
    \: and $interitem per item: a document may change them within a list (the faq
    \: contents switch $align at the first question; aephea-base's demonstration
    \: list switches $flow and $interitem). The CSS reads
-   \: --indent and --itemmargin.
+   \: --indent and --itemmargin. Their unit is ch, the width of a digit: roff counts
+   \: them in character cells (.ZI Nm), so a list is about as wide in both.
    \def{_itemopen#1}{
       \if{\let{\$itemcount > 1 && \$interitem}}
          {\<li class="\$class_all flow-\$flow align-\$align \1 \get{itemize}{$class_itemtext}" \:/
-               style="--indent:\$textindent\,em; --itemmargin:\$itemmargin\,em; margin-top:\$interitem\,em">}
+               style="--indent:\$textindent\,ch; --itemmargin:\$itemmargin\,ch; margin-top:\$interitem\,em">}
          {\<li class="\$class_all flow-\$flow align-\$align \1 \get{itemize}{$class_itemtext}" \:/
-               style="--indent:\$textindent\,em; --itemmargin:\$itemmargin\,em">}
+               style="--indent:\$textindent\,ch; --itemmargin:\$itemmargin\,ch">}
    }
 
    \: The class keys as in 12-248: $class_item on the label (the <span>), and
@@ -703,7 +704,9 @@
 \: .ZI and .ZJ (for mandoc): they break with .sp 0 rather than
 \: .br (the same in groff; mandoc warns about a .br after a blank line or a heading),
 \: and join the mark to the item text with \c rather than an escaped newline (mandoc
-\: put a space there, one column too many).
+\: put a space there, one column too many). In .ZI the text starts at least one
+\: character after the mark: a mark as wide as the indent or wider pushes the first
+\: line along, as in HTML. In .ZJ a wide mark sticks out to the left instead.
 
 \'${roff}{
    \'def{"generic::troff-defs"}{
@@ -717,6 +720,7 @@
 .nr xa -\\\\$1
 .nr xb \\\\$1
 .nr xb -\\\\w'\\\\$2'
+.if \\\\n(xb<1n .nr xb 1n
 \\h'|\\\\n(xau'\\\\$2\\h'\\\\n(xbu'\\\\c
 ..
 .de ZJ

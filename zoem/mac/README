@@ -126,3 +126,7 @@ plan/docstep1-notes.txt):
     and Markdown; \sref on one line (no 'section 3 ,' in roff).
   - pud2/man.zmm: \mdcomment{text}, an HTML comment on a line of its own in Markdown
     only (markers for tools that read the Markdown; docstep3 item 3).
+  - aephea2/base.zmm, itemize (docstep5 item 5a): in roff a compact label as wide as
+    $textindent or wider pushes the first line of the text along (.ZI), as in HTML;
+    its text was printed over the label. In HTML $textindent and $itemmargin are in
+    ch (were em), so a list is about as wide as in roff.

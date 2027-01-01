@@ -208,6 +208,50 @@ proposed order of work.
      works around it (--ti = --indent * 0.55). Fix here: emit the indent in ch, or
      unitless with the unit in base.css; then pluk.css can drop its scaling.
 
+   Agreed with the user (2027-01-01), with the two items of zoem/moreitems.txt; one
+   commit each, in this order:
+   a. The two itemize faults above. Roff: the label pushes the text along (.ZJ
+      checked too). HTML: the indent in ch.
+      DONE 2027-01-01: .ZI clamps xb to at least 1n. .ZJ unchanged: its text is never
+      overwritten, a wide label sticks out to the left, as in HTML. HTML: --indent and
+      --itemmargin in ch, defaults in base.css too. pluk.css takes base.css's list
+      rules in the same change (the part of item f about the scaling), as its factor
+      0.55 would have come on top of ch. Check: make smoke clean; groff and mandoc
+      output before and after differs only where a label was too wide (styletest) and
+      in the changed text of aephea2-base; pluk's man pages and Markdown unchanged.
+      The HTML lists: the user, in a browser.
+   b. The side table of contents. The gap to the text is meant to be 2rem but is
+      about 0.8rem: the calc in base.css leaves out the padding and border of
+      nav.toc (leftcolumn.css has box-sizing: border-box and is right). Correct it,
+      with a gap of 2.5rem; the panel keeps its text width, so the fixed layout
+      starts at about 82rem instead of 78rem. CSS variables --toc-gap and
+      --toc-width, no pud::man keys: it is look, HTML only, and a stylesheet can
+      set them embedded or linked. The 82rem stays a number (media queries do not
+      read variables). Also the 'Top' entry.
+   c. A new macro \vb#1 (verbatim, boxed) for in-text code that stands out, as
+      'branch' in https://docs.seqera.io/nextflow/reference/operator (there every
+      <code> has a 1px grey border, white background, rounded corners). HTML: <code
+      class="boxed">, the style of \v with a thin border; roff: bold, as names of
+      commands and options in man pages; Markdown: as \v. \v stays as it is: the
+      pluk manual has about 1090 <code>, up to 14 in a paragraph, and boxes there
+      would be heavy and mean nothing. Not \vq (unused so far): its quotes in roff
+      read as quotes to be typed. To document: \vb where a name is introduced or
+      defined, normally once per entry, \v elsewhere. A line in a test page; pluk's
+      text only after the user has seen it in a browser.
+   d. An environment note in aephea2/base.zmm (so for pud2 and simpledocument): keys
+      $type (info, warning) and $title. HTML: a tinted, bordered div, classes note
+      and note-TYPE, colours as variables (dark mode, print), the icon drawn by CSS
+      and so not copied with the text. Roff: bold title, indented body, no outline
+      (tbl or drawing requests; mandoc). Markdown: a blockquote with a bold title
+      (GitHub's '> [!NOTE]' has fixed titles and shows literally elsewhere). With a
+      test page and documentation.
+   e. {rowsep}{blank} for tables.
+   f. pluk: pluk.css back in line with base.css, textindent 14 in
+      COLUMNS of doc/src/parts/pluk.azm back to 10.
+   Not done: tables as lists on narrow screens (tables scroll sideways).
+   $textindent per list exists already (--indent, per item).
+   The user looks at b, c and d in a browser.
+
 6. Release.
    - mac/README, a working-copy log, becomes aephea's release notes (the change list
      with the reasons trimmed to a line each).
