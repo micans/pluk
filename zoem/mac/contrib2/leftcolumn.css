@@ -68,14 +68,14 @@
 #asd_leftcolumn nav.asd_toc a:visited { color: var(--fg); }
 #asd_leftcolumn nav.asd_toc a:hover { color: var(--link); }
 
-/* Wide screens: the panel fixed left of the text column (column 46rem centred, a
- * gap of 2rem, the panel 13rem: 50% - 23rem - 2rem - 13rem), as base.css places
+/* Wide screens: the panel fixed left of the text column (centred, base.css's
+ * --text-width; a gap of 2rem, the panel 13rem), as base.css places
  * nav.toc. Its own height, scrolling if the contents are longer. */
 @media (min-width: 78rem) {
    #asd_leftcolumn {
       position: fixed;
       top: 5rem;
-      left: calc(50% - 38rem);
+      left: calc(50% - var(--text-width) / 2 - 2rem - 13rem);
       width: 13rem;
       box-sizing: border-box;
       max-height: calc(100vh - 7rem);

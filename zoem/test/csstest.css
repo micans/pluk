@@ -24,21 +24,19 @@
    }
 }
 
-/* 2. Fonts: no variables in base.css yet, so the rules themselves. */
-body       { font-family: Georgia, "Times New Roman", serif; }
+/* 2. Fonts: variables for text and for code. Headings have the font of
+ * the text; another one needs a rule. */
+:root {
+   --text-font: Georgia, "Times New Roman", serif;
+   --code-font: "Courier New", Courier, monospace;
+}
 h1, h2, h3 { font-family: system-ui, sans-serif; }
 
-/* 3. The width of the text (base.css: 46rem). The contents beside the
- * text are placed from half that width and have to be told. */
-body { max-width: 42rem; }
-@media screen and (min-width: 82rem) {
-   nav.toc {
-      left: max(1rem, calc(50% - 21rem - var(--toc-gap)
-                           - var(--toc-width) - 1rem - 3px));
-   }
-}
+/* 3. The width of the text (base.css: 46rem; up to about 51rem). The
+ * contents beside the text follow. */
+:root { --text-width: 42rem; }
 
-/* 4. The space between contents and text: a variable. */
+/* 4. The space between contents and text. */
 :root { --toc-gap: 4rem; }
 
 /* 5. Boxes: square, with a heavy left edge. */

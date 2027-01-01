@@ -417,7 +417,9 @@
    \v{--toc-width} (default 13rem) and \v{--toc-gap} (2.5rem) set the width of the
    contents and the space between contents and text, for example with
    \v{css_append} set to \v{:root \{ --toc-gap: 3rem; \}}; where the window
-   has no room for a wider gap it is narrowed. The key \v{tocnum} (default 1)
+   has no room for a wider gap it is narrowed. In the same way \v{--text-width}
+   (46rem; up to about 51rem) sets the width of the text, \v{--text-font} its font and
+   \v{--code-font} that of code. The key \v{tocnum} (default 1)
    shows the section numbers in the contents; set it to 0 when the captions
    carry their numbers already.}
 

@@ -440,10 +440,10 @@ proposed order of work.
       - The variables are not documented as a list, and neither are the classes.
 
    e. What more could be a variable. Now: the colours, the box palette, --toc-width,
-      --toc-gap. Candidates, fixed values in base.css at present:
-      - the width of the text column (46rem; its half, 23rem, is used for the place of
-        the contents, and must follow);
-      - the font of the text and the font of code; the size of the text; line height;
+      --toc-gap, and since 2027-01-01 --text-width (the contents and leftcolumn.css
+      follow it), --text-font and --code-font. Candidates, fixed values in base.css at
+      present:
+      - the font of the headings; the size of the text; line height;
       - the size of code relative to the text (0.875em, and 0.85rem in blocks);
       - the strength of the fill (9%) and the border (45%) of a box;
       - the rounding of corners (4px in-text, 6px blocks);
