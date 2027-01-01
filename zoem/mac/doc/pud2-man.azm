@@ -401,7 +401,8 @@
    \v{aephea2/base.css}, is embedded in the page, so that a page stays
    self-contained, unless the key \v{css_link} names a stylesheet to link
    instead. The old default of \v{css_append} (a Garamond body font and justified
-   text) is gone; \v{css_append} is empty by default.}
+   text) is gone; \v{css_append} is empty by default. The header line no longer links
+   to a PostScript version of the page.}
 
 \item{\bf{The table of contents}}
 \car{

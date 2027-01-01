@@ -623,7 +623,8 @@
 \car{
    The item macros \v{.ZI} and \v{.ZJ} break with \v{.sp 0} rather than \v{.br}
    and join the mark to the item text with \v{\\c}, so that mandoc renders them
-   as groff does.}
+   as groff does. The items after an \v{\\intermezzo} keep their indent; before, they
+   moved too far to the left.}
 
 \item{\bf{Code in troff}}
 \car{

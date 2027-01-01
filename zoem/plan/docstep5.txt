@@ -308,3 +308,143 @@ proposed order of work.
      but are not installed (the user, 2026-12-13).
    - Afterwards pluk's doc/Makefile could find the installed aephea2 instead of
      ../zoem/mac (with the packaging work).
+
+   DRAFT 2027-01-01, to be agreed with the user. It works out the points above; a-d do
+   not depend on the build system, e waits.
+
+   a. What ships and where it is installed. PREFIX/share/aephea is as in 12-248; it is
+      zoem's default include path (its configure.ac), so that the new directories are
+      found as the old ones are.
+
+      source              installed in            remark
+      aephea/ pud/        share/aephea/           as 12-248, byte for byte; documents
+      contrib/                                    that import them keep working
+      aephea2/ pud2/      share/aephea/           all .zmm and .css files
+      contrib2/           share/aephea/           leftcolumn.css
+      doc/, new pages     share/man/man7          aephea2-base, aephea2-ref,
+                                                  aephea2-simpledocument, pud2,
+                                                  pud2-man, pud2-faq
+                          share/aephea/doc        the same in HTML; buzzz (.azm, .1,
+                                                  .html); webindex.html
+                          share/aephea/examples   their .azm sources, webindex.azm,
+                                                  aephea2.shared and the stamp files it
+                                                  reads
+      doc/, old pages     not installed           in the tarball only (decided, above)
+      test/, tools/,      not installed           in the tarball, so that make smoke
+      Makefile                                    runs there
+      mac/README, plan/   not shipped             working notes
+
+      Changes against 12-248: no .ps and .txt versions of the pages (agreed 2027-01-01).
+      tools/runzoem.sh (zoem until the auxiliary files are stable) is installed too
+      (agreed), under a clearer name, still to be chosen, and with a short description.
+      The old pages stay on the web site (agreed; the user may think this over more),
+      since a user of the old macros would otherwise find them only in the tarball.
+
+   b. Version: YY-DDD as before, the day of the release (e.g. 27-032). It sorts above
+      12-248. VERSION is then the only place where it is set; the stamp files
+      (stamp.day, .month, .year, .stamp) follow from it, so that building the same
+      tarball twice gives the same pages. stamp.tag (1.002, a second number that
+      aephea2.shared prints before the version, '1.002, 12-248') goes, leaving one
+      version number (agreed 2027-01-01).
+
+   c. Release notes: an entry in ChangeLog, where 12-248 has them, of one or two screens:
+      - what it is: a second generation beside the old one, which is unchanged;
+      - how to move a document over: change the import line;
+      - what may look different: HTML5 and the new style, lists and spacing in
+        characters, auxiliary files per device;
+      - what is new, a line each: Markdown, tables, box, \vb, section levels, references
+        between man pages, pages of a split document, contents beside the text.
+      The details are in the sections NEW IN AEPHEA2 and NEW IN PUD2 of the manual pages;
+      mac/README is checked against those, so that nothing is lost, and stays behind as
+      a working log. README and NEWS of the tarball are rewritten to match.
+
+   d. Before the release, in this order:
+      1. agree a-c;
+      2. check mac/README against the NEW IN sections; DONE 2027-01-01: two gaps, now
+         filled (the \intermezzo indent in troff, aephea2-base; no link to a .ps file in
+         the page header, pud2-man); the rest is there or is internal;
+      3. write the ChangeLog entry, README, NEWS;
+      4. lay out the release tree and run make smoke in it;
+      5. build a few existing documents with the installed old macros and with the new
+         ones (make oldnew);
+      6. the build (e), a trial install with DESTDIR, and zoem finding
+         aephea2/base.zmm in the installed place.
+
+   e. WAITING for the Debian maintainer: the build system. Asked whether an autotooled
+      build is still preferred; the answer weighs heavily. What is known:
+      - The Debian package is Architecture: all, built once for all platforms, and
+        configure.ac has no checks: nothing is compiled. What autotools offers for
+        many platforms is not used here. (It is in zoem, which is C: a separate matter.)
+      - The candidate: a plain Makefile with make, make install, prefix and DESTDIR,
+        portable (no GNU extensions). Debian's dh can use it; debian/rules would
+        probably have to set the prefix.
+      - For autotools: the present packaging works with it, users know it, and the new
+        directories need only small Makefile.am files. Against: a large amount of
+        generated code to copy files, and a past Debian fix for a page listed twice in
+        mac/doc/Makefile.am (pud-man.7, still so in 12-248).
+      - Also to ask: whether the tarball keeps the generated pages (the Debian package
+        has no build dependency on zoem and relies on them) or Debian makes them with
+        zoem. This decides whether generated pages are in the tarball.
+      - To tell in any case: the page names change (pud-man becomes pud2-man, ..), and
+        the doc-base files of the Debian package name the old ones.
+      Either way the list in a is the input; turning it into Makefile.am files or a
+      Makefile is a small step.
+
+
+7. To look at before the release. No hurry (the user, 2027-01-01): the release takes the
+   time it needs. In any order; what comes out may change the macros.
+
+   a. The zoem pages (zoem-21-341/doc), built with the new macros:
+      make oldnew SRC=zoem-21-341/doc NAMES="zoem zum ecosphere"
+      Results in out/oldnew/zoem-21-341/new/. First trial 2027-01-01:
+      - zoem (pud): clean; the words of the man page are the same as with the old macros.
+      - zum (simpledocument2): needs \system (--unsafe; the trial left those parts out);
+        11 tidy warnings for <acronym>, which HTML5 no longer has (<abbr>).
+      - ecosphere (simpledocument): the HTML builds without messages (oldnew also tries
+        a man page, which simpledocument refuses); one tidy warning, an unescaped & in
+        the source.
+      - zum and ecosphere set css_append, written for the old look: see whether it still
+        fits, or can go.
+
+   b. The mcl pages (mcl/mcl-22-282/doc, 35 pages and index.in.azm), all through
+      mcx.zmm, the one place that loads pud. Trial 2027-01-01 of mcl, mcxio, mclfaq and
+      clmprotocols: no messages from zoem, groff or tidy; the words of the man pages are
+      the same (the lines differ: section names in quotes, options not broken at a
+      hyphen). Still to do: all pages again, index.in.azm, and a look in the browser at
+      the long option lists, whose indents are now in ch.
+      Known mistakes in the sources (docstep2-notes.txt): a duplicate anchor in mcxquery,
+      a dead link in mcl.azm.
+
+   c. Boxes in these pages. Where do they help (a warning, a rule, 'since version')? How
+      many on a page? Is blue for a rule worth remembering, as in pluk(1), a good habit
+      for all? Is a macro such as \warning wanted in aephea2 itself? Likewise \vb.
+
+   d. Changing the style from a document. What there is: css_append, added after the
+      stylesheet; css_link (pud2), a stylesheet of one's own instead; css_file_in and
+      css_import (simpledocument). To try out, with known points of attention (from
+      reading base.css and man.zmm, not yet tried in a browser):
+      - css_append is ignored, silently, when css_link is set (pud2/man.zmm).
+      - A colour variable set in css_append with a plain :root { .. } also replaces the
+        dark mode and the print value, since it comes later in the page. A document has
+        to set the dark value too, in @media (prefers-color-scheme: dark). Document
+        this, or find a form in which it does not happen.
+      - css_append is zoem text: { and } are written \{ and \}; a file is easier, with
+        \finsert.
+      - The variables are not documented as a list, and neither are the classes.
+
+   e. What more could be a variable. Now: the colours, the box palette, --toc-width,
+      --toc-gap. Candidates, fixed values in base.css at present:
+      - the width of the text column (46rem; its half, 23rem, is used for the place of
+        the contents, and must follow);
+      - the font of the text and the font of code; the size of the text; line height;
+      - the size of code relative to the text (0.875em, and 0.85rem in blocks);
+      - the strength of the fill (9%) and the border (45%) of a box;
+      - the rounding of corners (4px in-text, 6px blocks);
+      - the rule under section headings; the space above headings.
+      Not possible as a variable: the window width at which the contents move beside the
+      text (82rem), as media queries do not read variables.
+      A variable is a promise to keep: few and documented is better than many.
+
+   f. Further off, from zengarden-notes.txt: sections wrapped in <section>, which would
+      open up most for stylesheets; a documented list of classes. Wrapping changes the
+      HTML of every page, so if it is wanted, better before the release than after.
