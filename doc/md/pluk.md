@@ -9,7 +9,7 @@ pluk — filter rows, select and compute table columns by name from tabular data
 **pluk** \[*options*\] *spec* ... \< *file*
 
 A *spec* is the name of a column to output, a compute (it contains `::` or `:=`) or a filter (it
-starts with `@`). Options and specs cannot be mixed.
+starts with `@`). All options come before the first spec.
 Pluk reads from STDIN and writes to STDOUT, accepts gzip-compressed input and supports BAM/SAM processing.
 It processes input line-by-line and uses lazy evaluation where possible and thus is fast and low-memory.
 
@@ -26,7 +26,7 @@ All examples can be run under `doc/data` in the pluk source repository.
 The full option reference is under [OPTIONS](#options), grouped by functionality.
 The operator reference is under [OPERATORS](#operators), also grouped by functionality. The SAM operator
 reference is in [SAM and bio operator summary](pluk-sam.md#sam-operators) in pluk-sam(7) and available on the command line with `pluk -l sam`.
-Use `pluk -l` for the full reference and `pluk -v needle` to find operators or sections matching `needle`.
+Use `pluk -l` for the full reference and `pluk -l needle` to find operators or categories matching `needle`.
 
 ### A few common use cases <a id="descr-common"></a>
 
@@ -71,9 +71,9 @@ Use `pluk -l` for the full reference and `pluk -v needle` to find operators or s
 - Search among operators. This will list all descriptions of operators matching by name or category and list available categories.
 
   ```
-     pluk -l arithmetic,math
-     pluk -l add
-     pluk -l all
+     pluk -l arithmetic,math      # two categories
+     pluk -l add                  # operators with add in their name
+     pluk -l                      # all operators
   ```
 
 ### Execution model <a id="descr-model"></a>
@@ -223,9 +223,9 @@ to assertions, which are checked before the filters of the same stage.
 
 The majority of filters are tripartite of the shape `@COLUMN OP VALUE` (written without spaces, note
 that `VALUE` may have the form `:OTHER` with the value taken from column `OTHER`).
-Three pairs of filters and their negations take a fourth `VALUE2` element.
+Three filters and their negations take a fourth `VALUE2` element.
 These are for testing dictionary values and numeric proximity and are described separately.
-Two pairs of filters and their negations are of the shape `@COLUMN OP`.
+Two filters and their negations are of the shape `@COLUMN OP`.
 These are for testing type membership and are described last.
 
 Filters that perform tests on strings are sign-posted by tildes, e.g. `@foo~eq~done`
@@ -255,7 +255,7 @@ Filters of the form `@COLUMN OP VALUE`. Below are the choices for `OP`.
 
   Regular expression match filter and its negation. The pattern may match anywhere in the
   value; use `^` and `$` to anchor it. An empty pattern is an error. If `PATTERN` is of the form
-  `:OTHER` (that is leads with `:`) then the pattern is obtained from column `OTHER`
+  `:OTHER` (that is, starts with `:`) then the pattern is obtained from column `OTHER`
   and used as a fixed string rather than a regular expression.
 - `~isin~ ~isnotin~ ~notin~`
 
@@ -329,7 +329,8 @@ To compute new columns from many columns at once see [SELECTING AND RENAMING](#r
 - `-i` allow a compute to redefine an existing column: an input column once, a computed one
   any number of times. Earlier computes see the old value, later computes and the output
   the new value. `NAME` may be a list, `+REGEX` or range: each column is changed.
-- `:__` in `COMP`: the compute's own column, the value being replaced.
+- `__` as a column name in `COMP`: the compute's own column, the value being replaced. As for any
+  column name the `:` before it can be omitted at the start of `COMP`.
 - `-w` remove white space from filters and computes before reading them, so that they can be
   spaced out, e.g. `-w 'ratio :: bar : tim , div'` (a space in a value is then `%20`).
 
@@ -342,7 +343,7 @@ prefix, and addition of a suffix. These are available using the syntax described
 
 - `P/SELECT/S::...`
 
-  for each column of `SELECT` (`__`), a new column named `P` + name + `S`; Either
+  for each column of `SELECT` (`__`), a new column named `P` + name + `S`; either
   the prefix `P` or the suffix `S` may be empty. With a `+REGEX` as `SELECT`, capture group 1 replaces the name; in
   this case both prefix and suffix can be empty (`/+REGEX/::...`). Without slashes a capture group does not
   change the name.
@@ -868,8 +869,8 @@ The characters in `NAME` must all be from the set of letters, digits and `_` (un
 `NAME` must be a constant. The operator `dord` (`:foo^NAME,dord`) gives the position, from 1,
 at which a key first appeared in the dictionary, and `NA` if it is absent.
 `FILE` may be gzip-compressed.
-Different dictionaries may share the same name and will be merged. Later maps
-overwite earlier maps.
+Options that give the same `NAME` add to one dictionary; for a repeated key the later value
+replaces the earlier one.
 There are several ways to load a dictionary, listed below. All forms `--**-NAME` accept
 the `--**-NAME/default` variant.
 
@@ -1038,7 +1039,9 @@ are compressed.
   point when a result does not fit. Floats are written so that they read back unchanged;
   `--num-perl` writes 15 significant digits, as Perl does.
 - **NA** The value of a compute that cannot be computed: for example an arithmetic operand that is not a
-  number or a SAM value of an unmapped read. An operator with an `NA` operand gives `NA`; a
+  number or a SAM value of an unmapped read. An operator with an `NA` operand gives `NA`,
+  with three exceptions: `uie` replaces an `NA` x by y, `ifelse` disregards an `NA` in the value it
+  does not choose, and `cat` joins it as the text `NA`. A
   numeric filter fails on `NA`. A later compute, or a later run, reads it as the text `NA`.
 
 ```console
@@ -1277,7 +1280,7 @@ Kyoto         828      1.45           124.5          377975
 
 It is possible to supply a suffix to the input column names, in this case `_ci`. This uses
 a compute that applies to multiple columns, and simply links the new column to the original column
-value using the lambda-like placeholder `:__`.
+value using the lambda-like placeholder `__`.
 
 ```console
 $ pluk --join^cc/+.*/_co=country.txt city /area:population/_ci::__ '+(population|area)_co' < city.txt

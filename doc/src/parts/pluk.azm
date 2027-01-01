@@ -32,7 +32,7 @@
 
 \par{
    A \it{spec} is the name of a column to output, a compute (it contains \v{::} or \v{:=}) or a filter (it
-   starts with \v{@}).  Options and specs cannot be mixed.
+   starts with \v{@}).  All options come before the first spec.
    Pluk reads from STDIN and writes to STDOUT, accepts gzip-compressed input and supports BAM/SAM processing.
    It processes input line-by-line and uses lazy evaluation where possible and thus is fast and low-memory.
    }
@@ -52,7 +52,7 @@
    The full option reference is under \secref{options}, grouped by functionality.
    The operator reference is under \secref{operators}, also grouped by functionality. The SAM operator
    reference is in \secref{sam-operators} and available on the command line with \v{pluk -l sam}.
-   Use \v{pluk -l} for the full reference and \v{pluk -v needle} to find operators or sections matching \v{needle}.
+   Use \v{pluk -l} for the full reference and \v{pluk -l needle} to find operators or categories matching \v{needle}.
    }
 
 \sec2{descr-common}{A few common use cases}
@@ -90,9 +90,9 @@
 
 \item \car{Search among operators. This will list all descriptions of operators matching by name or category and list available categories.}
 \verbatim{
-   pluk -l arithmetic,math
-   pluk -l add
-   pluk -l all}
+   pluk -l arithmetic,math      # two categories
+   pluk -l add                  # operators with add in their name
+   pluk -l                      # all operators}
 \end{itemize}
 
 \: \par{The example files are in \datadir; \readme has a short tour.}
@@ -283,9 +283,9 @@
 \par{
    The majority of filters are tripartite of the shape \v{@COLUMN OP VALUE} (written without spaces, note
    that \v{VALUE} may have the form \v{:OTHER} with the value taken from column \v{OTHER}).
-   Three pairs of filters and their negations take a fourth \v{VALUE2} element.
+   Three filters and their negations take a fourth \v{VALUE2} element.
    These are for testing dictionary values and numeric proximity and are described separately.
-   Two pairs of filters and their negations are of the shape \v{@COLUMN OP}.
+   Two filters and their negations are of the shape \v{@COLUMN OP}.
    These are for testing type membership and are described last.}
 
 \: candidate_for_box_highlighting.
@@ -314,7 +314,7 @@
 \item{\v{~PATTERN /~PATTERN}}
    \car{Regular expression match filter and its negation. The pattern may match anywhere in the
    value; use \v{^} and \v{$} to anchor it. An empty pattern is an error. If \v{PATTERN} is of the form
-   \v{:OTHER} (that is leads with \v{:}) then the pattern is obtained from column \v{OTHER}
+   \v{:OTHER} (that is, starts with \v{:}) then the pattern is obtained from column \v{OTHER}
    and used as a fixed string rather than a regular expression.
    }
 \item{\v{~isin~ ~isnotin~ ~notin~}}
@@ -421,8 +421,9 @@
    allow a compute to redefine an existing column: an input column once, a computed one
    any number of times. Earlier computes see the old value, later computes and the output
    the new value. \v{NAME} may be a list, \v{+REGEX} or range: each column is changed.
-\item{\v{:__}}
-   in \v{COMP}: the compute's own column, the value being replaced.
+\item{\v{__}}
+   as a column name in \v{COMP}: the compute's own column, the value being replaced. As for any
+   column name the \v{:} before it can be omitted at the start of \v{COMP}.
 \item{\v{-w}}
    remove white space from filters and computes before reading them, so that they can be
    spaced out, e.g. \v{-w 'ratio :: bar : tim , div'} (a space in a value is then \v{%20}).
@@ -442,7 +443,7 @@
 
 \begin{itemize}{{flow}{cascade}}
 \item{\v{P/SELECT/S::...}}
-   \car{for each column of \v{SELECT} (\v{__}), a new column named \v{P} + name + \v{S}; Either
+   \car{for each column of \v{SELECT} (\v{__}), a new column named \v{P} + name + \v{S}; either
    the prefix \v{P} or the suffix \v{S} may be empty.  With a \v{+REGEX} as \v{SELECT}, capture group 1 replaces the name; in
    this case both prefix and suffix can be empty (\v{/+REGEX/::...}). Without slashes a capture group does not
    change the name.}
@@ -890,8 +891,8 @@ U02   02  02-U  Hld
    \v{NAME} must be a constant. The operator \v{dord} (\v{:foo^NAME,dord}) gives the position, from 1,
    at which a key first appeared in the dictionary, and \v{NA} if it is absent.
    \v{FILE} may be gzip-compressed.
-   Different dictionaries may share the same name and will be merged. Later maps
-   overwite earlier maps.
+   Options that give the same \v{NAME} add to one dictionary; for a repeated key the later value
+   replaces the earlier one.
    There are several ways to load a dictionary, listed below. All forms \v{--**-NAME} accept
    the \v{--**-NAME/default} variant.
    }
@@ -1061,7 +1062,9 @@ U02   02  02-U  Hld
    \v{--num-perl} writes 15 significant digits, as Perl does.
 \item{\bf{NA}}
    The value of a compute that cannot be computed: for example an arithmetic operand that is not a
-   number or a SAM value of an unmapped read. An operator with an \v{NA} operand gives \v{NA}; a
+   number or a SAM value of an unmapped read. An operator with an \v{NA} operand gives \v{NA},
+   with three exceptions: \v{uie} replaces an \v{NA} x by y, \v{ifelse} disregards an \v{NA} in the value it
+   does not choose, and \v{cat} joins it as the text \v{NA}. A
    numeric filter fails on \v{NA}. A later compute, or a later run, reads it as the text \v{NA}.
 \end{itemize}
 
@@ -1322,7 +1325,7 @@ Kyoto         828      1.45           124.5          377975
 
 \par{It is possible to supply a suffix to the input column names, in this case \v{_ci}. This uses
    a compute that applies to multiple columns, and simply links the new column to the original column
-   value using the lambda-like placeholder \v{:__}.
+   value using the lambda-like placeholder \v{__}.
 \: possible pluk todo -- have a pluk option to do this for all input columns?
    }
 
