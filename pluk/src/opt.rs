@@ -12,11 +12,12 @@
 use std::os::unix::ffi::OsStringExt;
 use std::process;
 
-use crate::colspec::{self, ColSpec};
+use crate::colspec::{self, ColSpec, Element};
 use crate::compute::{self, ComputeSpec, UnnamedNames};
 use crate::dict::{self, DictKind, DictSpec, NotFound};
 use crate::filter::{parse_filter, FilterSpec};
-use crate::join::{JoinSpec, Naming};
+use crate::join::JoinSpec;
+use crate::naming::Naming;
 
 #[derive(Debug, Default)]
 pub struct Config {
@@ -57,6 +58,7 @@ pub struct Config {
     pub pat_purge: Option<Vec<u8>>,     // -/PAT, %-decoded
     pub pat_pass: Option<Vec<u8>>,      // -//PAT, %-decoded
     pub dicts: Vec<DictSpec>,           // dictionary options, in command line order
+    pub affix: Option<(Vec<u8>, Naming)>, // --affix=[P/]SPEC/S: the option, for messages; its naming
     pub joins: Vec<JoinSpec>,           // --join, --join-inner, in command line order (plan/JOIN.design.txt)
     pub join_missing: Option<Vec<u8>>,  // --join-missing=VALUE (%-decoded): fill value of every left join
     pub test_i: Option<u32>,            // --test-i=N (temporary)
@@ -149,6 +151,9 @@ Options:
   -A<N>       as -A, with the new computed columns inserted after the first N input columns (N < 0: counted from the
               right)
   --after=NAME  as -A, with the new computed columns inserted after input column NAME
+  --affix=/S, --affix=P//, --affix=P//S  rename all input columns: P + name + S. --affix=SPEC/S, --affix=P/SPEC/S: only
+              the columns of SPEC; capture group 1 of a +REGEX replaces the name. Everything else (joins, filters,
+              computes, options) uses the new names. In P, SPEC and S write / as %2F
   -x          output all columns except the named ones
   -c          output only the number of data rows (that pass the filters)
 
@@ -299,7 +304,7 @@ Joins (before filters and computes; the joined columns count as input columns):
   --join-inner^KEY=FILE     as --join, but a row whose key is not found is rejected (as by an @@ filter; --rejected)
   --join^KEY/SPEC=FILE      append only the columns of SPEC (names, lists, +REGEX, over the table's columns; never the
                             key). --join^KEY/P/SPEC/S=FILE (also SPEC/S, P/SPEC/): name them P + name + S; capture group
-                            1 of a +REGEX replaces the name. For all columns write P/+.*/S ('//' is refused). In P, SPEC
+                            1 of a +REGEX replaces the name. An empty SPEC is all columns: /S, P//, P//S. In P, SPEC
                             and S write / and = as %2F and %3D. The same for --join-inner.
   --join-missing=VALUE      the value of the joined columns of a key not found, for every --join (default NA); VALUE
                             is data (--join-missing=0 adds as 0); __EXIT__: a key not found is an error
@@ -425,6 +430,15 @@ fn parse_long(long: &[u8], config: &mut Config) -> Result<Option<Parsed>, String
     }
     if let Some(value) = long.strip_prefix(b"join-missing=") {
         config.join_missing = Some(pct_decode(value));
+        return Ok(None);
+    }
+    if let Some(value) = long.strip_prefix(b"affix=") {
+        if config.affix.is_some() {
+            return Err("--affix: given twice".to_string());
+        }
+        let option = [b"--", long].concat();
+        let naming = parse_affix(value).map_err(|msg| format!("{}: {}", String::from_utf8_lossy(&option), msg))?;
+        config.affix = Some((option, naming));
         return Ok(None);
     }
     if long.starts_with(b"join") {
@@ -715,7 +729,7 @@ fn parse_table_spec(rest: &[u8], long: &[u8]) -> Result<DictSpec, String> {
 
 // --join^KEY[/NAMING]=FILE and --join-inner^KEY[/NAMING]=FILE (plan/JOIN.design.txt
 // section 1). KEY is required and extends to the first '/' or '='; it is %-decoded.
-// NAMING extends to the first '=' (parse_join_naming).
+// NAMING extends to the first '=' (naming.rs).
 fn parse_join_spec(long: &[u8]) -> Result<JoinSpec, String> {
     let option = [b"--", long].concat();
     let what = String::from_utf8_lossy(&option).into_owned();
@@ -741,7 +755,7 @@ fn parse_join_spec(long: &[u8]) -> Result<JoinSpec, String> {
     let mut naming = None;
     if let Some(n) = t.strip_prefix(b"/") {
         let eq = n.iter().position(|&b| b == b'=').ok_or_else(usage)?;
-        naming = Some(parse_join_naming(&n[..eq]).map_err(|msg| format!("{}: {}", what, msg))?);
+        naming = Some(Naming::parse(&n[..eq]).map_err(|msg| format!("{}: {}", what, msg))?);
         t = &n[eq..];
     }
     let source = &t[1..];
@@ -751,38 +765,20 @@ fn parse_join_spec(long: &[u8]) -> Result<JoinSpec, String> {
     Ok(JoinSpec { option, inner, key, naming, source: source.to_vec() })
 }
 
-// The naming part after KEY/ (plan/JOIN.design.txt section 3): SPEC, SPEC/S, P/SPEC/
-// or P/SPEC/S, as the renaming of computes; SPEC a column specification over the
-// table's columns. '//' is not accepted: P//SPEC//S keeps originals, which a join does
-// not have, and an empty SPEC (P//S) is written P/+.*/S. '//' directly after KEY (an
-// empty prefix) has its own message: a suffix alone is SPEC/S. A literal '/' is %2F.
-fn parse_join_naming(raw: &[u8]) -> Result<Naming, String> {
-    if raw.is_empty() {
-        return Err("empty naming part after KEY/ (SPEC, SPEC/S, P/SPEC/ or P/SPEC/S)".to_string());
+// --affix=[P/]SPEC/S. Unlike in a join, a selection that renames nothing has no use; it
+// is most likely a prefix or suffix for all columns with a '/' missing.
+fn parse_affix(value: &[u8]) -> Result<Naming, String> {
+    let naming = Naming::parse(value)?;
+    if naming.is_idle() {
+        let shown = String::from_utf8_lossy(value);
+        let hint = match (&naming.spec.elements[..], shown.strip_suffix('/')) {
+            ([Element::Name(_)], None) => format!("; for a suffix on all columns write /{}", shown),
+            ([Element::Name(_)], Some(p)) if !p.contains('/') => format!("; for a prefix on all columns write {}//", p),
+            _ => String::new(),
+        };
+        return Err(format!("no prefix or suffix given for [{}]{}", String::from_utf8_lossy(&naming.spec.text), hint));
     }
-    if raw.starts_with(b"/") {
-        return Err("'//' after KEY: a join has no empty prefix; for a suffix alone write SPEC/S, \
-                    for neither SPEC (a literal / is written %2F)".to_string());
-    }
-    if raw.windows(2).any(|w| w == b"//") {
-        return Err("'//' in a join: P//SPEC//S does not apply (there are no originals to keep), and for \
-                    all columns write P/+.*/S (a literal / is written %2F)".to_string());
-    }
-    let parts: Vec<&[u8]> = raw.split(|&b| b == b'/').collect();
-    let (prefix, spec, suffix) = match parts.as_slice() {
-        [spec] => (&b""[..], *spec, &b""[..]),
-        [spec, suffix] => (&b""[..], *spec, *suffix),
-        [prefix, spec, suffix] => (*prefix, *spec, *suffix),
-        _ => return Err("too many '/' in the naming part: SPEC, SPEC/S, P/SPEC/ or P/SPEC/S \
-                         (a literal / is written %2F)".to_string()),
-    };
-    // As for renaming computes (plan/step26.txt decision 6).
-    if parts.len() == 2 && (suffix.contains(&b':') || suffix.starts_with(b"+")) {
-        crate::note::note!("pluk: the suffix [{}] of {} looks like a column specification; did you want {}/?",
-                           String::from_utf8_lossy(suffix), String::from_utf8_lossy(raw), String::from_utf8_lossy(raw));
-    }
-    Ok(Naming { spec: colspec::parse(spec, false)?, prefix: pct_decode(prefix), suffix: pct_decode(suffix),
-                rename: parts.len() > 1 })
+    Ok(naming)
 }
 
 // A bundle of '-' options, without the leading '-', scanned left to right.
@@ -949,6 +945,14 @@ fn check_combinations(config: &Config) -> Result<(), String> {
         }
         if config.k {
             return Err("--join and --join-inner need input with a header line (not -k or -K)".to_string());
+        }
+    }
+    if config.affix.is_some() {
+        if config.sam || config.sam_h {
+            return Err("--affix cannot be combined with --sam or --sam-header".to_string());
+        }
+        if config.k {
+            return Err("--affix needs input with a header line (not -k or -K)".to_string());
         }
     }
     if let (Some(a), Some(b)) = (&config.other, &config.assert_other) {
@@ -1241,6 +1245,20 @@ mod tests {
     }
 
     #[test]
+    fn affix() {
+        let c = run(&["--affix=a/=s"]).unwrap();
+        assert_eq!(c.affix.unwrap().1.suffix, b"=s".to_vec());
+        for (bad, msg) in [("--affix=_s", "write /_s"), ("--affix=p_/", "write p_//"), ("--affix=a:b/", "no prefix or suffix given for [a:b]"),
+                           ("--affix=/a/", "no prefix or suffix given for [a]"), ("--affix=", "no columns"), ("--affix=//", "no columns"),
+                           ("--affix=p//a//s", "too many"), ("--affix=/a --affix=/b", "given twice"),
+                           ("-k --affix=/a", "header line"), ("--sam --affix=/a", "--sam"), ("--affix", "Unrecognised")] {
+            let words: Vec<&str> = bad.split(' ').collect();
+            let err = run(&words).unwrap_err();
+            assert!(err.contains(msg), "{}: {}", bad, err);
+        }
+    }
+
+    #[test]
     fn join_options() {
         let c = run(&["--join^k%2Fx%3D=f=g", "--join-inner^k=h"]).unwrap();
         let s = &c.joins;
@@ -1261,7 +1279,11 @@ mod tests {
         assert_eq!(naming("--join^k/p_/a/=f"), t("a", "p_", "", true));
         assert_eq!(naming("--join^k/p%2F/+.*/%3Ds=f"), t("+.*", "p/", "=s", true));
         assert_eq!(naming("--join^k/a/=f"), t("a", "", "", true));
-        for bad in ["--join=f", "--join^=f", "--join^k", "--join^k=", "--join^k/=f", "--join^k//a/=f", "--join^k/p//s=f",
+        assert_eq!(naming("--join^k//a/=f"), t("a", "", "", true));
+        assert_eq!(naming("--join^k//_s=f"), t("+.*", "", "_s", true));
+        assert_eq!(naming("--join^k/p//=f"), t("+.*", "p", "", true));
+        assert_eq!(naming("--join^k/p//s=f"), t("+.*", "p", "s", true));
+        for bad in ["--join=f", "--join^=f", "--join^k", "--join^k=", "--join^k/=f", "--join^k//=f", "--join^k///=f",
                     "--join^k/p//a//s=f", "--join^k/a/b/c/d=f", "--join^k/p/+(/s=f", "--join^k/a", "--join-inner=f",
                     "-k --join^k=f", "--sam --join^k=f"] {
             let words: Vec<&str> = bad.split(' ').collect();

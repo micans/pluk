@@ -1,0 +1,71 @@
+== --affix=/_i -A
+name_i	fib_i	fib2_i	sq_i	fx_i	ud_i	ms_i	num1_i	num2_i	num4_i	foo11_i	abc_i	dna_i
+Ann	1	0	1	dog	1	0.142857	1	2	1	a_n_n	a	ACGTTGCA
+Bob	1	1	4	cat	-2	0.285714	2	3	2	b_o_b	bc	CCGGTTAA
+Charlie	2	1	9	bat	3	0.428571	4	5	3	ch_ar_lie	def	GGGGTAC
+Dan	3	2	16	cow	-4	0.571428	8	7	2	d_a_n	ghij	TTAA
+== --affix=i_// -A
+i_name	i_fib	i_fib2	i_sq	i_fx	i_ud	i_ms	i_num1	i_num2	i_num4	i_foo11	i_abc	i_dna
+Ann	1	0	1	dog	1	0.142857	1	2	1	a_n_n	a	ACGTTGCA
+Bob	1	1	4	cat	-2	0.285714	2	3	2	b_o_b	bc	CCGGTTAA
+Charlie	2	1	9	bat	3	0.428571	4	5	3	ch_ar_lie	def	GGGGTAC
+Dan	3	2	16	cow	-4	0.571428	8	7	2	d_a_n	ghij	TTAA
+== --affix=i_//_j -A
+i_name_j	i_fib_j	i_fib2_j	i_sq_j	i_fx_j	i_ud_j	i_ms_j	i_num1_j	i_num2_j	i_num4_j	i_foo11_j	i_abc_j	i_dna_j
+Ann	1	0	1	dog	1	0.142857	1	2	1	a_n_n	a	ACGTTGCA
+Bob	1	1	4	cat	-2	0.285714	2	3	2	b_o_b	bc	CCGGTTAA
+Charlie	2	1	9	bat	3	0.428571	4	5	3	ch_ar_lie	def	GGGGTAC
+Dan	3	2	16	cow	-4	0.571428	8	7	2	d_a_n	ghij	TTAA
+== --affix=fx:name/_i -A
+name_i	fib	fib2	sq	fx_i	ud	ms	num1	num2	num4	foo11	abc	dna
+Ann	1	0	1	dog	1	0.142857	1	2	1	a_n_n	a	ACGTTGCA
+Bob	1	1	4	cat	-2	0.285714	2	3	2	b_o_b	bc	CCGGTTAA
+Charlie	2	1	9	bat	3	0.428571	4	5	3	ch_ar_lie	def	GGGGTAC
+Dan	3	2	16	cow	-4	0.571428	8	7	2	d_a_n	ghij	TTAA
+== --affix=i_/+num.*/ -A
+name	fib	fib2	sq	fx	ud	ms	i_num1	i_num2	i_num4	foo11	abc	dna
+Ann	1	0	1	dog	1	0.142857	1	2	1	a_n_n	a	ACGTTGCA
+Bob	1	1	4	cat	-2	0.285714	2	3	2	b_o_b	bc	CCGGTTAA
+Charlie	2	1	9	bat	3	0.428571	4	5	3	ch_ar_lie	def	GGGGTAC
+Dan	3	2	16	cow	-4	0.571428	8	7	2	d_a_n	ghij	TTAA
+== --affix=n/+num(.*)/_x -A
+name	fib	fib2	sq	fx	ud	ms	n1_x	n2_x	n4_x	foo11	abc	dna
+Ann	1	0	1	dog	1	0.142857	1	2	1	a_n_n	a	ACGTTGCA
+Bob	1	1	4	cat	-2	0.285714	2	3	2	b_o_b	bc	CCGGTTAA
+Charlie	2	1	9	bat	3	0.428571	4	5	3	ch_ar_lie	def	GGGGTAC
+Dan	3	2	16	cow	-4	0.571428	8	7	2	d_a_n	ghij	TTAA
+== --affix=+num(.)/ -A
+name	fib	fib2	sq	fx	ud	ms	1	2	4	foo11	abc	dna
+Ann	1	0	1	dog	1	0.142857	1	2	1	a_n_n	a	ACGTTGCA
+Bob	1	1	4	cat	-2	0.285714	2	3	2	b_o_b	bc	CCGGTTAA
+Charlie	2	1	9	bat	3	0.428571	4	5	3	ch_ar_lie	def	GGGGTAC
+Dan	3	2	16	cow	-4	0.571428	8	7	2	d_a_n	ghij	TTAA
+== --affix=%2F/fx/%3A -A
+name	fib	fib2	sq	/fx:	ud	ms	num1	num2	num4	foo11	abc	dna
+Ann	1	0	1	dog	1	0.142857	1	2	1	a_n_n	a	ACGTTGCA
+Bob	1	1	4	cat	-2	0.285714	2	3	2	b_o_b	bc	CCGGTTAA
+Charlie	2	1	9	bat	3	0.428571	4	5	3	ch_ar_lie	def	GGGGTAC
+Dan	3	2	16	cow	-4	0.571428	8	7	2	d_a_n	ghij	TTAA
+== --affix=/_i --join^fx_i=join-animal.txt name_i legs x::legs:fib_i,add @@fib_i/lt/5 @x/gt/1
+name_i	legs	x
+Ann	4	5
+Bob	4	5
+Charlie	2	4
+== --affix=legs_/fx/ --join^legs_fx=join-animal.txt name legs_fx legs
+name	legs_fx	legs
+Ann	dog	4
+Bob	cat	4
+Charlie	bat	2
+Dan	cow	NA
+== --affix=/_i --after=name_i x::fib_i^1,add
+name_i	x	fib_i	fib2_i	sq_i	fx_i	ud_i	ms_i	num1_i	num2_i	num4_i	foo11_i	abc_i	dna_i
+Ann	2	1	0	1	dog	1	0.142857	1	2	1	a_n_n	a	ACGTTGCA
+Bob	2	1	1	4	cat	-2	0.285714	2	3	2	b_o_b	bc	CCGGTTAA
+Charlie	3	2	1	9	bat	3	0.428571	4	5	3	ch_ar_lie	def	GGGGTAC
+Dan	4	3	2	16	cow	-4	0.571428	8	7	2	d_a_n	ghij	TTAA
+== --affix=/_i --name-list name_i +num.*
+name_i	num1_i	num2_i	num4_i
+== --affix=/_i -c @fib_i/gt/3
+8
+== --affix=i_// --group=i_num4 i_name n::,groupi
+i_name	n

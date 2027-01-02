@@ -10,6 +10,7 @@ mod io;
 mod join;
 mod list;
 mod names;
+mod naming;
 mod note;
 mod num;
 mod ops;
@@ -150,6 +151,12 @@ fn run() -> std::io::Result<()> {
     // SAM sequence lengths are known once the header has been read (plan/step4.txt item 4a).
     if config.sam || config.sam_h {
         dicts.add_sam_lengths(&input.sam_seqlen);
+    }
+
+    // --affix renames the input columns before anything refers to them.
+    if let (Some((option, naming)), false) = (&config.affix, input.is_empty) {
+        input.names.affix(naming, &String::from_utf8_lossy(option))
+            .map_err(|msg| std::io::Error::new(ErrorKind::InvalidInput, msg))?;
     }
 
     // The joined columns are input columns: their names follow the input names

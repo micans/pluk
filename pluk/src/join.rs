@@ -8,9 +8,9 @@
 
 use std::collections::HashMap;
 
-use crate::colspec::ColSpec;
 use crate::dict::TableFile;
 use crate::names::ColumnNames;
+use crate::naming::Naming;
 use crate::row::Row;
 
 // A --join or --join-inner option as given on the command line.
@@ -19,20 +19,8 @@ pub struct JoinSpec {
     pub option: Vec<u8>,            // the whole option, for messages
     pub inner:  bool,               // --join-inner: a row whose key is not found is rejected
     pub key:    Vec<u8>,            // KEY: an input column, or a column of an earlier join (%-decoded)
-    pub naming: Option<Naming>,     // KEY/SPEC, KEY/SPEC/S, KEY/P/SPEC/S (step37 item 3)
+    pub naming: Option<Naming>,     // KEY/SPEC, KEY/SPEC/S, KEY/P/SPEC/S (naming.rs)
     pub source: Vec<u8>,            // FILE
-}
-
-// The naming part of a join (plan/JOIN.design.txt section 3): SPEC selects among the
-// table's columns; with a prefix or suffix (rename) each selected column is named
-// P + name + S, where capture group 1 of a '+' regex replaces the name if the regex
-// has one, as in a renaming compute (plan/step26.txt decision 3).
-#[derive(Debug, Clone)]
-pub struct Naming {
-    pub spec:   ColSpec,
-    pub prefix: Vec<u8>,            // %-decoded
-    pub suffix: Vec<u8>,            // %-decoded
-    pub rename: bool,               // P/SPEC/S or SPEC/S given, not SPEC alone
 }
 
 // The joined columns of a table with header: their indexes in the table, in the order
@@ -43,24 +31,12 @@ fn select(spec: &JoinSpec, option: &str, header: &[Vec<u8>]) -> Result<(Vec<usiz
         return Ok(((1..header.len()).collect(), header[1..].to_vec()));
     };
     let table_names = ColumnNames::from_names(header.to_vec());
-    // Capture groups name columns only when renaming, as in computes.
-    let selected = if naming.rename {
-        naming.spec.expand_bases(&table_names, "Join", option)?
-    } else {
-        naming.spec.expand(&table_names, "Join", option)?.into_iter().map(|c| (c, None)).collect()
-    };
     let mut columns = Vec::new();
     let mut names = Vec::new();
-    for (c, base) in selected {
-        if c == 0 || columns.contains(&c) {
+    for (c, name) in naming.apply(&table_names, "Join", option)? {
+        if c == 0 {
             continue;
         }
-        let name = if naming.rename {
-            let base = base.unwrap_or_else(|| header[c].clone());
-            [&naming.prefix[..], &base, &naming.suffix].concat()
-        } else {
-            header[c].clone()
-        };
         if names.contains(&name) {
             return Err(format!("{}: two columns would be named [{}]", option, String::from_utf8_lossy(&name)));
         }

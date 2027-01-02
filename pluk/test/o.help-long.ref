@@ -14,6 +14,9 @@ Options:
   -A<N>       as -A, with the new computed columns inserted after the first N input columns (N < 0: counted from the
               right)
   --after=NAME  as -A, with the new computed columns inserted after input column NAME
+  --affix=/S, --affix=P//, --affix=P//S  rename all input columns: P + name + S. --affix=SPEC/S, --affix=P/SPEC/S: only
+              the columns of SPEC; capture group 1 of a +REGEX replaces the name. Everything else (joins, filters,
+              computes, options) uses the new names. In P, SPEC and S write / as %2F
   -x          output all columns except the named ones
   -c          output only the number of data rows (that pass the filters)
 
@@ -164,7 +167,7 @@ Joins (before filters and computes; the joined columns count as input columns):
   --join-inner^KEY=FILE     as --join, but a row whose key is not found is rejected (as by an @@ filter; --rejected)
   --join^KEY/SPEC=FILE      append only the columns of SPEC (names, lists, +REGEX, over the table's columns; never the
                             key). --join^KEY/P/SPEC/S=FILE (also SPEC/S, P/SPEC/): name them P + name + S; capture group
-                            1 of a +REGEX replaces the name. For all columns write P/+.*/S ('//' is refused). In P, SPEC
+                            1 of a +REGEX replaces the name. An empty SPEC is all columns: /S, P//, P//S. In P, SPEC
                             and S write / and = as %2F and %3D. The same for --join-inner.
   --join-missing=VALUE      the value of the joined columns of a key not found, for every --join (default NA); VALUE
                             is data (--join-missing=0 adds as 0); __EXIT__: a key not found is an error

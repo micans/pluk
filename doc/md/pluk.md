@@ -230,6 +230,7 @@ of new columns.
 - `-A` all input columns; computed columns follow.
 - `-A<N>` as `-A`, computed columns after the first `N` (`N` \< 0: from the right).
 - `--after=NAME` as `-A`, computed columns after column `NAME`.
+- `--affix=/S` rename all input columns by adding suffix `S`; see below for prefixes and selections.
 - `-x` all input columns except those named.
 - `-p` selected columns in input order.
 - `-k` no header line in the input; columns are named 1, 2, ...
@@ -240,6 +241,17 @@ of new columns.
 - `-R` the header has one name fewer than the rows (R row names); the first column is `_`.
 - `-O<N>` with `-k`: every row has `N` columns; short rows are padded, fields from `N` on are
   kept in column `N`, TABs included. `--sam` implies `-k -O12`.
+
+With `--affix` pluk behaves as if the header had the new names: joins, filters, computes and
+other options use them. It needs a header line, and two columns cannot get the same name.
+
+- `--affix=/S`, `--affix=P//`, `--affix=P//S`
+
+  all input columns: add suffix `S`, prefix `P`, or both. The row name column `_` keeps its name.
+- `--affix=SELECT/S`, `--affix=P/SELECT/`, `--affix=P/SELECT/S`
+
+  only the columns of `SELECT`. With a `+REGEX`, capture group 1 replaces the name, as for
+  computes ([COMPUTING AND RENAMING MANY COLUMNS](#rename-select)).
 
 ## FILTERS <a id="filters-and-assertions"></a>
 
@@ -470,7 +482,8 @@ In general:
   change the name.
 - `P//SELECT//S::...`
 
-  as above, and each original column is output unchanged before its new column.
+  as above, and each original column is output unchanged before its new column. (In `--affix` and
+  `--join` a double slash is an empty `SELECT`, meaning all columns.)
 
 ## USING DICTIONARIES <a id="dictionaries"></a>
 
@@ -562,7 +575,8 @@ To add columns of a table as they are, a join is simpler ([JOINING TABLES](#join
 - `--join^KEY/SELECT=FILE`
 
   append only the columns of `SELECT`; `P/SELECT/S` adds prefix `P` and suffix `S` to the
-  selected names, as for computes ([COMPUTING AND RENAMING MANY COLUMNS](#rename-select)). `--join-inner` accepts these forms as well.
+  selected names, as for computes ([COMPUTING AND RENAMING MANY COLUMNS](#rename-select)). An empty `SELECT` means all columns:
+  `--join^KEY//S`, `--join^KEY/P//` and `--join^KEY/P//S`. `--join-inner` accepts these forms as well.
   A joined name that exists already is an error.
 - `--join-missing=VALUE`
 
@@ -1018,6 +1032,7 @@ See [COLUMNS](#selecting-columns) and, for `-c`, [INPUT AND OUTPUT](#input-and-o
 - `-A`: output all columns.
 - `-A<N>`: as `-A`, computed columns after the first N.
 - `--after=NAME`: as `-A`, computed columns after column NAME.
+- `--affix=P/SELECT/S`: rename the input columns of SELECT (empty: all) with prefix P and suffix S.
 - `-x`: output all columns except those named.
 - `-c`: output only the number of rows.
 
@@ -1119,7 +1134,7 @@ See [JOINING TABLES](#joins).
 
 - `--join^KEY=FILE`: append the columns of table FILE, looked up by input column KEY.
 - `--join-inner^KEY=FILE`: as `--join`, rejecting rows whose key is not found.
-- `--join^KEY/SELECT=FILE`, `--join^KEY/P/SELECT/S=FILE`: append only the columns of SELECT, with prefix P and suffix S.
+- `--join^KEY/SELECT=FILE`, `--join^KEY/P/SELECT/S=FILE`: append only the columns of SELECT (empty: all), with prefix P and suffix S.
 - `--join-missing=VALUE`: the value for keys not found, instead of NA.
 
 ### Listings and help <a id="opt-listings-and-help"></a>
@@ -1371,7 +1386,7 @@ with the same units as `city.txt`. It is joined on the country code `cc`.
 Both tables have columns `population` and `area`. One remedy is to give all column names from the joining table a suffix, in this case `_co`.
 
 ```console
-$ pluk --join^cc/'+.*'/_co=country.txt city area population '+(population|area)_co' < city.txt
+$ pluk --join^cc//_co=country.txt city area population '+(population|area)_co' < city.txt
 city          area     population     population_co  area_co
 Amsterdam     219      0.93           17.9           41850
 Ankh-Morpork  130      1.0            NA             NA
@@ -1382,19 +1397,19 @@ Kyoto         828      1.45           124.5          377975
 ...
 ```
 
-It is possible to supply a suffix to the input column names, in this case `_ci`. This uses
-a compute that applies to multiple columns, and simply links the new column to the original column
-value using the lambda-like placeholder `__`.
+The other remedy is to rename the input columns, in this case with the suffix `_ci` for the two
+columns that clash. The columns of the joining table then keep their names. `--affix=/_ci` would rename
+all input columns, including the join key, which is then `cc_ci`.
 
 ```console
-$ pluk --join^cc/'+.*'/_co=country.txt city /area:population/_ci::__ '+(population|area)_co' < city.txt
-city          area_ci  population_ci  population_co  area_co
-Amsterdam     219      0.93           17.9           41850
-Ankh-Morpork  130      1.0            NA             NA
-Beijing       16410    21.8           1410.0         9596961
-Chamonix      116      0.009          68.0           551695
-Havnor        30       0.15           NA             NA
-Kyoto         828      1.45           124.5          377975
+$ pluk --affix=area:population/_ci --join^cc=country.txt city area_ci population_ci population area < city.txt
+city          area_ci  population_ci  population  area
+Amsterdam     219      0.93           17.9        41850
+Ankh-Morpork  130      1.0            NA          NA
+Beijing       16410    21.8           1410.0      9596961
+Chamonix      116      0.009          68.0        551695
+Havnor        30       0.15           NA          NA
+Kyoto         828      1.45           124.5       377975
 ...
 ```
 
@@ -1406,7 +1421,7 @@ Two helper values, `dens_ci` and `dens_co` are computed but not output to make t
 line more legible.
 
 ```console
-$ pluk --join^cc/'+.*'/_co=country.txt city '+pop.*:+area.*' \
+$ pluk --join^cc//_co=country.txt city '+pop.*:+area.*'      \
       dens_ci:=population^1e6,mul:area,div                 \
       dens_co:=population_co^1e6,mul:area_co,div           \
       reldens::dens_ci:dens_co^1,frac                      \
@@ -1444,7 +1459,7 @@ table is joined using that name. It confirms that the Ankh-Morpork dollar is bac
 which is really the entire point of this set of examples.
 
 ```console
-$ pluk --join^cc/'+.*'/_co=country.txt                                \
+$ pluk --join^cc//_co=country.txt                                     \
      --join^currency_co/name:backing:gold_oz_rate/_cur=currency.txt   \
      city country_co '+.*_cur' < city.txt
 city          country_co      name_cur             backing_cur  gold_oz_rate_cur

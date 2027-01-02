@@ -273,6 +273,8 @@ H   1e300                1e10  1e+300
    as \v{-A}, computed columns after the first \v{N} (\v{N} < 0: from the right).
 \item{\v{--after=NAME}}
    as \v{-A}, computed columns after column \v{NAME}.
+\item{\v{--affix=/S}}
+   rename all input columns by adding suffix \v{S}; see below for prefixes and selections.
 \item{\v{-x}}
    all input columns except those named.
 \item{\v{-p}}
@@ -292,6 +294,19 @@ H   1e300                1e10  1e+300
 \item{\v{-O<N>}}
    with \v{-k}: every row has \v{N} columns; short rows are padded, fields from \v{N} on are
    kept in column \v{N}, TABs included. \v{--sam} implies \v{-k -O12}.
+\end{itemize}
+
+\par{
+   With \v{--affix} pluk behaves as if the header had the new names: joins, filters, computes and
+   other options use them. It needs a header line, and two columns cannot get the same name.
+   }
+
+\begin{itemize}{{flow}{cascade}}
+\item{\v{--affix=/S}, \v{--affix=P//}, \v{--affix=P//S}}
+   \car{all input columns: add suffix \v{S}, prefix \v{P}, or both. The row name column \v{_} keeps its name.}
+\item{\v{--affix=SELECT/S}, \v{--affix=P/SELECT/}, \v{--affix=P/SELECT/S}}
+   \car{only the columns of \v{SELECT}. With a \v{+REGEX}, capture group 1 replaces the name, as for
+   computes (\secref{rename-select}).}
 \end{itemize}
 
 
@@ -568,7 +583,8 @@ foo   260    390
    this case both prefix and suffix can be empty (\v{/+REGEX/::...}). Without slashes a capture group does not
    change the name.}
 \item{\v{P//SELECT//S::...}}
-   \car{as above, and each original column is output unchanged before its new column.}
+   \car{as above, and each original column is output unchanged before its new column. (In \v{--affix} and
+   \v{--join} a double slash is an empty \v{SELECT}, meaning all columns.)}
 \end{itemize}
 
 
@@ -669,7 +685,8 @@ Dora    plum   purple
    \car{as \v{--join}, rejecting rows whose key is not found (as an \v{@@} filter would).}
 \item{\v{--join^KEY/SELECT=FILE}}
    \car{append only the columns of \v{SELECT}; \v{P/SELECT/S} adds prefix \v{P} and suffix \v{S} to the
-   selected names, as for computes (\secref{rename-select}). \v{--join-inner} accepts these forms as well.
+   selected names, as for computes (\secref{rename-select}). An empty \v{SELECT} means all columns:
+   \v{--join^KEY//S}, \v{--join^KEY/P//} and \v{--join^KEY/P//S}. \v{--join-inner} accepts these forms as well.
    A joined name that exists already is an error.}
 \item{\v{--join-missing=VALUE}}
    \car{\v{VALUE} instead of \v{NA} for keys not found; \v{__EXIT__} makes them an error.}
@@ -1007,6 +1024,8 @@ U02   02  02-U  Hld
 \item
    \v{--after=NAME}: as \v{-A}, computed columns after column NAME.
 \item
+   \v{--affix=P/SELECT/S}: rename the input columns of SELECT (empty: all) with prefix P and suffix S.
+\item
    \v{-x}: output all columns except those named.
 \item
    \v{-c}: output only the number of rows.
@@ -1138,7 +1157,7 @@ U02   02  02-U  Hld
 \begin{itemize}{{flow}{compact}}
 \item \car{\v{--join^KEY=FILE}: append the columns of table FILE, looked up by input column KEY.}
 \item \car{\v{--join-inner^KEY=FILE}: as \v{--join}, rejecting rows whose key is not found.}
-\item \car{\v{--join^KEY/SELECT=FILE}, \v{--join^KEY/P/SELECT/S=FILE}: append only the columns of SELECT, with prefix P and suffix S.}
+\item \car{\v{--join^KEY/SELECT=FILE}, \v{--join^KEY/P/SELECT/S=FILE}: append only the columns of SELECT (empty: all), with prefix P and suffix S.}
 \item \car{\v{--join-missing=VALUE}: the value for keys not found, instead of NA.}
 \end{itemize}
 
@@ -1420,7 +1439,7 @@ Kyoto         JPN  1.45        828    0         none    ___
    }
 
 \console{
-$ pluk --join^cc/'+.*'/_co=country.txt city area population '+(population|area)_co' < city.txt
+$ pluk --join^cc//_co=country.txt city area population '+(population|area)_co' < city.txt
 city          area     population     population_co  area_co
 Amsterdam     219      0.93           17.9           41850
 Ankh-Morpork  130      1.0            NA             NA
@@ -1432,21 +1451,20 @@ Kyoto         828      1.45           124.5          377975
 }
 
 
-\par{It is possible to supply a suffix to the input column names, in this case \v{_ci}. This uses
-   a compute that applies to multiple columns, and simply links the new column to the original column
-   value using the lambda-like placeholder \v{__}.
-\: possible pluk todo -- have a pluk option to do this for all input columns?
+\par{The other remedy is to rename the input columns, in this case with the suffix \v{_ci} for the two
+   columns that clash. The columns of the joining table then keep their names. \v{--affix=/_ci} would rename
+   all input columns, including the join key, which is then \v{cc_ci}.
    }
 
 \console{
-$ pluk --join^cc/'+.*'/_co=country.txt city /area:population/_ci::__ '+(population|area)_co' < city.txt
-city          area_ci  population_ci  population_co  area_co
-Amsterdam     219      0.93           17.9           41850
-Ankh-Morpork  130      1.0            NA             NA
-Beijing       16410    21.8           1410.0         9596961
-Chamonix      116      0.009          68.0           551695
-Havnor        30       0.15           NA             NA
-Kyoto         828      1.45           124.5          377975
+$ pluk --affix=area:population/_ci --join^cc=country.txt city area_ci population_ci population area < city.txt
+city          area_ci  population_ci  population  area
+Amsterdam     219      0.93           17.9        41850
+Ankh-Morpork  130      1.0            NA          NA
+Beijing       16410    21.8           1410.0      9596961
+Chamonix      116      0.009          68.0        551695
+Havnor        30       0.15           NA          NA
+Kyoto         828      1.45           124.5       377975
 ...
 }
 
@@ -1459,7 +1477,7 @@ Kyoto         828      1.45           124.5          377975
    }
 
 \console{
-$ pluk --join^cc/'+.*'/_co=country.txt city '+pop.*:+area.*' \\
+$ pluk --join^cc//_co=country.txt city '+pop.*:+area.*'      \\
       dens_ci:=population^1e6,mul:area,div                 \\
       dens_co:=population_co^1e6,mul:area_co,div           \\
       reldens::dens_ci:dens_co^1,frac                      \\
@@ -1499,7 +1517,7 @@ pluk: 3 rows with input NA in a compute
    }
 
 \console{
-$ pluk --join^cc/'+.*'/_co=country.txt                                \\
+$ pluk --join^cc//_co=country.txt                                     \\
      --join^currency_co/name:backing:gold_oz_rate/_cur=currency.txt   \\
      city country_co '+.*_cur' < city.txt
 city          country_co      name_cur             backing_cur  gold_oz_rate_cur

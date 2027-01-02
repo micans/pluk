@@ -1,0 +1,67 @@
+a_x	a_v02_x	b_x
+1	2	3
+	a_x	b_x
+r	1	2
+	p_a	x
+r	1	r
+_row	a
+r	1
+exit 0
+== --affix
+pluk: Unrecognised long option --affix
+exit 1
+== --affix=
+pluk: --affix=: no columns, prefix or suffix given (SPEC/S or P/SPEC/S, for all columns /S, P// or P//S)
+exit 1
+== --affix=/
+pluk: --affix=/: no columns, prefix or suffix given (SPEC/S or P/SPEC/S, for all columns /S, P// or P//S)
+exit 1
+== --affix=//
+pluk: --affix=//: no columns, prefix or suffix given (SPEC/S or P/SPEC/S, for all columns /S, P// or P//S)
+exit 1
+== --affix=_i
+pluk: --affix=_i: no prefix or suffix given for [_i]; for a suffix on all columns write /_i
+exit 1
+== --affix=i_/
+pluk: --affix=i_/: no prefix or suffix given for [i_]; for a prefix on all columns write i_//
+exit 1
+== --affix=name:fx/
+pluk: --affix=name:fx/: no prefix or suffix given for [name:fx]
+exit 1
+== --affix=/name/
+pluk: --affix=/name/: no prefix or suffix given for [name]
+exit 1
+== --affix=p//name//s
+pluk: --affix=p//name//s: too many '/': expected SPEC/S or P/SPEC/S, for all columns /S, P// or P//S (a literal / is written %2F)
+exit 1
+== --affix=nosuch/_i
+pluk: (Affix) handle [nosuch] in --affix=nosuch/_i does not reference a known entity among name,fib,fib2,sq,fx,ud,ms,num1,num2,num4,foo11,abc,dna
+exit 1
+== --affix=+zz.*/_i
+pluk: (Affix) regex [+zz.*] in --affix=+zz.*/_i matches no column among name,fib,fib2,sq,fx,ud,ms,num1,num2,num4,foo11,abc,dna
+exit 1
+== --affix=+(nam|f)./
+pluk: (Output) handle [name] in output does not reference a known entity among nam,fib,fib2,sq,f,ud,ms,num1,num2,num4,foo11,abc,dna
+exit 1
+== --affix=+(num).*/
+pluk: --affix=+(num).*/: two columns would be named [num]
+exit 1
+== --affix=fib/2
+pluk: --affix=fib/2: two columns would be named [fib2]
+exit 1
+== --affix=/_i --affix=/_j
+pluk: --affix: given twice
+exit 1
+== -k --affix=/_i
+pluk: --affix needs input with a header line (not -k or -K)
+exit 1
+== --sam --affix=/_i
+pluk: --affix cannot be combined with --sam or --sam-header
+exit 1
+== --affix=/_i --join^fx=join-animal.txt
+pluk: --join^fx=join-animal.txt: no column [fx] among name_i,fib_i,fib2_i,sq_i,fx_i,ud_i,ms_i,num1_i,num2_i,num4_i,foo11_i,abc_i,dna_i (KEY is an input column or a column of an earlier join)
+exit 1
+== --affix=/fx:name
+pluk: the suffix [fx:name] of /fx:name looks like a column specification; did you want /fx:name/?
+pluk: (Output) handle [name] in output does not reference a known entity among namefx:name,fibfx:name,fib2fx:name,sqfx:name,fxfx:name,udfx:name,msfx:name,num1fx:name,num2fx:name,num4fx:name,foo11fx:name,abcfx:name,dnafx:name
+exit 1

@@ -1,0 +1,51 @@
+== --join^fx//_w=join-wide.txt
+name	fx	legs_w	class_w	go_wing_w	go_fur_w	go_six_w
+Ann	dog	4	mammal	no	yes	no
+Bob	cat	4	mammal	no	yes	no
+Charlie	bat	NA	NA	NA	NA	NA
+Dan	cow	NA	NA	NA	NA	NA
+Esme	owl	2	bird	yes	no	no
+Fred	pig	NA	NA	NA	NA	NA
+Gillian	bug	NA	NA	NA	NA	NA
+Harriet	rat	NA	NA	NA	NA	NA
+Inky	ant	6	insect	no	no	yes
+== --join^fx/w_//=join-wide.txt
+name	fx	w_legs	w_class	w_go_wing	w_go_fur	w_go_six
+Ann	dog	4	mammal	no	yes	no
+Bob	cat	4	mammal	no	yes	no
+Charlie	bat	NA	NA	NA	NA	NA
+Dan	cow	NA	NA	NA	NA	NA
+Esme	owl	2	bird	yes	no	no
+Fred	pig	NA	NA	NA	NA	NA
+Gillian	bug	NA	NA	NA	NA	NA
+Harriet	rat	NA	NA	NA	NA	NA
+Inky	ant	6	insect	no	no	yes
+== --join-inner^fx/w_//_x=join-wide.txt
+name	fx	w_legs_x	w_class_x	w_go_wing_x	w_go_fur_x	w_go_six_x
+Ann	dog	4	mammal	no	yes	no
+Bob	cat	4	mammal	no	yes	no
+Esme	owl	2	bird	yes	no	no
+Inky	ant	6	insect	no	no	yes
+pluk: --join-inner: 8 rows with a key not in join-wide.txt
+== --join^fx//legs/=join-wide.txt
+name	fx	legs
+Ann	dog	4
+Bob	cat	4
+Charlie	bat	NA
+Dan	cow	NA
+Esme	owl	2
+Fred	pig	NA
+Gillian	bug	NA
+Harriet	rat	NA
+Inky	ant	6
+== --join^fx//+go_(.*)/=join-wide.txt
+name	fx	wing	fur	six
+Ann	dog	no	yes	no
+Bob	cat	no	yes	no
+Charlie	bat	NA	NA	NA
+Dan	cow	NA	NA	NA
+Esme	owl	yes	no	no
+Fred	pig	NA	NA	NA
+Gillian	bug	NA	NA	NA
+Harriet	rat	NA	NA	NA
+Inky	ant	no	no	yes

@@ -5,6 +5,7 @@
 
 use std::collections::HashMap;
 
+use crate::naming::Naming;
 use crate::row::Row;
 
 #[derive(Clone)]
@@ -56,6 +57,23 @@ impl ColumnNames {
     // Names from a list, which must be unique (the header of a join table).
     pub fn from_names(names: Vec<Vec<u8>>) -> ColumnNames {
         ColumnNames::from_list(names)
+    }
+
+    // --affix: give the input columns new names, before joins and computes add any. The
+    // row name column '_' (-R) has no name in the header, and is left alone unless SPEC
+    // selects it.
+    pub fn affix(&mut self, naming: &Naming, option: &str) -> Result<(), String> {
+        let mut names = self.names.clone();
+        for (i, name) in naming.apply(self, "Affix", option)? {
+            if !(naming.all && i == 0 && names[0] == ROW_NAME) {
+                names[i] = name;
+            }
+        }
+        if let Some(dup) = duplicates(&names).first() {
+            return Err(format!("{}: two columns would be named [{}]", option, String::from_utf8_lossy(dup)));
+        }
+        *self = ColumnNames::from_list(names);
+        Ok(())
     }
 
     // Build the dictionary from a list of names, which must be unique.

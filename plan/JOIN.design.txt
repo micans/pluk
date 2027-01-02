@@ -61,10 +61,13 @@ pick has no join; this is a pluk addition (manual 14.2).
    - SPEC selecting nothing is an error, as in output selection; so is a SPEC that selects
      only the key.
    - Prefix and suffix are per table.
-   - An empty SPEC is refused: P//S is not "all columns", it is an error with a hint to write
-     P/+.*/S. The compute form P//SPEC//S (rename and keep the originals) is not accepted
-     either: '//' means something on top of renaming, and a join has no originals to keep. So
-     '//' never appears in a join.
+   - An empty SPEC means all columns (2027-01-02; before, it was refused with a hint to write
+     P/+.*/S, which still works): KEY//S, KEY/P//, KEY/P//S. One rule: [P/]SPEC/S, where one
+     '/' is always SPEC/S and two are always P/SPEC/S. A naming part with nothing in it (KEY/,
+     KEY//, KEY///) is an error. The compute form P//SPEC//S (rename and keep the originals)
+     is not accepted, as a join has no originals to keep; in computes '//' always comes as
+     two pairs around SPEC, so the two meanings cannot be confused by pluk.
+   - The same grammar names input columns with --affix (section 3a); both are in naming.rs.
    - No alias syntax (alias=col); one column is renamed in the output with new::old.
    - In the naming part a '/' is written %2F and '=' %3D.
 
@@ -72,6 +75,25 @@ pick has no join; this is a pluk addition (manual 14.2).
    (COLSPEC.design.txt section 3): list order across elements, table order within a +REGEX.
    A column selected twice is appended once.
 
+
+
+3a. --affix=[P/]SPEC/S: renaming input columns  [DECIDED, 2027-01-02]
+
+   pluk behaves as if the header had the new names: everything (join keys, filters, computes,
+   --group, --after, --name-list) uses them. Applied after -u and before the joins.
+
+     --affix=/_ci  --affix=c_//  --affix=c_//_ci     all input columns
+     --affix=SPEC/_ci  --affix=c_/SPEC/_ci           the columns of SPEC
+
+   - A bare word (--affix=_ci) could only be a suffix, as a selection without prefix or suffix
+     renames nothing; likewise c_/ could only be a prefix. Both are errors naming the form to
+     use: after KEY/ in a join the same text is a SELECT, and the two options share one rule.
+     They can be allowed later without breaking a command line.
+   - The row name column '_' (-R, or an empty first name) has no name in the header and is
+     written without one: an empty SPEC leaves it alone; a SPEC that selects it renames it.
+   - Two columns with the same new name are an error, as is --affix given twice.
+   - Refused with -k (a prefix for the numbers could be useful with -K: c1 c2 ..; not now)
+     and with --sam.
 
 4. Place in the processing
 
