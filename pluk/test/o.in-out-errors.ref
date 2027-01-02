@@ -1,0 +1,68 @@
+== --out=out/io2/d.txt
+pluk: --out: out/io2/d.txt is the input file
+exit 1
+pluk: --out: out/io2/d.txt is the input file
+exit 1
+== --out=out/io2/./d.txt
+pluk: --out: out/io2/./d.txt is the input file
+exit 1
+pluk: --out: out/io2/./d.txt is the input file
+exit 1
+== --out=out/io2/l.txt
+pluk: --out: out/io2/l.txt is the input file
+exit 1
+pluk: --out: out/io2/l.txt is the input file
+exit 1
+== --rejected=out/io2/d.txt
+pluk: --rejected: out/io2/d.txt is the input file
+exit 1
+pluk: --rejected: out/io2/d.txt is the input file
+exit 1
+== --assert-failed=out/io2/l.txt
+pluk: --assert-failed: out/io2/l.txt is the input file
+exit 1
+pluk: --assert-failed: out/io2/l.txt is the input file
+exit 1
+intact
+pluk: --demux: value [in.txt] at line 3: out/io2/in.txt is the input file
+exit 1
+intact
+== --in
+pluk: Unrecognised long option --in
+exit 1
+== --in=
+pluk: --in=FILE: file name missing
+exit 1
+== --out=
+pluk: --out=FILE: file name missing
+exit 1
+== --in=out/io2/nofile
+pluk: --in: cannot read out/io2/nofile: No such file or directory (os error 2)
+exit 1
+== --in=out/io2
+pluk: --in: cannot read out/io2: is a directory
+exit 1
+== --in=data.txt --in=big.txt
+pluk: --in: given twice
+exit 1
+== --out=out/io2/a --out=out/io2/b
+pluk: --out: given twice
+exit 1
+== --out=out/nodir/x
+pluk: --out: cannot create out/nodir/x: No such file or directory (os error 2)
+exit 1
+== --out=out/io2/x.bam
+pluk: --out=out/io2/x.bam: pluk writes no BAM or CRAM; use e.g. pluk --sam-header .. | samtools view -b -o out/io2/x.bam
+exit 1
+== --out=out/io2/x.cram
+pluk: --out=out/io2/x.cram: pluk writes no BAM or CRAM; use e.g. pluk --sam-header .. | samtools view -C -T REF.fa -o out/io2/x.cram
+exit 1
+== --out=out/io2/a --demux=fx
+pluk: --out cannot be combined with --demux (the rows go to the --demux files)
+exit 1
+== --out=out/io2/a --rejected=out/io2/a
+pluk: --out and --rejected name the same file [out/io2/a]
+exit 1
+== --out=out/io2/a --assert-failed=out/io2/a
+pluk: --out and --assert-failed name the same file [out/io2/a]
+exit 1

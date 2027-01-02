@@ -38,7 +38,8 @@
 \par{
    A \it{spec} is the name of a column to output, a compute (it contains \v{::} or \v{:=}) or a filter (it
    starts with \v{@}).  All options come before the first spec.
-   \bf{pluk} reads from standard input and writes to standard output. Input can be gzip-compressed; SAM and BAM
+   \bf{pluk} reads from standard input and writes to standard output, or uses files with \v{--in=FILE} and
+   \v{--out=FILE}. Input can be gzip-compressed; SAM and BAM
    are supported.
    }
 
@@ -729,7 +730,16 @@ Dora    plum   purple
 \par{
    Input is standard input, plain or gzip-compressed (recognised by content). Output is
    standard output; messages go to standard error. Output files ending in \v{.gz} or \v{.gzip}
-   are compressed.}
+   are compressed. An output file cannot be the input file; this is an error and leaves the file as it is.}
+
+\begin{itemize}{{flow}{cascade}}
+\item{\v{--in=FILE}}
+   \car{read \v{FILE} instead of standard input.}
+\item{\v{--out=FILE}}
+   \car{write to \v{FILE} instead of standard output. An existing file is overwritten; if pluk stops with an error
+   the file is incomplete, as with the shell's \v{>}. It cannot be combined with \v{--demux}. pluk does not write BAM: use
+   \v{pluk --sam-header .. | samtools view -b -o FILE}.}
+\end{itemize}
 
 \begin{itemize}{{flow}{compact}{textindent}{10}}
 \item{\v{-/PAT}}
@@ -1073,12 +1083,14 @@ U02   02  02-U  Hld
 \item \car{\v{-w}: allow white space in filters and computes (\secref{concepts}).}
 \end{itemize}
 
-\sec2{opt-other-output-files}{Other output files}
+\sec2{opt-other-output-files}{Input and output files}
 
-\par{See \secref{filters-and-assertions} for the first two, \secref{input-and-output} for the others.
+\par{See \secref{filters-and-assertions} for \v{--rejected} and \v{--assert-failed}, \secref{input-and-output} for the others.
     }
 
 \begin{itemize}{{flow}{compact}}
+\item \car{\v{--in=FILE}: read FILE instead of standard input.}
+\item \car{\v{--out=FILE}: write to FILE instead of standard output.}
 \item \car{\v{--rejected=FILE}: write rows that fail a filter to FILE.}
 \item \car{\v{--assert-failed=FILE}: write rows that fail an assertion to FILE, and continue.}
 \item \car{\v{--demux=NAME}: write each row to the file named in column NAME.}

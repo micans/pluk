@@ -1,0 +1,27 @@
+INOUT design: --in=FILE and --out=FILE  [DECIDED, 2027-01-02]
+
+   --in=FILE reads FILE instead of stdin; plain, gzip or (with --sam) BAM by content, as stdin.
+   --out=FILE writes what would go to stdout; .gz and .gzip compress, as for --rejected.
+   Long names only: -i and -o are taken. Each can be given once (two --in do not concatenate).
+
+1. Direct writing, no temporary file
+
+   FILE is created (truncated) before the input is read and written directly, as --rejected,
+   --assert-failed and --demux do. After an error it is incomplete, as with the shell's >.
+   Considered and not taken: write to a temporary file and rename it at the end (shed/ideas.txt).
+   It avoids partial files, but needs care for permissions, links and targets such as
+   /dev/stdout, leaves a file behind on Ctrl-C, and would differ from the other output files.
+
+2. The output cannot be the input
+
+   As GNU grep ('input file is also the output'). --in=f --out=f would empty f before it is
+   read. Files are compared by device and inode, so that ./f, links and < f are recognised;
+   regular files only. The check precedes the creation of any output file, and holds for
+   --out, --rejected, --assert-failed and the files of --demux (sink.rs, InputId).
+
+3. BAM
+
+   --out=x.bam (and .cram) is an error pointing to samtools view -b. What writing BAM takes:
+   BAMOUT.notes.txt. --rejected and --demux do not look at .bam: they write text.
+
+4. --out with --demux is an error: the rows go to the --demux files.

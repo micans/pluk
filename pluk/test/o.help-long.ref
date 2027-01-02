@@ -39,6 +39,9 @@ Options:
   -C<N>       the number of output rows must be N, else an error (exit 1) at the end, once the rows have been written
   -w          remove white space from filters and computes before parsing them (write a space in a value as %20)
 
+  --in=FILE   read FILE instead of standard input
+  --out=FILE  write the output to FILE instead of standard output (.gz or .gzip: gzip-compressed); FILE cannot be the
+              input file
   --rejected=FILE  write the rows rejected by @ and @@ filters to FILE (header and columns as the output; .gz or .gzip:
               gzip-compressed)
   --assert-failed=FILE  write rows that fail an @assert@ or @@assert@ to FILE instead of stopping; such rows go nowhere

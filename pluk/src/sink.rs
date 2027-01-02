@@ -1,5 +1,5 @@
-// Output files other than stdout (plan/step9.txt): --rejected, --assert-failed and
-// demux files. A file whose name ends in .gz or .gzip is gzip-compressed.
+// Output files (plan/step9.txt, plan/INOUT.design.txt): --out, --rejected, --assert-failed
+// and demux files. A file whose name ends in .gz or .gzip is gzip-compressed.
 //
 // Files are created directly, never through a shell: pick opens "|gzip >$name",
 // with which a file name taken from the data can run a command.
@@ -7,7 +7,9 @@
 use std::ffi::OsStr;
 use std::fs::File;
 use std::io::{self, BufWriter, Write};
+use std::os::fd::AsFd;
 use std::os::unix::ffi::OsStrExt;
+use std::os::unix::fs::MetadataExt;
 use std::path::Path;
 
 use flate2::write::GzEncoder;
@@ -61,6 +63,72 @@ impl Write for FileSink {
             FileSink::Plain(w) => w.flush(),
             FileSink::Gzip(g) => g.flush(),
         }
+    }
+}
+
+// The main output: stdout, or the file of --out.
+pub enum MainSink {
+    Stdout(io::StdoutLock<'static>),
+    File(FileSink),
+}
+
+impl MainSink {
+    pub fn create(name: Option<&[u8]>) -> io::Result<MainSink> {
+        match name {
+            None => Ok(MainSink::Stdout(io::stdout().lock())),
+            Some(name) => FileSink::create(name).map(MainSink::File).map_err(|e| {
+                io::Error::new(e.kind(), format!("--out: cannot create {}: {}", String::from_utf8_lossy(name), e))
+            }),
+        }
+    }
+
+    pub fn finish(self) -> io::Result<()> {
+        match self {
+            MainSink::Stdout(mut w) => w.flush(),
+            MainSink::File(f) => f.finish().map_err(|e| io::Error::new(e.kind(), format!("--out: {}", e))),
+        }
+    }
+}
+
+impl Write for MainSink {
+    fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+        match self {
+            MainSink::Stdout(w) => w.write(buf),
+            MainSink::File(f) => f.write(buf),
+        }
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        match self {
+            MainSink::Stdout(w) => w.flush(),
+            MainSink::File(f) => f.flush(),
+        }
+    }
+}
+
+// Which file the input is (device and inode), if it is a regular file: creating an
+// output file with the same identity would empty the input before it is read. Comparing
+// identities rather than names catches ./f, links and < f.
+#[derive(Clone, Copy)]
+pub struct InputId(Option<(u64, u64)>);
+
+impl InputId {
+    pub fn of(file: &File) -> InputId {
+        InputId(file.metadata().ok().filter(|m| m.is_file()).map(|m| (m.dev(), m.ino())))
+    }
+
+    pub fn of_stdin() -> InputId {
+        io::stdin().as_fd().try_clone_to_owned().map_or(InputId(None), |fd| InputId::of(&File::from(fd)))
+    }
+
+    // An error if the file called name exists and is the input.
+    pub fn refuse(&self, option: &str, name: &[u8]) -> io::Result<()> {
+        let same = self.0.is_some() && std::fs::metadata(OsStr::from_bytes(name)).ok().map(|m| (m.dev(), m.ino())) == self.0;
+        if same {
+            return Err(io::Error::new(io::ErrorKind::InvalidInput,
+                       format!("{}: {} is the input file", option, String::from_utf8_lossy(name))));
+        }
+        Ok(())
     }
 }
 

@@ -10,7 +10,8 @@ pluk — filter rows, select and compute table columns by name from tabular data
 
 A *spec* is the name of a column to output, a compute (it contains `::` or `:=`) or a filter (it
 starts with `@`). All options come before the first spec.
-**pluk** reads from standard input and writes to standard output. Input can be gzip-compressed; SAM and BAM
+**pluk** reads from standard input and writes to standard output, or uses files with `--in=FILE` and
+`--out=FILE`. Input can be gzip-compressed; SAM and BAM
 are supported.
 
 ## DESCRIPTION <a id="description"></a>
@@ -618,7 +619,16 @@ compute it first and pipe the output into a second pluk. Joins cannot be combine
 
 Input is standard input, plain or gzip-compressed (recognised by content). Output is
 standard output; messages go to standard error. Output files ending in `.gz` or `.gzip`
-are compressed.
+are compressed. An output file cannot be the input file; this is an error and leaves the file as it is.
+
+- `--in=FILE`
+
+  read `FILE` instead of standard input.
+- `--out=FILE`
+
+  write to `FILE` instead of standard output. An existing file is overwritten; if pluk stops with an error
+  the file is incomplete, as with the shell's `>`. It cannot be combined with `--demux`. pluk does not write BAM: use
+  `pluk --sam-header .. | samtools view -b -o FILE`.
 
 - `-/PAT`
 
@@ -1067,10 +1077,12 @@ See [INPUT AND OUTPUT](#input-and-output).
 - `-C<N>`: an error unless N rows are output ([INPUT AND OUTPUT](#input-and-output)).
 - `-w`: allow white space in filters and computes ([SYNTAX DETAILS](#concepts)).
 
-### Other output files <a id="opt-other-output-files"></a>
+### Input and output files <a id="opt-other-output-files"></a>
 
-See [FILTERS](#filters-and-assertions) for the first two, [INPUT AND OUTPUT](#input-and-output) for the others.
+See [FILTERS](#filters-and-assertions) for `--rejected` and `--assert-failed`, [INPUT AND OUTPUT](#input-and-output) for the others.
 
+- `--in=FILE`: read FILE instead of standard input.
+- `--out=FILE`: write to FILE instead of standard output.
 - `--rejected=FILE`: write rows that fail a filter to FILE.
 - `--assert-failed=FILE`: write rows that fail an assertion to FILE, and continue.
 - `--demux=NAME`: write each row to the file named in column NAME.

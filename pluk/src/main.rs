@@ -101,8 +101,17 @@ fn run() -> std::io::Result<()> {
         }
     };
 
-    // --rejected and --assert-failed are created before input is read, so that a bad
+    // The input is opened before any output file is created, and none may be the input.
+    let (source, input_id) = io::open_input(config.input.as_deref())?;
+    for (option, name) in [("--out", &config.out), ("--rejected", &config.other), ("--assert-failed", &config.assert_other)] {
+        if let Some(name) = name {
+            input_id.refuse(option, name)?;
+        }
+    }
+
+    // --out, --rejected and --assert-failed are created before input is read, so that a bad
     // path is reported early.
+    let main_sink = sink::MainSink::create(config.out.as_deref())?;
     let mut other = config.other.as_deref().map(|n| sink::SideFile::create("--rejected", n)).transpose()?;
     let mut assert_other = config.assert_other.as_deref()
         .map(|n| sink::SideFile::create("--assert-failed", n)).transpose()?;
@@ -146,7 +155,7 @@ fn run() -> std::io::Result<()> {
                                else if config.sam { io::SamMode::Skip }
                                else               { io::SamMode::Off },
     };
-    let mut input = io::LineReader::from_stdin(settings)?;
+    let mut input = io::LineReader::new(source, settings)?;
 
     // SAM sequence lengths are known once the header has been read (plan/step4.txt item 4a).
     if config.sam || config.sam_h {
@@ -175,12 +184,12 @@ fn run() -> std::io::Result<()> {
     }
 
     if config.test_dict {
-        let mut out = BufWriter::with_capacity(OUT_BUFSIZE, std::io::stdout().lock());
+        let mut out = BufWriter::with_capacity(OUT_BUFSIZE, main_sink);
         dicts.write_test(&mut out)?;
         out.flush()?;
         return Ok(());
     }
-    let mut out = BufWriter::with_capacity(OUT_BUFSIZE, std::io::stdout().lock());
+    let mut out = BufWriter::with_capacity(OUT_BUFSIZE, main_sink);
 
     // --test-i N is 1-based on the command line, field indexes are 0-based.
     let test_column: Option<usize> = config.test_i.map(|n| n as usize - 1);
@@ -291,7 +300,7 @@ fn run() -> std::io::Result<()> {
         if !input.is_empty {
             write_list(&mut out, kind, &selection, names.n_input())?;
         }
-        out.flush()?;
+        finish_output(out)?;
         return Ok(());
     }
 
@@ -350,7 +359,7 @@ fn run() -> std::io::Result<()> {
                 writer.write_header(&mut start, &names)?;
             }
             let taken = [&config.other, &config.assert_other].into_iter().flatten().cloned().collect();
-            Some(demux::Demux::new(column, config.demux_dir.clone(), writer, start, taken))
+            Some(demux::Demux::new(column, config.demux_dir.clone(), writer, start, taken, input_id))
         }
         _ => None,
     };
@@ -406,7 +415,7 @@ fn run() -> std::io::Result<()> {
             }
         }
     }
-    out.flush()?;
+    finish_output(out)?;
     if progress.is_some() {
         eprintln!();
     }
@@ -442,6 +451,11 @@ fn run() -> std::io::Result<()> {
         }
     }
     Ok(())
+}
+
+// Write what is still buffered and complete the output (for gzip, its trailer).
+fn finish_output(out: BufWriter<sink::MainSink>) -> std::io::Result<()> {
+    out.into_inner().map_err(|e| e.into_error())?.finish()
 }
 
 // --idx-list, --name-list, --idx-map (plan/step16.txt decision 9): indexes are

@@ -1,0 +1,68 @@
+== --in=out/io/d.txt
+name	fib
+Harriet	21
+Inky	34
+John	55
+Kelly	89
+Lucy	144
+== --in=out/io/d.txt.gz
+name	fib
+Harriet	21
+Inky	34
+John	55
+Kelly	89
+Lucy	144
+== --in=out/io/d.txt --out=out/io/o.txt
+-- out/io/o.txt
+name	fib
+Harriet	21
+Inky	34
+John	55
+Kelly	89
+Lucy	144
+== --in=out/io/d.txt --out=out/io/o.txt.gz
+-- gz
+name	fib
+Harriet	21
+Inky	34
+John	55
+Kelly	89
+Lucy	144
+== --in=out/io/d.txt --out=out/io/o.txt -c
+-- out/io/o.txt
+5
+== --in=out/io/d.txt --out=out/io/o.txt --name-list
+-- out/io/o.txt
+name	fib
+== --in=out/io/d.txt --out=out/io/o.txt --rejected=out/io/r.txt
+-- out/io/o.txt
+name	fib
+Harriet	21
+Inky	34
+John	55
+Kelly	89
+Lucy	144
+-- out/io/r.txt
+name	fib
+Ann	1
+Bob	1
+Charlie	2
+Dan	3
+Esme	5
+Fred	8
+Gillian	13
+== /dev/stdout
+name	fib
+Harriet	21
+Inky	34
+John	55
+Kelly	89
+Lucy	144
+== stdin
+name	fib
+Harriet	21
+Inky	34
+John	55
+Kelly	89
+Lucy	144
+same

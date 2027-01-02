@@ -11,7 +11,7 @@ use std::path::Path;
 
 use crate::output::RowWriter;
 use crate::row::Row;
-use crate::sink::FileSink;
+use crate::sink::{FileSink, InputId};
 
 struct DemuxFile {
     path:     Vec<u8>,
@@ -26,16 +26,17 @@ pub struct Demux {
     writer:  RowWriter,                 // the output columns, as stdout
     start:   Vec<u8>,                   // preamble and header, written to each new file
     taken:   Vec<Vec<u8>>,              // --rejected and --assert-failed names
+    input:   InputId,                   // the input file, which no value may name
     files:   Vec<DemuxFile>,
     index:   HashMap<Vec<u8>, usize>,   // value -> position in files
 }
 
 impl Demux {
     // start: the bytes each file begins with (preamble lines and header line).
-    pub fn new(column: usize, dir: Option<Vec<u8>>, writer: RowWriter, start: Vec<u8>, taken: Vec<Vec<u8>>)
-        -> Demux
+    pub fn new(column: usize, dir: Option<Vec<u8>>, writer: RowWriter, start: Vec<u8>, taken: Vec<Vec<u8>>,
+               input: InputId) -> Demux
     {
-        Demux { column, dir, writer, start, taken, files: Vec::new(), index: HashMap::new() }
+        Demux { column, dir, writer, start, taken, input, files: Vec::new(), index: HashMap::new() }
     }
 
     // A row that is output: written to its file.
@@ -73,6 +74,7 @@ impl Demux {
             return Err(error(format!("--demux: value [{}] at line {} names the file of --rejected or --assert-failed",
                                      String::from_utf8_lossy(value), lineno)));
         }
+        self.input.refuse(&format!("--demux: value [{}] at line {}", String::from_utf8_lossy(value), lineno), &path)?;
         let mut sink = FileSink::create(&path).map_err(|e| {
             // EMFILE (process) and ENFILE (system): too many open files.
             if matches!(e.raw_os_error(), Some(24) | Some(23)) {

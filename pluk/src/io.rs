@@ -5,8 +5,11 @@
 // plan/step1-notes.txt for the rationale.
 
 use std::cmp::Ordering;
+use std::ffi::OsStr;
+use std::fs::File;
 use std::io::{self, BufRead, BufReader, Chain, Cursor, Read};
 use std::num::NonZero;
+use std::os::unix::ffi::OsStrExt;
 
 use flate2::bufread::MultiGzDecoder;
 use regex::bytes::{Regex, RegexBuilder};
@@ -14,6 +17,7 @@ use regex::bytes::{Regex, RegexBuilder};
 use crate::bam::{BamReader, EofCheck};
 use crate::names::ColumnNames;
 use crate::row::Row;
+use crate::sink::InputId;
 
 // Size of the read buffers. The standard library default is 8 KiB.
 const BUFSIZE: usize = 128 * 1024;
@@ -139,10 +143,27 @@ pub struct LineReader {
     pub n_overflow_rows: u64,       // with -O N: data lines with more than N fields
 }
 
+// The input before its format is known: stdin or the file of --in.
+pub type Source = Box<dyn Read + Send>;
+
+// Open the input; also which file it is, so that no output overwrites it.
+pub fn open_input(name: Option<&[u8]>) -> io::Result<(Source, InputId)> {
+    let Some(name) = name else {
+        return Ok((Box::new(io::stdin()), InputId::of_stdin()));
+    };
+    let error = |e: io::Error| io::Error::new(e.kind(), format!("--in: cannot read {}: {}", String::from_utf8_lossy(name), e));
+    let file = File::open(OsStr::from_bytes(name)).map_err(error)?;
+    if file.metadata().map_err(error)?.is_dir() {
+        return Err(error(io::ErrorKind::IsADirectory.into()));
+    }
+    let id = InputId::of(&file);
+    Ok((Box::new(file), id))
+}
+
 impl LineReader {
 
-    pub fn from_stdin(settings: InputSettings) -> io::Result<LineReader> {
-        let (format, source) = peek_format(io::stdin())?;
+    pub fn new(source: Source, settings: InputSettings) -> io::Result<LineReader> {
+        let (format, source) = peek_format(source)?;
         let reader: Box<dyn BufRead> = match format {
             Format::Bam if settings.sam == SamMode::Off => {
                 return Err(io::Error::new(io::ErrorKind::InvalidData, "input is BAM; use --sam or --sam-header"));

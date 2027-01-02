@@ -77,6 +77,8 @@ pub struct Config {
     pub filters: Vec<FilterSpec>,       // @ and @@ filters, in command line order
     pub or_post: bool,                  // -o: OR the @ filters
     pub or_pre: bool,                   // -s: OR the @@ filters
+    pub input: Option<Vec<u8>>,         // --in=FILE (default stdin)
+    pub out: Option<Vec<u8>>,           // --out=FILE (default stdout; plan/INOUT.design.txt)
     pub other: Option<Vec<u8>>,         // --rejected=FILE: rows rejected by filters
     pub assert_other: Option<Vec<u8>>,  // --assert-failed=FILE: rows failing an assertion
     pub demux: Option<Vec<u8>>,         // --demux=NAME (%-decoded column name)
@@ -176,6 +178,9 @@ Options:
   -C<N>       the number of output rows must be N, else an error (exit 1) at the end, once the rows have been written
   -w          remove white space from filters and computes before parsing them (write a space in a value as %20)
 
+  --in=FILE   read FILE instead of standard input
+  --out=FILE  write the output to FILE instead of standard output (.gz or .gzip: gzip-compressed); FILE cannot be the
+              input file
   --rejected=FILE  write the rows rejected by @ and @@ filters to FILE (header and columns as the output; .gz or .gzip:
               gzip-compressed)
   --assert-failed=FILE  write rows that fail an @assert@ or @@assert@ to FILE instead of stopping; such rows go nowhere
@@ -553,6 +558,19 @@ fn parse_long(long: &[u8], config: &mut Config) -> Result<Option<Parsed>, String
             }
             *slot = Some(name.to_vec());
         }
+        _ if long.starts_with(b"in=") || long.starts_with(b"out=") => {
+            let (option, name, slot) = match long.strip_prefix(b"in=") {
+                Some(name) => ("--in", name, &mut config.input),
+                None => ("--out", &long[4..], &mut config.out),
+            };
+            if name.is_empty() {
+                return Err(format!("{}=FILE: file name missing", option));
+            }
+            if slot.is_some() {
+                return Err(format!("{}: given twice", option));
+            }
+            *slot = Some(name.to_vec());
+        }
         // Renamed in step35 (plan/step35-notes.txt).
         _ if long.starts_with(b"A=") => return Err("--A=NAME: use --after=NAME".to_string()),
         _ if long.starts_with(b"other=") => return Err("--other: use --rejected=FILE".to_string()),
@@ -927,6 +945,23 @@ fn check_combinations(config: &Config) -> Result<(), String> {
                                  || config.assert_other.is_some()) {
         return Err("--idx-list, --name-list and --idx-map cannot be combined with -c, --demux, \
                     --rejected or --assert-failed".to_string());
+    }
+    if let Some(name) = &config.out {
+        let shown = String::from_utf8_lossy(name);
+        // BAM output: plan/BAMOUT.notes.txt.
+        if name.ends_with(b".bam") || name.ends_with(b".cram") {
+            let samtools = if name.ends_with(b".bam") { "-b" } else { "-C -T REF.fa" };
+            return Err(format!("--out={}: pluk writes no BAM or CRAM; use e.g. pluk --sam-header .. | samtools view {} -o {}",
+                               shown, samtools, shown));
+        }
+        if config.demux.is_some() {
+            return Err("--out cannot be combined with --demux (the rows go to the --demux files)".to_string());
+        }
+        for (option, other) in [("--rejected", &config.other), ("--assert-failed", &config.assert_other)] {
+            if other.as_ref() == Some(name) {
+                return Err(format!("--out and {} name the same file [{}]", option, shown));
+            }
+        }
     }
     if config.demux.is_some() && config.c {
         return Err("--demux cannot be combined with -c".to_string());
