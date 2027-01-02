@@ -1,0 +1,38 @@
+Where pluk's special characters need %-encoding (2027-01-02)
+
+A reference for the entry 'Special characters' in pluk(1), SYNTAX DETAILS, which gives the
+short version. Found by running pluk with each character at the start, in the middle and at
+the end of a name or value; where noted, from the parsers (colspec.rs, compute.rs, filter.rs).
+Options are not covered.
+
+Columns of the table: where a literal character, part of a name or value, must be encoded.
+COLUMN is a name, +regex or list. NAME is the part of a compute before :: or :=.
+'-': never.
+
+char   code   compute                     filter                        COLUMN
+----   ----   -------                     ------                        ------
+:      %3A    everywhere                  in the name; start of VALUE   everywhere
+^      %5E    after ::                    start of VALUE                -
+,      %2C    after ::                    in a ~isin~ list              -
+/      %2F    in NAME                     everywhere (1)                -
+~      %7E    -                           everywhere                    -
+=      %3D    -                           in the name                   -
+@      %40    start of the argument       start of the name             start of the argument
++      %2B    start of a name             start of the name             start of a name
+%      %25    before two hex digits       same                          same
+space  %20    only with -w                only with -w                  -
+
+(1) In the name of a filter / often works unencoded (@a/b=7), but not always: in @a/=7 it
+    is the negation /=.
+
+Notes
+- After := is as after ::.
+- A +regex follows the same rules, as the argument is split before it is decoded:
+  '+(?%3Afoo).*' for (?:foo).*, and in a compute 'z:::+foo1{2%2C3}^1,add' for {2,3}.
+  The pattern of a ~ filter needs / and ~ encoded, and : only at its start.
+- @ and the start: only the first character of the whole argument makes it a filter.
+  q@b:@b is a list of two columns, and z::@b^1,add reads column @b.
+- + at the start of a constant (after ^) or of VALUE is literal.
+- Without -w a space needs shell quoting only.
+- Encoding more than necessary does no harm, except that an encoded character is literal: a +
+  meant to start a regex, or a : meant as separator, must be left as it is.

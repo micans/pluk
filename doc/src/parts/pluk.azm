@@ -26,7 +26,7 @@
 
 
 \def{highlight#2}{
-   \begin{box}{{title}{\1}{colour}{blue}}\par{\2}\end{box}
+   \begin{box}{{title}{\1}{colour}{blue}}\2\end{box}
 }
 
 
@@ -51,7 +51,7 @@
    }
 
 \: The measurement: README.md, 'Speed and memory'.
-\highlight{\bf{pluk is made for large files}}{\par{It handles one row at a time and keeps only dictionaries, joined tables and
+\highlight{pluk is made for large files}{\par{It handles one row at a time and keeps only dictionaries, joined tables and
    similar lookup data in memory. It is lazy: a value is read as a number only when a filter or compute
    needs it, and columns that are not used are left as they are. Filtering on two columns in a table of 100,000
    rows and 90 columns takes 0.03 seconds and 5 MB of memory.}}
@@ -165,8 +165,10 @@
 \item{\bf{Fields}}
    Fields are bytes: no character encoding is assumed, lengths count bytes, comparisons compare bytes.
 \item{\bf{Special characters}}
-   \v{: ^ , / ~ = @ + %} and white space are pluk syntax. In a name or value write them
-   %-encoded: \v{%3A} for \v{:}, \v{%2C} for \v{,}, \v{%20} for a space. \v{pluk -% ARG}
+   Characters that are pluk syntax are written %-encoded when they are part of a name or value:
+   \v{%3A} for \v{:}, \v{%2C} for \v{,}. These are \v{:} everywhere, \v{@} and \v{+} at the start,
+   \v{^} \v{,} \v{/} in computes, and \v{/} \v{~} \v{=} \v{^} \v{,} in filters.
+   Encoding more than necessary does no harm. \v{pluk -% ARG}
    encodes, \v{pluk -%% ARG} decodes, \v{pluk -%} lists the codes.
    This holds in options too: a \v{/} in a name is \v{%2F}, a \v{,} or \v{:} in a
    \v{--cdict} list is \v{%2C} or \v{%3A}, and a \v{=} in a dictionary default is \v{%3D}.
@@ -298,11 +300,11 @@ H   1e300                1e10  1e+300
 
 \highlight{Tildes for text, slashes for numbers and negation}{
    \par{\v{@foo~eq~done} selects rows where column \v{foo} is the text \v{done}, \v{@foo/gt/2} selects rows where
-   \v{foo} is a number greater than 2. Ten such filters exist split into two groups, with a tilde and a slash version
-   for each of \v{lt le eq ge gt}. The \v{~} filter denotes a regular expression test, as in \v{@foo~^do}.
+   \v{foo} is a number greater than 2. Twelve such filters exist split into two groups, with a tilde and a slash version
+   for each of \v{lt le eq ne ge gt}. The \v{~} filter tests against a regular expression, as in \v{@foo~^do}.
    The \v{=} filter is a convenience shorthand for \v{~eq~}, as in \v{@foo=done}.
-   The slash character is overloaded to indicate the negations \v{/=} (a synonym for \v{~ne~}) and \v{/~},
-   a pattern that should not match.}}
+   A slash in front negates these two: \v{/=} (the same as \v{~ne~}) and \v{/~} (the pattern should not match).
+   Both still test text.}}
 
 \par{Filters and assertions come in four flavours. The elements are separated by white space in this
    table for clarity; in use there is none.

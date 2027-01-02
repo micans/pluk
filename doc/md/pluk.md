@@ -19,10 +19,16 @@ are supported.
 Using column names or indexes as variables it filters rows and columns, updates and computes new columns or
 constructs formatted output from the rows.
 
-**pluk** is made for large files. It handles one row at a time and keeps only dictionaries, joined tables and
+<blockquote>
+
+**pluk is made for large files**
+
+It handles one row at a time and keeps only dictionaries, joined tables and
 similar lookup data in memory. It is lazy: a value is read as a number only when a filter or compute
 needs it, and columns that are not used are left as they are. Filtering on two columns in a table of 100,000
 rows and 90 columns takes 0.03 seconds and 5 MB of memory.
+
+</blockquote>
 
 ### A few common use cases <a id="descr-common"></a>
 
@@ -124,8 +130,10 @@ as are post-compute filters (`@`). Post-compute filters can refer to computes th
 ## SYNTAX DETAILS <a id="concepts"></a>
 
 - **Fields** Fields are bytes: no character encoding is assumed, lengths count bytes, comparisons compare bytes.
-- **Special characters** `: ^ , / ~ = @ + %` and white space are pluk syntax. In a name or value write them
-  %-encoded: `%3A` for `:`, `%2C` for `,`, `%20` for a space. `pluk -% ARG`
+- **Special characters** Characters that are pluk syntax are written %-encoded when they are part of a name or value:
+  `%3A` for `:`, `%2C` for `,`. These are `:` everywhere, `@` and `+` at the start,
+  `^` `,` `/` in computes, and `/` `~` `=` `^` `,` in filters.
+  Encoding more than necessary does no harm. `pluk -% ARG`
   encodes, `pluk -%% ARG` decodes, `pluk -%` lists the codes.
   This holds in options too: a `/` in a name is `%2F`, a `,` or `:` in a
   `--cdict` list is `%2C` or `%3A`, and a `=` in a dictionary default is `%3D`.
@@ -238,12 +246,14 @@ A filter selects rows by testing a column.
 
 <blockquote>
 
-**Tildes for text, slashes for numbers**
+**Tildes for text, slashes for numbers and negation**
 
-`@foo~eq~done` selects rows where column `foo` is the text `done`, `@foo/gt/10` rows where
-it is a number greater than 10. Two text tests are written differently: `=` (equal) and `~` (matches a
-regular expression), as in `@foo=done` and `@foo~^do`. Their negations `/=` and `/~` start with a slash,
-but they test text too.
+`@foo~eq~done` selects rows where column `foo` is the text `done`, `@foo/gt/2` selects rows where
+`foo` is a number greater than 2. Twelve such filters exist split into two groups, with a tilde and a slash version
+for each of `lt le eq ne ge gt`. The `~` filter tests against a regular expression, as in `@foo~^do`.
+The `=` filter is a convenience shorthand for `~eq~`, as in `@foo=done`.
+A slash in front negates these two: `/=` (the same as `~ne~`) and `/~` (the pattern should not match).
+Both still test text.
 
 </blockquote>
 
@@ -275,8 +285,8 @@ Everything below is written for `@COLUMN OP VALUE` and holds for all four.
 
 **A row has to pass all filters**
 
-This changes with the options below. They do not apply to assertions, which are checked before the
-filters of the same stage.
+This changes with the options below.
+They do not apply to assertions, which are checked before the filters of the same stage.
 
 - `-o`
 
