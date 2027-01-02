@@ -130,6 +130,7 @@ as are post-compute filters (`@`). Post-compute filters can refer to computes th
 ## SYNTAX DETAILS <a id="concepts"></a>
 
 - **Fields** Fields are bytes: no character encoding is assumed, lengths count bytes, comparisons compare bytes.
+  Only `ppl` and `ppr` count characters, in UTF-8, so that padded columns line up.
 - **Special characters** Characters that are pluk syntax are written %-encoded when they are part of a name or value:
   `%3A` for `:`, `%2C` for `,`. These are `:` everywhere, `@` and `+` at the start,
   `^` `,` `/` in computes, and `/` `~` `=` `^` `,` in filters.
@@ -694,7 +695,9 @@ the SAM operators are in [pluk-sam(7)](pluk-sam.md).
   counts as 0.
 - `ppl ppr zp`
 
-  x is never shortened. `zp` does not treat a sign specially: -2 to width 4 is `00-2`.
+  x is never shortened. For `ppl` and `ppr` N is a width in characters (UTF-8), where a combining
+  accent takes no width. A double-width character (Chinese, Japanese, Korean, emoji) counts as one, so
+  that such text comes out too wide. `zp` counts bytes. `zp` does not treat a sign specially: -2 to width 4 is `00-2`.
 - `urlec urldc`
 
   a space is `%20`; `urldc` leaves `+` as it is.

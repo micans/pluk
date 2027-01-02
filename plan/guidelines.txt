@@ -38,6 +38,7 @@
   both places):
     - regex column names are introduced by a leading '+' and match the whole name (COLSPEC.design.txt, 1).
       pick's -F (names are not regexes) is refused as not needed (step36; it had no effect).
+    - ppl and ppr pad to a width in characters (UTF-8), not bytes (deferred.txt, 2027-01-02).
     - -u (make duplicate input column names unique) and the duplicate check on input names (step1 item 6).
     - -R cannot be combined with -k (step1-context.txt).
     - In -/PAT and -//PAT a literal '/' must be written as %2F, and an empty pattern is refused

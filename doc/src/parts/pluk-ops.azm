@@ -139,7 +139,7 @@ P03   0  Be
 \op{ppl}
 
 \par{
-   Pads x with spaces to a width of N bytes: \v{ppl} adds them on the right (left-aligned), \v{ppr} on the left (right-aligned); \v{zp} pads on the left with zeroes. An x that is already N bytes or longer is unchanged. A negative width, or one that is not an integer, gives NA. \v{zp} pads the text as it is, so -2 to width 4 is 00-2. (Below the padded values are put between brackets, to show the spaces.)}
+   Pads x with spaces to a width of N characters (UTF-8): \v{ppl} adds them on the right (left-aligned), \v{ppr} on the left (right-aligned); \v{zp} pads on the left with zeroes, to N bytes. An x that is already that wide is unchanged. A negative width, or one that is not an integer, gives NA. \v{zp} pads the text as it is, so -2 to width 4 is 00-2. (Below the padded values are put between brackets, to show the spaces.)}
 
 \console{
 $ pluk picker 'l::^[:fruit^7,ppl,cat^],cat' 'r::^[:fruit^7,ppr,cat^],cat' z::bruised^3,zp n::^-2^4,zp < harvest.txt

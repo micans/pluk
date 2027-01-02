@@ -55,13 +55,12 @@
   dord does it for dictionary keys only. Cheap: the occno table would keep a second number
   per value, the table size at insertion. Name to be decided in the -no family (e.g.
   valno). Add when a need appears.
-- ppl and ppr with UTF-8 (2026-12-31): they pad to N bytes, so text with multi-byte
-  characters comes out short (Zoë with ^5,ppr one column less than Zoe). Of the byte-based
-  string operators these have the best case for a character-aware version, since they are
-  used for text in any language; head, tail, skip and substr serve formats where a byte is
-  the unit (alignments, codes, dates). Counting code points would fix accented letters, not
-  combining accents or wide characters (display width needs Unicode tables). Add when a
-  need appears.
+- (done 2027-01-02: ppl and ppr with UTF-8. They pad to N characters: bytes 80-BF and the
+  combining accents U+0300-U+036F are not counted (display_width in ops.rs), so Zoë lines
+  up with Zoe in either spelling. Pick pads to N bytes: an intended difference. No Unicode
+  tables, hence not handled: double-width characters (CJK, emoji) and combining marks of
+  other scripts. zp, len, head, tail, skip, shed and substr stay byte-based: they serve
+  numbers and formats where a byte is the unit.)
 - catall and joinall with an NA value (2027-01-01): perhaps follow cat. cat joins a computed
   NA as the text NA (NA and 5 give NA5), as do values left on the stack at the end; catall
   and joinall give NA. cat stays as it is. For the change: catall is then the same as

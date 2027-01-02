@@ -164,6 +164,7 @@
 \begin{itemize}{{flow}{cascade}}
 \item{\bf{Fields}}
    Fields are bytes: no character encoding is assumed, lengths count bytes, comparisons compare bytes.
+   Only \v{ppl} and \v{ppr} count characters, in UTF-8, so that padded columns line up.
 \item{\bf{Special characters}}
    Characters that are pluk syntax are written %-encoded when they are part of a name or value:
    \v{%3A} for \v{:}, \v{%2C} for \v{,}. These are \v{:} everywhere, \v{@} and \v{+} at the start,
@@ -770,7 +771,9 @@ Dora    plum   purple
    end respectively. If k is larger than the length of x all of x is kept or dropped; a negative k
    counts as 0.}
 \item{\v{ppl ppr zp}}
-   \car{x is never shortened. \v{zp} does not treat a sign specially: -2 to width 4 is \v{00-2}.}
+   \car{x is never shortened. For \v{ppl} and \v{ppr} N is a width in characters (UTF-8), where a combining
+   accent takes no width. A double-width character (Chinese, Japanese, Korean, emoji) counts as one, so
+   that such text comes out too wide. \v{zp} counts bytes. \v{zp} does not treat a sign specially: -2 to width 4 is \v{00-2}.}
 \item{\v{urlec urldc}}
    \car{a space is \v{%20}; \v{urldc} leaves \v{+} as it is.}
 \item{\v{cgsum cgmax cgcount}}

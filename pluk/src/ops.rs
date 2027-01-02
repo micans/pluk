@@ -551,10 +551,26 @@ fn slice2(m: &mut Machine, row: &Row, range: impl Fn(usize, num::Int) -> (usize,
     m.push(result);
 }
 
-// Padding (decision 4): pop the width N and x; pad x with fill bytes to N bytes,
-// at the front or the back; a longer x is unchanged. A negative or non-integer N is
-// NA (Perl's sprintf would left-align with a negative width).
-fn pad(m: &mut Machine, row: &Row, fill: u8, front: bool) {
+// The number of columns x takes up in a terminal, for ppl and ppr. UTF-8 without
+// Unicode tables: a byte 80-BF continues a character and is not counted, nor is a
+// combining accent U+0300-U+036F (CC 80-BF, CD 80-AF), which is drawn over the
+// character before it. Not handled: double-width characters (Chinese, Japanese,
+// Korean, emoji) and the combining marks of other scripts; each counts as 1.
+fn display_width(x: &[u8]) -> usize {
+    let counts = |i: usize| match x[i] {
+        0x80..=0xBF => false,
+        0xCC => !matches!(x.get(i + 1), Some(0x80..=0xBF)),
+        0xCD => !matches!(x.get(i + 1), Some(0x80..=0xAF)),
+        _ => true,
+    };
+    (0..x.len()).filter(|&i| counts(i)).count()
+}
+
+// Padding (decision 4): pop the width N and x; pad x with fill bytes to a width of N,
+// at the front or the back; a longer x is unchanged. width() measures x: in columns
+// for ppl and ppr, in bytes for zp. A negative or non-integer N is NA (Perl's sprintf
+// would left-align with a negative width).
+fn pad(m: &mut Machine, row: &Row, fill: u8, front: bool, width: fn(&[u8]) -> usize) {
     let n = m.pop();
     let x = m.pop();
     let n = int_operand(m, &n, row);
@@ -563,7 +579,7 @@ fn pad(m: &mut Machine, row: &Row, fill: u8, front: bool) {
         (_, Some(n)) if n < 0 => Value::Na,
         (x, Some(n)) => {
             let mut s = m.into_bytes(x, row);
-            let missing = (n as u128).saturating_sub(s.len() as u128) as usize;
+            let missing = (n as u128).saturating_sub(width(&s) as u128) as usize;
             if front {
                 s.splice(0..0, std::iter::repeat_n(fill, missing));
             } else {
@@ -575,9 +591,9 @@ fn pad(m: &mut Machine, row: &Row, fill: u8, front: bool) {
     m.push(result);
 }
 
-fn op_ppl(m: &mut Machine, row: &Row, _: &Attached) { pad(m, row, b' ', false) }
-fn op_ppr(m: &mut Machine, row: &Row, _: &Attached) { pad(m, row, b' ', true) }
-fn op_zp(m: &mut Machine, row: &Row, _: &Attached) { pad(m, row, b'0', true) }
+fn op_ppl(m: &mut Machine, row: &Row, _: &Attached) { pad(m, row, b' ', false, display_width) }
+fn op_ppr(m: &mut Machine, row: &Row, _: &Attached) { pad(m, row, b' ', true, display_width) }
+fn op_zp(m: &mut Machine, row: &Row, _: &Attached) { pad(m, row, b'0', true, <[u8]>::len) }
 
 // nchar x c: non-overlapping occurrences of c in x (decision 5); an empty c
 // counts 0.
@@ -1961,6 +1977,19 @@ fn op_edgbr(m: &mut Machine, row: &Row, re: &Attached) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn width() {
+        assert_eq!(display_width(b""), 0);
+        assert_eq!(display_width(b"Zoe"), 3);
+        assert_eq!(display_width("Zo\u{eb}".as_bytes()), 3);           // one code point
+        assert_eq!(display_width("Zoe\u{308}".as_bytes()), 3);         // e, combining diaeresis
+        assert_eq!(display_width("e\u{300}\u{33f}\u{340}\u{36f}".as_bytes()), 1);
+        assert_eq!(display_width("\u{370}\u{2ff}".as_bytes()), 2);     // the neighbours of the range
+        assert_eq!(display_width("\u{20ac}\u{416}".as_bytes()), 2);    // 3 and 2 bytes
+        assert_eq!(display_width("\u{65e5}\u{1f600}".as_bytes()), 2);  // double width: counted as 1
+        assert_eq!(display_width(b"caf\xe9 \xcc\xcdx"), 8);           // Latin-1
+    }
 
     #[test]
     fn table() {
